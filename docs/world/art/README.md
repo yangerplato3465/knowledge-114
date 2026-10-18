@@ -15,6 +15,7 @@
 | 網站首頁、活動入口與教師工作室 | [網站原稿與產製規格](site/manifest.json)；介面分工見 [網站設計](../../project/site-design.md) |
 | 尺寸、格位、錨點、留白、產圖提示與生成紀錄 | [製作清單](#製作清單與重建)，不在多個 MD 重複抄寫規格 |
 | 實際載入的 WebP | [工坊 display](../../../assets/images/magic-workshop/display/)；程式使用原 URL，未複製第二份共用素材 |
+| 午夜博物館序幕 | [美術與動畫清單](detective/midnight-museum/manifest.json)；大廳／門廊來源、正視待機角色與個別頭像、露米收罐中間幀、分層燈罩、櫃框／推車遮擋及道具加工；[現役場景](../../../src/games/detective-new/scene.ts)、[重建腳本](../../../scripts/prepare-midnight-museum.py) |
 | 偵探共用圖示 | [圖示來源與輸出](manifests/detective-icons-manifest.json)；黃金貓頭鷹案件共用放大鏡與拖曳手勢 |
 | 橫向遊戲的米洛與旋轉終點 | [動畫製作清單](side-scroller/manifests/sprites-manifest.json)；米洛原稿在 `characters/milo/`，傳送門原稿在 `side-scroller/sources/`；[手冊外框](side-scroller/manifests/manual-frame-manifest.json)、[難度星星](side-scroller/manifests/difficulty-star-manifest.json)、[Kenney 觸控按鈕](side-scroller/manifests/touch-controls-manifest.json)、[四種寶石](../../games/side-scroller/design.md#寶石彩蛋) |
 

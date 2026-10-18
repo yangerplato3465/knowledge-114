@@ -153,6 +153,8 @@
 
 [造型母圖](art/characters/milo/apprentice-v2.png) · [感謝表情原圖](art/characters/milo/apprentice-celebrate-v1.png) · [造型來源紀錄](art/manifests/manifest.json)
 
+其他姿勢：[持筆記本正視圖](art/characters/milo/milo-notebook-front-v1.png)，沿用同一造型，於博物館序幕持筆記本；[來源與加工紀錄](art/detective/midnight-museum/manifest.json)。
+
 橫向遊戲的 Q 版空手造型：[核准母圖](art/characters/milo/milo-platformer-master-v1.png) · [跑跳動畫來源與規格](art/side-scroller/manifests/sprites-manifest.json)。採右向側視與 Kenney 素材包的粗輪廓；本遊戲不攜帶小瓶，共用身分不變。
 
 ### 露米（lumi）
@@ -163,13 +165,15 @@
 
 其他姿勢：[正視修正原圖](art/characters/lumi/guest-rabbit-front-gaze-v2.png) · [六幀步態母圖](art/characters/lumi/guest-rabbit-walk-v1.png)
 
+博物館姿勢：[持罐正視圖](art/characters/lumi/lumi-jar-front-v1.png) · [收罐後正視圖](art/characters/lumi/lumi-stowed-front-v1.png) · [來源與加工紀錄](art/detective/midnight-museum/manifest.json)。
+
 ### 奧利（oli）
 
 無角小鹿、紅郵帽、芥黃上衣、米白背心、紅郵袋與信封；勿依鹿的印象自行加角。
 
 [造型母圖](art/characters/oli/visitor-deer-post-v4.png) · [感謝表情原圖](art/characters/oli/visitor-deer-happy-v1.png) · [造型來源紀錄](art/manifests/batch-2-manifest.json)
 
-其他姿勢：[六幀步態母圖](art/characters/oli/guest-deer-walk-v1.png)
+其他姿勢：[六幀步態母圖](art/characters/oli/guest-deer-walk-v1.png) · [正視圖](art/characters/oli/oli-front-gaze-v1.png)（[來源紀錄](art/detective/midnight-museum/manifest.json)）
 
 ### 諾爾（noel）
 
@@ -193,7 +197,7 @@
 
 [造型母圖](art/characters/bruno/visitor-bear-artisan-v2.png) · [感謝表情原圖](art/characters/bruno/visitor-bear-happy-v1.png) · [造型來源紀錄](art/manifests/batch-2-manifest.json)
 
-其他姿勢：[六幀步態母圖](art/characters/bruno/guest-bear-walk-v1.png)
+其他姿勢：[六幀步態母圖](art/characters/bruno/guest-bear-walk-v1.png) · [正視圖](art/characters/bruno/bruno-front-gaze-v1.png)（[來源紀錄](art/detective/midnight-museum/manifest.json)）
 
 ### 黎薇
 

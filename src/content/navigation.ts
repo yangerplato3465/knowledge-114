@@ -14,6 +14,6 @@ export const categories: ActivityCategory[] = [
   ] },
   { id: 'detective', title: '偵探事件簿', starName: '線索座', description: '和同學一起調查現場、比對線索，找出事情的真相。', items: [
     { path: 'detective-golden-owl', title: '黃金貓頭鷹雕像失竊事件', description: '解讀密碼、比對證詞，找回校園裡失蹤的雕像。請使用老師提供的驗證碼。' },
-    { path: 'detective-new', title: '新偵探遊戲', description: '新的調查場景準備中，案件與謎題尚未開放。' },
+    { path: 'detective-new', title: '偵探米洛與午夜博物館', description: '陪米洛調查羅盤去向，詢問居民、核對線索，動手完成分類展台。序幕與第一章試玩。' },
   ] },
 ];
