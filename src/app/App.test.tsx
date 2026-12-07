@@ -81,3 +81,40 @@ it('老師工具集中三個受權限保護的入口', () => {
     expect(readFileSync('pages/' + item.path + '.html', 'utf8')).toContain('id="root"');
   }
 });
+
+const largeCatalog = [
+  { ...categories[0], items: Array.from({ length: 28 }, (_, i) => ({
+    title: '觀察練習 ' + (i + 1), path: 'sample-' + (i + 1), description: i === 27 ? '找出紙上的足跡' : '看看樹上的葉子'
+  })) }, ...categories.slice(1), { ...categories[2], id: 'reading', title: '故事屋', items: [
+    { path: 'book', title: '故事接龍', description: '一起編個故事。' }
+  ] }
+];
+it('大型目錄限制每一組的預覽，搜尋涵蓋尚未顯示的名稱與說明', () => {
+  render(<ThemeProvider><Activities catalog={largeCatalog}/></ThemeProvider>);
+  const group = screen.getByRole('region', { name: '科學小實驗' });
+  expect(within(group).getAllByRole('link')).toHaveLength(4);
+  expect(within(group).getByRole('link', { name: '查看科學小實驗全部 28 個活動' }).getAttribute('href')).toBe('/pages/activities.html?category=science');
+  expect(screen.getByRole('combobox', { name: '選擇活動分類' })).toBeTruthy();
+  const input = screen.getByRole('searchbox');
+  fireEvent.change(input, {target: {value: '觀察座 足跡'}});
+  expect(screen.getByRole('link', { name: '觀察練習 28' })).toBeTruthy();
+  expect(screen.getByText('找到 1 個活動')).toBeTruthy();
+  expect(new URLSearchParams(location.search).get('q')).toBe('觀察座 足跡');
+  fireEvent.change(input, {target: {value: '找不到的詞'}});
+  fireEvent.click(screen.getByRole('button', { name: '清除搜尋' }));
+  expect(document.activeElement).toBe(input);
+  expect(screen.getByRole('region', { name: '故事屋' })).toBeTruthy();
+});
+it('開啟分享的分類分頁能接續閱讀；搜尋或清除時回到第一頁', () => {
+  window.history.replaceState(null, '', '/pages/activities.html?category=science&q=觀察&page=2');
+  render(<ThemeProvider><Activities catalog={largeCatalog}/></ThemeProvider>);
+  const main = screen.getByRole('main');
+  expect(within(main).getByRole('heading', {level: 1, name: '科學小實驗'})).toBeTruthy();
+  expect(within(main).getByRole('link', { name: '觀察練習 13' })).toBeTruthy();
+  expect(within(main).queryByRole('link', { name: '觀察練習 25' })).toBeNull();
+  expect(within(main).getByRole('link', { name: '回活動目錄' }).getAttribute('href')).toBe('/pages/activities.html#science');
+  expect(new URL(within(main).getByRole('link', { name: '下一頁' }).getAttribute('href')!, location.href).searchParams.get('page')).toBe('3');
+  fireEvent.change(screen.getByRole('searchbox'), {target:{value:'足跡'}});
+  expect(within(main).getByRole('link', {name:'觀察練習 28'})).toBeTruthy();
+  expect(location.search).not.toContain('page=');
+});
