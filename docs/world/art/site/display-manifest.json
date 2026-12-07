@@ -16,6 +16,22 @@
     "bytes": 22072
   },
   {
+    "file": "forest-waystation.webp",
+    "size": [
+      1200,
+      800
+    ],
+    "bytes": 169890
+  },
+  {
+    "file": "forest-waystation-small.webp",
+    "size": [
+      672,
+      448
+    ],
+    "bytes": 59968
+  },
+  {
     "file": "star-atlas.webp",
     "size": [
       1536,

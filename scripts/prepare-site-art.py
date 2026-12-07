@@ -25,6 +25,11 @@ for name in ['forest-arrival']:
     if name == 'forest-arrival':
         encode(image, name + '-small', (900, 600), 80)
 
+waystation = Image.open(SOURCE / 'forest-waystation-v1.png').convert('RGB')
+assert waystation.size == (1536, 1024), waystation.size
+encode(waystation, 'forest-waystation', (1200, 800), 79)
+encode(waystation, 'forest-waystation-small', (672, 448), 78)
+
 star_atlas = Image.open(SOURCE / 'star-atlas-v1.png').convert('RGB')
 assert star_atlas.size == (1536, 1024), star_atlas.size
 encode(star_atlas, 'star-atlas', (1536, 1024), 84)

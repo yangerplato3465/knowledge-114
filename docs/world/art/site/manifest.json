@@ -7,6 +7,16 @@
   "runtimeDirectory": "assets/images/site",
   "assets": [
     {
+      "source": "forest-waystation-v1.png",
+      "size": [1536, 1024],
+      "grid": [1, 1],
+      "anchor": [891, 532],
+      "safeArea": "以驛亭為視覺中心；重要物件留在中央 75%。",
+      "background": "opaque",
+      "usage": "首頁驛亭風景，分別輸出 1200 與 672 像素寬的 WebP；字標與入口由 HTML 提供。",
+      "prompt": "Wordless picture-book gouache and relief print on uncoated paper. Taiwan forest at dusk, a small wayside pavilion with a terracotta roof and one warm paper lantern where two paths meet, worn bench and stone footbridge, indigo hills, ferns, camphor, muted sage, russet sun. Keep the left distance quiet, pavilion right of centre, subjects within central 75%. No figures, signs, lettering or school-subject motifs."
+    },
+    {
       "source": "star-atlas-v1.png",
       "size": [1536, 1024],
       "grid": [1, 1],
@@ -32,7 +42,7 @@
       ],
       "safePadding": 80,
       "background": "opaque",
-      "usage": "現役背景：紫色暮光、星燈、月弧與微光小徑；不遮擋左側文字。",
+      "usage": "前版首頁背景：紫色暮光、星燈、月弧與微光小徑；不遮擋左側文字。",
       "initialPrompt": "Create an extremely restrained Twilight Forest website background using this workshop reference ONLY for palette and painterly materials. 1536x1024 opaque 1frame anchor768,512 safe80 for distinctive objects. NO interior, NO castle, NO furniture, NO lanterns, NO props, NO characters. Calm lavender twilight sky occupying upper80percent, broad soft watercolor gradient lavender ivory at top into muted violet and peach near low horizon. Just a few VERY distant simplified indigo tree silhouettes along BOTTOM EDGE and one broad curved lilac clearing below, no detailed leaves, no dense branches, no focal building. Delicate warm amber dusk glow near lower right horizon. Empty atmospheric canvas for foreground purple/teal interactive illustrations. Palette pale lavender #eee8f7, muted plum #635080, twilight indigo #46466b, hint muted teal #739e9c, small amber #c89b63. Low contrast scenery. Edge-to-edge coherent space, matte painterly storybook, not photoreal, not green/beige minimalism. No stars or sparkles, no text or UI, no framing.",
       "prompt": "Edit this calm lavender twilight clearing to add just THREE subtle original storybook magic cues while keeping simplicity and generous empty space. Keep 1536x1024 opaque1frame. A fine softly glowing turquoise path curves only across the LOWEST20percent of frame; THREE small floating warm amber star lanterns sit along far right x1250..1420,y500..820 like lights guiding travelers, distinctive objects fully within80pixel margins; a very faint broad crescent-shaped veil of lavender magic in upper RIGHT sky. Important: no busy fireflies, no dense stars, no sparkles behind left text area, no new buildings, no frames/UI. Reduce sky cloud detail by half especially left60percent, shift left into near-uniform pale lavender mist. Stars gently luminous not glaring white. Fantasy atmosphere from deliberate impossible floating lamps and turquoise path, not overwhelming detail. Lower edge organically fades into pale lilac mist, left and top edges also pale lavender matching #f0edf7. Right magic objects should be recognizable yet low contrast backdrop, foreground website objects will remain much higher contrast."
     },

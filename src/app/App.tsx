@@ -1,32 +1,34 @@
-import { lazy, Suspense } from 'react';
-import { SiteHeader } from '../components/SiteHeader';
-import { SiteFooter } from '../components/SiteFooter';
-import { ForestEntryLink } from '../components/ForestEntryLink';
+import { ThemeSelect } from '../features/theme/ThemeProvider';
+import { VersionLabel } from '../components/VersionLabel';
 
-const MiloCompanion = lazy(() => import('../components/MiloCompanion').then(module => ({ default: module.MiloCompanion })));
+const entries = [
+  { id: 'activities', name: '學習活動', description: '今天想做實驗、玩遊戲，還是當小偵探？' },
+  { id: 'downloads', name: '素材下載', description: '找老師說的檔案，點一下檔名就能下載。' },
+  { id: 'teacher-tools', name: '老師工具', description: '把教材分享給全班，或幫各組準備解謎用的驗證碼。' },
+] as const;
 
 export function App() {
-  const base = import.meta.env.BASE_URL;
   return <div className="home-page">
-    <a className="skip-link" href="#main">跳至主要內容</a><SiteHeader navigation />
+    <a className="skip-link" href="#main">跳至主要內容</a>
+    <header className="index-head"><p>Anita 老師的教學網站</p><ThemeSelect /></header>
     <main id="main" tabIndex={-1} className="learning-home">
-      <section className="home-hero" aria-labelledby="welcome-title">
-        <picture className="home-landscape" aria-hidden="true">
-          <source media="(max-width: 680px)" srcSet={base + 'assets/images/site/forest-arrival-small.webp'} />
-          <img src={base + 'assets/images/site/forest-arrival.webp'} alt="" width="1536" height="1024" fetchPriority="high" />
+      <div className="arrival">
+        <picture className="arrival-art">
+          <source media="(max-width: 600px)" srcSet={import.meta.env.BASE_URL + 'assets/images/site/forest-waystation-small.webp'} />
+          <img src={import.meta.env.BASE_URL + 'assets/images/site/forest-waystation.webp'} alt="暮色中的石橋通往驛亭，屋簷下亮著一盞燈。" width="1200" height="800" fetchPriority="high" />
         </picture>
-        <div className="hero-copy">
-          <p className="home-eyebrow">暮光森林・學習驛站</p>
-          <h1 id="welcome-title">好奇心，<br />是你的<span>小小魔法。</span></h1>
-          <p className="hero-description">翻開書頁，提起一盞燈。<br />和米洛一起，讓好奇心帶路。</p>
-          <Suspense fallback={<div className="milo-stage-placeholder" aria-hidden="true" />}><MiloCompanion /></Suspense>
-        </div>
-        <nav className="hero-actions" aria-label="開始學習">
-          <ForestEntryLink className="home-entry" href={base + 'pages/downloads.html'} artwork="library" title="素材下載" description="找找課堂需要的教材與素材。" action="尋找素材" icon="download" />
-          <ForestEntryLink className="home-entry" href={base + 'pages/activities.html'} artwork="lantern" title="學習活動" description="選一個星座，開始實驗、解謎與冒險。" action="探索活動" />
-        </nav>
-      </section>
-      <p className="home-note"><span>慢慢來，我們一起探索。</span><span>每個新發現，都是森林裡的一點光。</span></p>
-    </main><SiteFooter />
+        <h1 className="index-wordmark" aria-label="暮光森林學習驛站">
+        <span className="wordmark-name" aria-hidden="true"><span>暮光</span><span>森林</span></span>
+        <span className="wordmark-sub" aria-hidden="true">學習驛站</span>
+        </h1>
+      </div>
+      <nav className="index-entries" aria-label="網站入口">
+        {entries.map(({id, name, description}) => <div key={id} className={'index-entry entry-' + id}>
+          <a className="entry-button" href={import.meta.env.BASE_URL + 'pages/' + id + '.html'} aria-describedby={'desc-' + id}>{name}</a>
+          <p className="entry-description" id={'desc-' + id}>{description}</p>
+        </div>)}
+      </nav>
+    </main>
+    <footer className="index-foot"><span>暮光森林學習驛站</span><VersionLabel /></footer>
   </div>;
 }
