@@ -1,30 +1,3 @@
-/* 色彩取自驛亭原畫。內頁沿用各自的主題。 */
-body.index-site {
-  --paper: #f7f1e5; --type: #323c33; --secondary: #576151;
-  --student-fill: #bfd4ac; --student-ink: #293e2c;
-  --link-ink: #315547; --button-muted: #e1e5d8; --clay: #985737; --hover: #efefe8;
-  margin: 0; background: var(--paper); color: var(--type);
-  font: 400 1rem/1.55 system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
-}
-:root[data-theme="dark"] body.index-site {
-  --paper: #232a29; --type: #eeeee4; --secondary: #bdc4c1;
-  --student-fill: #c1d8b6; --student-ink: #233626;
-  --link-ink: #b8daca; --button-muted: #384740; --clay: #e9b18d; --hover: #242a2d;
-}
-.home-page, .home-page * { box-sizing: border-box; }
-.home-page { width: min(87%, 1160px); margin: 0 auto; min-height: 100svh; display: flex; flex-direction: column; }
-.home-page a { color: inherit; text-decoration: none; }
-.home-page :focus-visible { outline: 3px solid var(--link-ink); outline-offset: 4px; }
-.home-page .skip-link { position: absolute; top: 8px; left: 8px; transform: translateY(-180%); padding: 10px 16px; background: var(--paper); z-index: 3; }
-.home-page .skip-link:focus { transform: none; }
-.index-head,.index-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.index-head { padding: 15px 0; }
-.index-head p { margin: 0; font-size: .94rem; font-weight: 600; letter-spacing: .03em; }
-.index-head .theme-select { min-height: auto; padding: 0; border: 0; background: none; box-shadow: none; color: var(--secondary); --theme-control-soft: var(--hover); --theme-control-accent: var(--link-ink); --theme-control-border: var(--secondary); --theme-control-surface: var(--paper); }
-.index-head .theme-switch-button { min-height: 44px; padding: 0 4px 0 10px; font-weight: 500; }
-.index-head .theme-switch-mark { display: none; }
-.index-head .theme-switch-thumb { box-shadow: none; background: var(--secondary); }
-.index-head .theme-select[data-dark=true] .theme-switch-thumb { background: var(--paper); }
 .learning-home { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 4px 0 clamp(20px,4vw,52px); }
 .arrival { position: relative; isolation: isolate; display: flex; align-items: center; min-height: clamp(285px,30vw,425px); }
 .arrival-art { position: absolute; z-index: -1; inset: 0 -1% 0 17%; pointer-events: none;
@@ -32,24 +5,15 @@ body.index-site {
   mask-composite: intersect; }
 .arrival-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 52% 56%; }
 .index-wordmark { margin: 0; padding: 12px 0 22px; color: var(--type); }
-.wordmark-name { display: block; font: 600 clamp(4rem,6.8vw,6.7rem)/1.06 "Songti TC","PMingLiU","MingLiU","Noto Serif CJK TC",serif; letter-spacing: .04em; }
+.wordmark-name { display: block; font: 600 clamp(4rem,6.8vw,6.7rem)/1.06 var(--station-serif); letter-spacing: .04em; }
 .wordmark-name span { display: block; }
 .wordmark-name span + span { margin-left: .42em; }
 .wordmark-sub { display: block; margin: 1.15rem 0 0 .2em; color: var(--clay); font-size: .96rem; letter-spacing: .32em; }
 .index-entries { display: grid; grid-template-columns: 1.16fr 1fr .78fr; align-items: baseline; gap: clamp(20px,4vw,72px); padding: clamp(20px,3.4vw,44px) 0 0; }
 .index-entry { min-width: 0; }
-.home-page .entry-button {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-height: 48px; padding: 10px 26px; border-radius: 999px;
-  background: var(--student-fill); color: var(--student-ink);
-  font-size: 1.1rem; font-weight: 600; line-height: 1.45; text-decoration: none;
-}
 .home-page .entry-teacher-tools .entry-button { background: var(--button-muted); color: var(--type); }
 .entry-description { margin: 10px 0 0; color: var(--secondary); line-height: 1.65; text-wrap: balance; }
-.index-foot { padding: 14px 0 20px; color: var(--secondary); font-size: .79rem; letter-spacing: .035em; }
 @media(max-width:700px) {
-  .home-page { width: 88%; }
-  .index-head { padding: 8px 0; }
   .learning-home { justify-content: flex-start; }
   .arrival { display: grid; align-items: start; min-height: 0; }
   .arrival-art { position: relative; z-index: auto; inset: auto; grid-row: 2; width: 100%; aspect-ratio: 2.33; mask-image: none; }

@@ -8,7 +8,7 @@ const entries = [
 ] as const;
 
 export function App() {
-  return <div className="home-page">
+  return <div className="station-page home-page">
     <a className="skip-link" href="#main">跳至主要內容</a>
     <header className="index-head"><p>Anita 老師的教學網站</p><ThemeSelect /></header>
     <main id="main" tabIndex={-1} className="learning-home">
