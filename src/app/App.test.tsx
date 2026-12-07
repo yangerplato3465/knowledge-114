@@ -21,7 +21,7 @@ it('首頁提供兩個學生入口，老師工具只在頁尾，沒有活動或�
     expect(document.getElementById(entrance.getAttribute('aria-describedby')!)?.textContent).toBeTruthy();
     expect(entrance.querySelector('button,a')).toBeNull();
   }
-  expect(screen.queryByText('數學勇者')).toBeNull();
+  expect(screen.queryByText('魔法工坊')).toBeNull();
   expect(screen.queryByText('上傳素材')).toBeNull();
   expect(screen.queryByText('班級 RPG')).toBeNull();
   expect(within(screen.getByRole('contentinfo')).getByRole('link', { name: '老師工具' }).getAttribute('href')).toBe('/pages/teacher-tools.html');
@@ -37,7 +37,7 @@ it('星圖按分類收納活動，每列整合插畫與簡介並直接連到活�
   vi.useFakeTimers();
   render(<ThemeProvider><Activities /></ThemeProvider>);
   const main = screen.getByRole('main');
-  expect(categories.flatMap(category => category.items).map(item => item.path)).toEqual(['water-acid-base', 'magic-ink', 'math-rpg', 'magic-workshop', 'side-scroller', 'detective-golden-owl', 'detective-new']);
+  expect(categories.flatMap(category => category.items).map(item => item.path)).toEqual(['water-acid-base', 'magic-ink', 'magic-workshop', 'side-scroller', 'detective-golden-owl']);
   expect(within(main).getByRole('heading', { name: '星燈星圖' })).toBeTruthy();
   expect(within(main).queryByText('魔法工坊')).toBeNull();
   for (const category of categories) {

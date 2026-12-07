@@ -3,8 +3,8 @@ import type { ForestObject } from './ForestArt';
 import { ForestEntryLink } from './ForestEntryLink';
 
 const artwork: Record<string, ForestObject> = {
-  'water-acid-base': 'science', 'magic-ink': 'ledger', 'math-rpg': 'adventure',
-  'magic-workshop': 'science', 'side-scroller': 'adventure', 'detective-golden-owl': 'key', 'detective-new': 'key',
+  'water-acid-base': 'science', 'magic-ink': 'ledger',
+  'magic-workshop': 'science', 'side-scroller': 'adventure', 'detective-golden-owl': 'key',
   upload: 'library', 'class-rpg': 'ledger', 'detective-admin': 'key',
 };
 

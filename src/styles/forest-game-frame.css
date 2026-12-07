@@ -42,23 +42,6 @@ body.forest-game-page.detective-frame { --bg:var(--frame-soft); }
 .forest-game-page .site-footer { max-width:1240px; border-color:var(--frame-border); color:var(--frame-muted); }
 .forest-game-page .site-footer a { color:var(--frame-muted); }
 
-/* The math introduction is a website entrance; the pixel poster and battle stay green. */
-.forest-game-page .mr-setup,
-:root[data-theme=dark] .forest-game-page .mr-setup {
-  --mr-paper:var(--frame-surface); --mr-card:var(--frame-surface);
-  --mr-soft:var(--frame-soft); --mr-line:var(--frame-border);
-  --mr-ink:var(--frame-ink); --mr-muted:var(--frame-muted);
-  --mr-green:var(--frame-primary); --mr-green-dark:var(--frame-primary);
-}
-@media(prefers-color-scheme:dark) {
-  :root:not([data-theme=light]) .forest-game-page .mr-setup {
-    --mr-paper:var(--frame-surface); --mr-card:var(--frame-surface);
-    --mr-soft:var(--frame-soft); --mr-line:var(--frame-border);
-    --mr-ink:var(--frame-ink); --mr-muted:var(--frame-muted);
-    --mr-green:var(--frame-primary); --mr-green-dark:var(--frame-primary);
-  }
-}
-
 .forest-game-page .theme-select {
   --theme-control-ink:var(--frame-ink); --theme-control-accent:var(--frame-primary);
   --theme-control-on-accent:var(--frame-on-primary); --theme-control-border:var(--frame-border-strong);
