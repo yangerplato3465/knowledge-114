@@ -7,6 +7,7 @@ import { LoadingStatus } from '../../components/Feedback';
 import { leaveCase } from './leaveCase';
 
 interface DetectiveCaseProps { gameId: 'owl'; caseFile: 'golden-owl'; placeholder: string }
+const activitiesHref = `${import.meta.env.BASE_URL}pages/activities.html#games`;
 
 export function DetectiveCase({ gameId, caseFile, placeholder }: DetectiveCaseProps) {
   const [loadError, setLoadError] = useState(false);
@@ -45,13 +46,13 @@ export function DetectiveCase({ gameId, caseFile, placeholder }: DetectiveCasePr
       data.remove(); gate.remove();
     };
   }, [caseFile, gameId]);
-  return <><SiteHeader navigation current="activities" onNavigate={returnToActivities} /><div className="game-shell"><div className="game-bar activity-trail"><a href={`${import.meta.env.BASE_URL}pages/activities.html#detective`} className="back-link" onClick={returnToActivities} aria-busy={leaving}>{leaving ? '正在儲存進度…' : '← 回線索座'}</a><h1>偵探事件簿</h1>
+  return <><SiteHeader navigation current="activities" onNavigate={returnToActivities} /><div className="game-shell"><div className="game-bar activity-trail"><a href={activitiesHref} className="back-link" onClick={returnToActivities} aria-busy={leaving}>{leaving ? '正在儲存進度…' : '← 回互動學習'}</a><h1>偵探事件簿</h1>
     <div id="groupSwitch" className="group-switch" hidden><button type="button" id="groupBtn" className="group-tag" aria-haspopup="true" aria-expanded="false" title="切換組別"/><div id="groupMenu" className="group-menu" hidden /></div></div>
     <div id="gameContainer"><LoadingStatus id="gameLoading" className="game-loading">{loadError ? '案件載入失敗，請重新整理後再試。' : '正在載入案件卷宗…'}</LoadingStatus><div id="detectiveStatus" className="detective-live" role="status" aria-live="polite" />
-      <a href={`${import.meta.env.BASE_URL}pages/activities.html#detective`} className="game-canvas-back" aria-label="從遊戲畫面回線索座" onClick={returnToActivities} aria-busy={leaving}>{leaving ? '正在儲存進度…' : '← 回線索座'}</a></div>
+      <a href={activitiesHref} className="game-canvas-back" aria-label="從遊戲畫面回互動學習" onClick={returnToActivities} aria-busy={leaving}>{leaving ? '正在儲存進度…' : '← 回互動學習'}</a></div>
     <div id="gate" className="gate" hidden><div className="gate-card"><div className="gate-theme"><ThemeSelect /></div><div className="gate-icon"><Icon name="search" /></div><p className="case-label">黃金貓頭鷹雕像失竊事件</p><h2>輸入驗證碼，開始調查</h2><p className="gate-hint">這個案件只能在課堂上遊玩。<br/>請輸入老師當堂提供的驗證碼。</p>
       <div id="gateGroups" className="gate-groups" hidden><p className="gate-groups-title">這台裝置記住的組別</p><div id="gateGroupList" className="gate-group-list"/><button type="button" id="gateForget" className="gate-forget">清除已記住的組別</button><div className="gate-or">或輸入驗證碼</div></div>
-      <label htmlFor="gateCode">遊戲驗證碼</label><input id="gateCode" type="text" autoComplete="off" spellCheck="false" autoCapitalize="characters" maxLength={16} placeholder={placeholder}/><button type="button" id="gateBtn" className="gate-btn">開啟案件</button><div id="gateErr" className="gate-err" role="alert"/><a href={`${import.meta.env.BASE_URL}pages/activities.html#detective`} className="gate-back">← 回線索座</a>
+      <label htmlFor="gateCode">遊戲驗證碼</label><input id="gateCode" type="text" autoComplete="off" spellCheck="false" autoCapitalize="characters" maxLength={16} placeholder={placeholder}/><button type="button" id="gateBtn" className="gate-btn">開啟案件</button><div id="gateErr" className="gate-err" role="alert"/><a href={activitiesHref} className="gate-back">← 回互動學習</a>
     </div></div></div></>;
 }
 

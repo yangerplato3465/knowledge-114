@@ -45,6 +45,9 @@ it('活動目錄預設列出全部五個活動，可由名稱直接進入', () =
   const main = screen.getByRole('main');
   expect(within(main).getByRole('heading', { level: 1, name: '學習活動' })).toBeTruthy();
   expect(within(main).getAllByRole('link')).toHaveLength(5);
+  expect(within(main).getAllByRole('region')).toHaveLength(2);
+  const games = within(main).getByRole('region', { name: '互動學習' });
+  expect(within(games).getByRole('link', { name: '黃金貓頭鷹雕像失竊事件' })).toBeTruthy();
   for (const category of categories) {
     const group = within(main).getByRole('region', { name: category.title });
     expect(within(group).getByText(category.starName)).toBeTruthy();
@@ -62,11 +65,18 @@ it.each(categories)('從既有 #$id 網址返回時定位分類，仍可看到�
   expect(document.activeElement).toBe(screen.getByRole('heading', { name: category.title }));
   expect(within(screen.getByRole('main')).getAllByRole('link')).toHaveLength(5);
 });
-it('切換網址片段可定位其他分類', () => {
+it('切換到舊版偵探網址片段時定位互動學習', () => {
   render(<ThemeProvider><Activities /></ThemeProvider>);
   window.history.replaceState(null, '', '#detective');
   fireEvent(window, new HashChangeEvent('hashchange'));
-  expect(document.activeElement).toBe(screen.getByRole('heading', { name: '偵探事件簿' }));
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: '互動學習' }));
+});
+it('舊版偵探分類連結仍能搜尋案件', () => {
+  window.history.replaceState(null, '', '/pages/activities.html?category=detective&q=線索座');
+  render(<ThemeProvider><Activities /></ThemeProvider>);
+  expect(screen.getByRole('heading', { name: '互動學習' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: '黃金貓頭鷹雕像失竊事件' })).toBeTruthy();
+  expect(screen.getByText('找到 1 個活動')).toBeTruthy();
 });
 it('老師工具集中三個受權限保護的入口', () => {
   render(<ThemeProvider><TeacherTools /></ThemeProvider>);
@@ -85,9 +95,9 @@ it('老師工具集中三個受權限保護的入口', () => {
 const largeCatalog = [
   { ...categories[0], items: Array.from({ length: 28 }, (_, i) => ({
     title: '觀察練習 ' + (i + 1), path: 'sample-' + (i + 1), description: i === 27 ? '找出紙上的足跡' : '看看樹上的葉子'
-  })) }, ...categories.slice(1), { ...categories[2], id: 'reading', title: '故事屋', items: [
+  })) }, ...categories.slice(1), { ...categories[1], id: 'reading', title: '故事屋', items: [
     { path: 'book', title: '故事接龍', description: '一起編個故事。' }
-  ] }
+  ] }, { ...categories[1], id: 'writing', title: '寫作練習', items: [] }
 ];
 it('大型目錄限制每一組的預覽，搜尋涵蓋尚未顯示的名稱與說明', () => {
   render(<ThemeProvider><Activities catalog={largeCatalog}/></ThemeProvider>);

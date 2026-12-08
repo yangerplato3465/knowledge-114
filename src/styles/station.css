@@ -29,8 +29,23 @@ body.index-site {
 .station-page .entry-button {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 48px; padding: 10px 26px; border-radius: 999px;
-  background: var(--student-fill); color: var(--student-ink);
+  --action-fill: var(--student-fill); --action-ink: var(--student-ink);
   font-size: 1.1rem; font-weight: 600; line-height: 1.45; text-decoration: none;
+}
+.station-page :is(.entry-button, .station-action) {
+  background-color: var(--action-fill, var(--button-muted));
+  color: var(--action-ink, var(--type));
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.station-page :is(.entry-button, .station-action):is(:hover, :focus-visible):not([aria-disabled="true"]) {
+  background-color: color-mix(in srgb, var(--action-fill, var(--button-muted)) 80%, var(--action-ink, var(--type)));
+}
+.station-page :is(.entry-button, .station-action):active:not([aria-disabled="true"]) {
+  background-color: color-mix(in srgb, var(--action-fill, var(--button-muted)) 64%, var(--action-ink, var(--type)));
+}
+@media (prefers-reduced-motion: reduce) {
+  .station-page :is(.entry-button, .station-action) { transition: none; }
 }
 .index-foot { padding: 14px 0 20px; color: var(--secondary); font-size: .79rem; letter-spacing: .035em; }
 @media(max-width:700px) {

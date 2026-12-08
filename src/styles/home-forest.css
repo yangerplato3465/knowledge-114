@@ -11,7 +11,7 @@
 .wordmark-sub { display: block; margin: 1.15rem 0 0 .2em; color: var(--clay); font-size: .96rem; letter-spacing: .32em; }
 .index-entries { display: grid; grid-template-columns: 1.16fr 1fr .78fr; align-items: baseline; gap: clamp(20px,4vw,72px); padding: clamp(20px,3.4vw,44px) 0 0; }
 .index-entry { min-width: 0; }
-.home-page .entry-teacher-tools .entry-button { background: var(--button-muted); color: var(--type); }
+.home-page .entry-teacher-tools .entry-button { --action-fill: var(--button-muted); --action-ink: var(--type); }
 .entry-description { margin: 10px 0 0; color: var(--secondary); line-height: 1.65; text-wrap: balance; }
 @media(max-width:700px) {
   .learning-home { justify-content: flex-start; }

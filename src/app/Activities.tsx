@@ -1,35 +1,102 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ForestArt, type ForestObject } from '../components/ForestArt';
+import { Icon } from '../components/Icon';
 import { VersionLabel } from '../components/VersionLabel';
 import { ThemeSelect } from '../features/theme/ThemeProvider';
 import { categories, type Activity, type ActivityCategory } from '../content/navigation';
 
-const art: Record<string, ForestObject> = { science: 'science', games: 'adventure', detective: 'key' };
+const art: Record<string, ForestObject> = { science: 'science', games: 'adventure' };
 const previewSize = 3;
 const pageSize = 12;
+const scrollTolerance = 2;
 const normalize = (text: string) => text.normalize('NFKC').toLocaleLowerCase().trim();
+const activityHref = (item: Activity) => import.meta.env.BASE_URL + 'pages/' + item.path + '.html';
+const currentCategory = (id: string | null) => id === 'detective' ? 'games' : id;
 
 function Entry({ item }: { item: Activity }) {
-  return <><a className="entry-button" href={import.meta.env.BASE_URL + 'pages/' + item.path + '.html'} aria-describedby={'about-' + item.path}>{item.title}</a>
+  return <><a className="entry-button" href={activityHref(item)} aria-describedby={'about-' + item.path}>{item.title}</a>
     <p id={'about-' + item.path}>{item.description}</p></>;
+}
+
+function ActivityShelf({ category, moreHref }: { category: ActivityCategory; moreHref: string }) {
+  const track = useRef<HTMLUListElement>(null);
+  const [position, setPosition] = useState({ canGoLeft: false, canGoRight: false });
+  const trackId = category.id + '-activities';
+
+  useEffect(() => {
+    const list = track.current;
+    if (!list) return;
+    function updatePosition() {
+      if (!list) return;
+      const canGoLeft = list.scrollLeft > scrollTolerance;
+      const canGoRight = list.scrollWidth - list.clientWidth - list.scrollLeft > scrollTolerance;
+      setPosition(previous => previous.canGoLeft === canGoLeft && previous.canGoRight === canGoRight
+        ? previous : { canGoLeft, canGoRight });
+    }
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(updatePosition);
+    observer?.observe(list);
+    list.addEventListener('scroll', updatePosition, { passive: true });
+    updatePosition();
+    return () => {
+      observer?.disconnect();
+      list.removeEventListener('scroll', updatePosition);
+    };
+  }, []);
+
+  function move(direction: -1 | 1) {
+    const list = track.current;
+    const first = list?.firstElementChild as HTMLElement | null;
+    if (!list || !first) return;
+    const end = list.scrollWidth - list.clientWidth;
+    const stops = Array.from(list.children, card => Math.min(end, (card as HTMLElement).offsetLeft - first.offsetLeft));
+    if (direction < 0) stops.reverse();
+    const next = stops.find(stop => direction * (stop - list.scrollLeft) > scrollTolerance);
+    if (next !== undefined) list.scrollTo({ left: next });
+  }
+
+  return <section className="catalog-group" data-category={category.id} aria-labelledby={category.id}>
+    <header className="catalog-group-head">
+      <div><p>{category.starName}</p><h2 id={category.id} tabIndex={-1}>{category.title}</h2></div>
+    </header>
+    <ul className="catalog-track" id={trackId} ref={track}>
+      {category.items.slice(0, previewSize).map(item => <li key={item.path}>
+        <a className="catalog-card" href={activityHref(item)} aria-labelledby={'title-' + item.path} aria-describedby={'about-' + item.path}>
+          <span className={'catalog-card-art' + (item.cover?.fullBleed ? ' catalog-card-art-bleed' : '')}>
+            {item.cover ? <img src={import.meta.env.BASE_URL + 'assets/images/' + item.cover.path} alt="" loading="lazy" decoding="async" /> :
+              <ForestArt name={art[category.id] ?? 'library'} />}
+          </span>
+          <div className="catalog-card-body">
+            <h3 id={'title-' + item.path}>{item.title}</h3>
+            <p id={'about-' + item.path}>{item.description}</p>
+            <span className="catalog-card-arrow" aria-hidden="true"><Icon name="chevronRight" /></span>
+          </div>
+        </a>
+      </li>)}
+    </ul>
+    <div className="catalog-group-actions">
+      {category.items.length > previewSize && <a className="catalog-more station-action" href={moreHref} aria-label={`查看${category.title}全部 ${category.items.length} 個活動`}>查看全部 {category.items.length} 個活動</a>}
+      {category.items.length > 1 && <div className="catalog-scroll-buttons">
+        <button className="catalog-scroll-button station-action" type="button" aria-controls={trackId} aria-label={`${category.title}向左捲動`} aria-disabled={!position.canGoLeft} onClick={() => move(-1)}><Icon name="chevronLeft" /></button>
+        <button className="catalog-scroll-button station-action" type="button" aria-controls={trackId} aria-label={`${category.title}向右捲動`} aria-disabled={!position.canGoRight} onClick={() => move(1)}><Icon name="chevronRight" /></button>
+      </div>}
+    </div>
+  </section>;
 }
 
 export function Activities({ catalog = categories }: { catalog?: ActivityCategory[] }) {
   const base = import.meta.env.BASE_URL;
   const directory = base + 'pages/activities.html';
   const params = new URLSearchParams(window.location.search);
-  const group = catalog.find(category => category.id === params.get('category'));
+  const group = catalog.find(category => category.id === currentCategory(params.get('category')));
   const [query, setQuery] = useState(() => params.get('q') ?? '');
   const input = useRef<HTMLInputElement>(null);
   const words = normalize(query).split(/\s+/).filter(Boolean);
   const entries = catalog.flatMap(category => category.items.map(item => ({ category, item })));
   const results = entries.filter(({ category, item }) => (!group || category === group) &&
-    words.every(word => normalize([category.title, category.starName, item.title, item.description].join(' ')).includes(word)));
+    words.every(word => normalize([category.title, category.starName, item.title, item.description, item.keywords].join(' ')).includes(word)));
   const browsing = !group && !words.length;
   const pages = Math.max(1, Math.ceil(results.length / pageSize));
   const page = Math.min(pages, Math.max(1, Math.trunc(Number(params.get('page'))) || 1));
-  const rows = Math.max(1, ...catalog.map(category => Math.min(previewSize, category.items.length)));
-  const grid = { '--catalog-rows': rows + 1 + Number(catalog.some(category => category.items.length > previewSize)), '--entry-rows': rows } as CSSProperties;
   function url(categoryId?: string, value = '', number = 1) {
     const search = new URLSearchParams();
     if (categoryId) search.set('category', categoryId);
@@ -43,8 +110,8 @@ export function Activities({ catalog = categories }: { catalog?: ActivityCategor
   }
   useEffect(() => {
     const focusCategory = () => {
-      const id = window.location.hash.slice(1);
-      if (!catalog.some(category => category.id === id)) return;
+      const id = currentCategory(window.location.hash.slice(1));
+      if (!id || !catalog.some(category => category.id === id)) return;
       const heading = document.getElementById(id);
       heading?.focus({ preventScroll: true });
       heading?.scrollIntoView?.({ block: 'nearest' });
@@ -62,7 +129,7 @@ export function Activities({ catalog = categories }: { catalog?: ActivityCategor
     </header>
     <main id="main" tabIndex={-1} className="catalog-main">
       <header className="catalog-intro">
-        <div>{group && <a className="catalog-back" href={directory + '#' + group.id}>回活動目錄</a>}
+        <div>{group && <a className="catalog-back station-action" href={directory + '#' + group.id}>回活動目錄</a>}
           <h1>{group?.title ?? '學習活動'}</h1>
           <p className="catalog-invite">{group?.description ?? '做個實驗、玩場遊戲，或和同學破一樁案子。'}</p>
         </div>
@@ -77,25 +144,18 @@ export function Activities({ catalog = categories }: { catalog?: ActivityCategor
         </div>
       </header>
       <p className="catalog-count" role="status">{browsing ? `${catalog.length} 個分類・${entries.length} 個活動` : words.length ? `找到 ${results.length} 個活動` : `共 ${results.length} 個活動`}</p>
-      {browsing ? <div className="catalog-groups" style={grid}>{catalog.map(category =>
-        <section key={category.id} aria-labelledby={category.id}>
-          <header className="catalog-group-head">
-            <span className="catalog-illustration"><ForestArt name={art[category.id] ?? 'library'} /></span>
-            <div><p>{category.starName}</p><h2 id={category.id} tabIndex={-1}>{category.title}</h2></div>
-          </header>
-          <ul>{category.items.slice(0, previewSize).map(item => <li key={item.path}><Entry item={item}/></li>)}</ul>
-          {category.items.length > previewSize && <a className="catalog-more" href={url(category.id)} aria-label={`查看${category.title}全部 ${category.items.length} 個活動`}>查看全部 {category.items.length} 個活動</a>}
-        </section>
+      {browsing ? <div className="catalog-groups">{catalog.map(category =>
+        <ActivityShelf key={category.id} category={category} moreHref={url(category.id)} />
       )}</div> : results.length ? <>
         <ul className="catalog-results">{results.slice((page - 1) * pageSize, page * pageSize).map(({ category, item }) =>
           <li key={item.path}>{!group && <small>{category.title}</small>}<Entry item={item}/></li>)}</ul>
         {pages > 1 && <nav className="catalog-pager" aria-label="活動分頁">
-          {page > 1 && <a className="catalog-more" href={url(group?.id, query, page - 1)}>上一頁</a>}
+          {page > 1 && <a className="catalog-more station-action" href={url(group?.id, query, page - 1)}>上一頁</a>}
           <span>第 {page} 頁，共 {pages} 頁</span>
-          {page < pages && <a className="catalog-more" href={url(group?.id, query, page + 1)}>下一頁</a>}
+          {page < pages && <a className="catalog-more station-action" href={url(group?.id, query, page + 1)}>下一頁</a>}
         </nav>}
       </> : <div className="catalog-empty"><h2>還沒找到活動</h2><p>{group ? '試試別的關鍵字，或回活動目錄找找。' : '試試「魔法」或「墨水」，也可以再看一次所有活動。'}</p>
-        {words.length > 0 && <button type="button" className="catalog-more" onClick={() => { changeQuery(''); input.current?.focus(); }}>清除搜尋</button>}</div>}
+        {words.length > 0 && <button type="button" className="catalog-more station-action" onClick={() => { changeQuery(''); input.current?.focus(); }}>清除搜尋</button>}</div>}
     </main>
     <footer className="index-foot"><nav aria-label="其他入口">
       <a href={base + 'index.html'}>回首頁</a><a href={base + 'pages/downloads.html'}>素材下載</a><a href={base + 'pages/teacher-tools.html'}>老師工具</a>

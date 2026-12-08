@@ -2415,7 +2415,7 @@ function showEnding() {
             onClick: workshopSkin ? closePanel : () => location.reload(),
         }));
         panel.addChild(mkButton({
-            label: '回線索座', x: box.cx + 20, y: btnY, w: 180, h: 44,
+            label: '回互動學習', x: box.cx + 20, y: btnY, w: 180, h: 44,
             color: COL.mint, textColor: 0xffffff,
             onClick: () => { document.querySelector('.game-bar .back-link')?.click(); },
         }));

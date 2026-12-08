@@ -12,7 +12,7 @@ afterEach(() => { cleanup(); delete window.DETECTIVE_FLUSH; delete window.DETECT
 test('黃金貓頭鷹案件直接顯示場景容器及回程入口，不要求切換方向', () => {
   render(<ThemeProvider><DetectiveCase gameId="owl" caseFile="golden-owl" placeholder="CODE" /></ThemeProvider>);
   expect(document.getElementById('gameContainer')).toBeTruthy();
-  expect(screen.getByRole('link', { name: '← 回線索座' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: '← 回互動學習' })).toBeTruthy();
   expect(screen.queryByText('橫向探索線索')).toBeNull();
 });
 
@@ -21,14 +21,14 @@ test('返回按鈕防止重複存檔，取消離場後恢復可操作', async ()
   window.DETECTIVE_FLUSH = vi.fn(() => new Promise<boolean>(resolve => { finish = resolve; }));
   vi.spyOn(window, 'confirm').mockReturnValue(false);
   render(<ThemeProvider><DetectiveCase gameId="owl" caseFile="golden-owl" placeholder="OWL" /></ThemeProvider>);
-  const link = screen.getByRole('link', { name: '從遊戲畫面回線索座' });
+  const link = screen.getByRole('link', { name: '從遊戲畫面回互動學習' });
   fireEvent.click(link);
   fireEvent.click(document.querySelector('.back-link')!);
   expect(window.DETECTIVE_FLUSH).toHaveBeenCalledOnce();
   expect(link.getAttribute('aria-busy')).toBe('true');
   await act(async () => { finish(false); });
   expect(link.getAttribute('aria-busy')).toBe('false');
-  expect(link.textContent).toContain('回線索座');
+  expect(link.textContent).toContain('回互動學習');
 });
 
 test('本機不存檔試玩從遊戲畫面返回時不顯示儲存失敗確認', async () => {
@@ -63,9 +63,9 @@ test('案件資料完成前不啟動 gate，引擎仍由 gate 驗證後載入', 
   expect(gate.src).toContain('/assets/js/detective/gate.js');
   expect(document.querySelector('script[src*="engine.js"]')).toBeNull();
   expect(screen.getByLabelText('遊戲驗證碼')).toBeTruthy();
-  for (const link of document.querySelectorAll('.back-link, .gate-back')) {
-    expect(link.getAttribute('href')).toBe('/pages/activities.html#detective');
-    expect(link.textContent).toContain('回線索座');
+  for (const link of document.querySelectorAll('.back-link, .game-canvas-back, .gate-back')) {
+    expect(link.getAttribute('href')).toBe('/pages/activities.html#games');
+    expect(link.textContent).toContain('回互動學習');
   }
 });
 
