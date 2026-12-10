@@ -112,6 +112,38 @@
     "bytes": 141160
   },
   {
+    "file": "lobby-science-paper-turn-v1.webp",
+    "size": [
+      2304,
+      832
+    ],
+    "bytes": 501408
+  },
+  {
+    "file": "lobby-downloads-paper-turn-v1.webp",
+    "size": [
+      2464,
+      668
+    ],
+    "bytes": 307698
+  },
+  {
+    "file": "lobby-teacher-tools-paper-turn-v1.webp",
+    "size": [
+      1584,
+      468
+    ],
+    "bytes": 183344
+  },
+  {
+    "file": "lobby-world-paper-turn-v1.webp",
+    "size": [
+      3008,
+      808
+    ],
+    "bytes": 422748
+  },
+  {
     "file": "lobby-board-frame-v1.webp",
     "size": [
       800,

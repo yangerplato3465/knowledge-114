@@ -1,15 +1,27 @@
-import type { CSSProperties } from 'react';
+import { useSyncExternalStore, type CSSProperties, type PointerEvent } from 'react';
 import { VersionLabel } from '../components/VersionLabel';
 import { NoticeInk } from './NoticeInk';
 import { useNoticeNavigation } from './useNoticeNavigation';
-import { noticeAtlasStyle, useNoticeTurn } from './useNoticeTurn';
+import { noticeAtlasStyle, noticePaperStyle, useNoticeTurn, type NoticeId } from './useNoticeTurn';
 
-const entries = [
-  { id: 'games', path: 'activities.html?category=games', name: '學習小遊戲', description: '玩遊戲、解謎題', featured: true },
-  { id: 'science', path: 'activities.html?category=science', name: '科學小實驗', description: '動手做、找答案', featured: true },
-  { id: 'downloads', path: 'downloads.html', name: '素材下載', description: '查找教材與檔案', featured: false },
-  { id: 'teacher-tools', path: 'teacher-tools.html', name: '老師工具', description: null, featured: false },
+const portraitEntries = [
+  { id: 'games', path: 'activities.html?category=games', name: '學習小遊戲', description: '玩遊戲、解謎題' },
+  { id: 'science', path: 'activities.html?category=science', name: '科學小實驗', description: '動手做、找答案' },
+  { id: 'downloads', path: 'downloads.html', name: '素材下載', description: '查找教材與檔案' },
+  { id: 'teacher-tools', path: 'teacher-tools.html', name: '老師工具', description: null },
+  { id: 'world', path: null, name: '虛擬世界入口', description: '敬請期待' },
 ] as const;
+const [games, science, downloads, teacherTools, world] = portraitEntries;
+const landscapeEntries = [games, science, world, downloads, teacherTools];
+const landscapeLayout = '(min-width: 460px) and (orientation: landscape)';
+
+function subscribeToLayout(notify: () => void) {
+  const media = window.matchMedia?.(landscapeLayout);
+  media?.addEventListener('change', notify);
+  return () => media?.removeEventListener('change', notify);
+}
+
+const isLandscapeLayout = () => window.matchMedia?.(landscapeLayout).matches ?? false;
 
 const base = import.meta.env.BASE_URL;
 const art = base + 'assets/images/';
@@ -18,19 +30,15 @@ const boardArt = {
   '--title-plaque': `url("${art}site/lobby-title-plaque-v1.webp")`,
 } as CSSProperties;
 
-function parchmentStyle(id: string): CSSProperties {
-  return { '--parchment': `url("${art}site/lobby-parchment-${id}-v3.webp")` } as CSSProperties;
-}
-
 interface NoticeSheetProps {
-  id: typeof entries[number]['id'] | 'world';
+  id: NoticeId;
   name: string;
   description: string | null;
 }
 
 function NoticeSheet({ id, name, description }: NoticeSheetProps) {
   return <span className="notice-sheet">
-    {id === 'games' && <span className="notice-atlas" aria-hidden="true" style={noticeAtlasStyle} />}
+    <span className="notice-atlas" aria-hidden="true" style={noticeAtlasStyle} />
     <span className="notice-face">
       <NoticeInk notice={id} />
       <span className="notice-copy">
@@ -38,13 +46,20 @@ function NoticeSheet({ id, name, description }: NoticeSheetProps) {
         {description && <span id={'lobby-description-' + id}>{description}</span>}
       </span>
     </span>
-    {id === 'games' && <span className="notice-corner" aria-hidden="true" />}
   </span>;
 }
 
 export function App() {
+  const isLandscape = useSyncExternalStore(subscribeToLayout, isLandscapeLayout, () => false);
+  const entries = isLandscape ? landscapeEntries : portraitEntries;
   const turn = useNoticeTurn();
   const takeNotice = useNoticeNavigation(turn.flip);
+  const noticeActions = (id: NoticeId) => ({
+    onClick: takeNotice,
+    onPointerEnter: (event: PointerEvent<HTMLElement>) => turn.preview(event, true),
+    onPointerLeave: (event: PointerEvent<HTMLElement>) => turn.preview(event, false),
+    'data-paper-turn': turn.ready ? id : undefined,
+  });
 
   return <div className="home-page">
     <a className="skip-link" href="#main">跳至主要內容</a>
@@ -57,25 +72,20 @@ export function App() {
         <h1 className="lobby-title">
           <img src={art + 'site/lobby-guild-inscription-v2.webp'} alt="Anita老師 冒險者公會" width="982" height="110" />
         </h1>
-        <nav className="lobby-entries" aria-label="網站入口">
-          {entries.map(({ id, path, name, description, featured }) => <a
-            key={id}
-            className={'lobby-entry lobby-entry-' + id + (featured ? ' lobby-entry-featured' : '')}
-            style={parchmentStyle(id)}
-            href={base + 'pages/' + path}
-            onClick={id === 'games' ? takeNotice : undefined}
-            onPointerEnter={id === 'games' ? event => turn.preview(event, true) : undefined}
-            onPointerLeave={id === 'games' ? event => turn.preview(event, false) : undefined}
-            data-paper-turn={id === 'games' && turn.ready ? '' : undefined}
-            aria-labelledby={'lobby-label-' + id}
-            aria-describedby={description ? 'lobby-description-' + id : undefined}
-          >
-            <NoticeSheet id={id} name={name} description={description} />
-          </a>)}
+        <nav className="lobby-entries" aria-label="網站入口" style={noticePaperStyle}>
+          {entries.map(({ id, path, name, description }) => {
+            const props = {
+              className: 'lobby-entry lobby-entry-' + id,
+              ...noticeActions(id),
+              'aria-labelledby': 'lobby-label-' + id,
+              'aria-describedby': description ? 'lobby-description-' + id : undefined,
+            };
+            const sheet = <NoticeSheet id={id} name={name} description={description} />;
+            return path
+              ? <a key={id} href={base + 'pages/' + path} {...props}>{sheet}</a>
+              : <button key={id} type="button" {...props}>{sheet}</button>;
+          })}
         </nav>
-        <article className="lobby-entry lobby-entry-world" style={parchmentStyle('world')} aria-labelledby="lobby-label-world">
-          <NoticeSheet id="world" name="虛擬世界入口" description="敬請期待" />
-        </article>
       </div>
     </main>
     <footer className="index-foot"><VersionLabel /></footer>

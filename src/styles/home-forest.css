@@ -33,6 +33,7 @@ body.index-site {
   --map-shade: .2;
   position: relative;
   isolation: isolate;
+  overflow-x: clip;
   display: grid;
   grid-template-rows: 1fr auto;
   min-height: 100svh;
@@ -80,9 +81,13 @@ body.index-site {
 }
 
 .learning-home {
+  --lobby-left: max(18px, env(safe-area-inset-left));
+  --lobby-right: max(18px, env(safe-area-inset-right));
+  --lobby-vertical-space: 80px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
-  padding: max(28px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 20px max(18px, env(safe-area-inset-left));
+  padding: max(28px, env(safe-area-inset-top)) var(--lobby-right) 20px var(--lobby-left);
 }
 
 .learning-home:focus { outline: none; }
@@ -115,12 +120,8 @@ body.index-site {
 
 .lobby-board {
   --frame-edge: clamp(14px, 2.6vw, 28px);
-  --entry-row-gap: 13px;
-  --notice-title-size: clamp(1.2rem, 2.7vw, 1.85rem);
-  --notice-subtitle-size: .94rem;
-  --notice-icon-size: 61px;
   position: relative;
-  width: min(100%, 752px);
+  width: min(100%, 752px, calc((100dvh - 78px) * .95));
   margin-top: 18px;
   padding: 0 clamp(8px, 2vw, 20px) 18px;
   border: var(--frame-edge) solid var(--wood-edge);
@@ -157,17 +158,21 @@ body.index-site {
 }
 
 .lobby-entries {
-  --entry-column-gap: 16px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--entry-row-gap) var(--entry-column-gap);
+  --entry-columns: 2;
+  --entry-gap: clamp(8px, 1.4vw, 16px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--entry-gap);
 }
 
 .lobby-entry {
   position: relative;
   isolation: isolate;
-  display: grid;
-  min-height: 112px;
+  container-type: inline-size;
+  flex: 0 0 calc((100% - (var(--entry-columns) - 1) * var(--entry-gap)) / var(--entry-columns));
+  min-width: 0;
+  aspect-ratio: var(--paper-ratio);
   color: #3e281c;
   font-family: var(--board-font);
   text-align: center;
@@ -175,25 +180,25 @@ body.index-site {
 }
 
 .notice-sheet {
-  position: relative;
+  position: absolute;
+  inset: 0;
   isolation: isolate;
   display: grid;
   /* Keep transparent atlas padding from extending the page past the board. */
   overflow: clip;
   overflow-clip-margin: 16px;
   filter: var(--notice-shadow, drop-shadow(1px 3px 0 #211208a6));
-  transform-origin: 50% 10px;
   pointer-events: none;
 }
 
 .notice-face {
   display: flex;
-  flex-direction: var(--notice-direction, row);
+  flex-direction: column-reverse;
   justify-content: center;
   align-items: center;
   min-width: 0;
-  gap: var(--notice-gap, 16px);
-  padding: var(--notice-padding, 16px 18px);
+  gap: clamp(3px, 3cqw, 8px);
+  padding: 6% 8%;
 }
 
 .notice-atlas {
@@ -214,35 +219,16 @@ body.index-site {
   image-rendering: pixelated;
 }
 
-.notice-corner {
-  position: absolute;
-  right: clamp(7px, 4%, 16px);
-  bottom: clamp(5px, 4%, 11px);
-  width: clamp(12px, 8%, 29px);
-  aspect-ratio: 1;
-  background: linear-gradient(135deg, #fff0c5 46%, #edca87 46% 64%, #c69257 64% 79%, #936038 79%);
-  clip-path: polygon(0 100%, 0 83%, 18% 83%, 18% 64%, 37% 64%, 37% 45%, 56% 45%, 56% 25%, 77% 25%, 77% 7%, 94% 7%, 94% 53%, 86% 53%, 86% 73%, 69% 73%, 69% 90%, 48% 90%, 48% 100%);
-  transform-origin: 100% 100%;
-}
-
-.lobby-entry-featured {
-  --notice-direction: column-reverse;
-  --notice-gap: 10px;
-  min-height: 180px;
-}
-
 .lobby-entry-world {
-  margin-top: var(--entry-row-gap);
-}
-
-.lobby-entry-world .notice-sheet::before {
-  inset-inline: -.9%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 
 .lobby-entry-teacher-tools .notice-face {
   flex-direction: row-reverse;
-  gap: clamp(6px, 1.1vw, 12px);
-  padding-inline: clamp(9px, 1.35vw, 15px);
+  gap: clamp(7px, 5cqw, 15px);
 }
 
 .lobby-entry-teacher-tools .notice-copy strong {
@@ -252,21 +238,21 @@ body.index-site {
 }
 
 @media (prefers-color-scheme: dark) {
-  .notice-sheet::before, .notice-corner, .notice-atlas { filter: brightness(.94); }
+  .notice-sheet::before, .notice-atlas { filter: brightness(.94); }
 }
 
 .notice-copy strong {
   display: block;
-  font: 400 var(--notice-title-size)/1.15 "Guild Handwriting", var(--board-font);
+  font: 400 clamp(.82rem, 10.5cqw, 1.65rem)/1.15 "Guild Handwriting", var(--board-font);
   letter-spacing: .025em;
   -webkit-text-stroke: .023em currentColor;
 }
 
 .notice-copy > span {
   display: block;
-  margin-top: 4px;
+  margin-top: clamp(2px, 2cqw, 4px);
   color: #5e3f24;
-  font-size: var(--notice-subtitle-size);
+  font-size: clamp(.68rem, 6.5cqw, .91rem);
   line-height: 1.35;
   text-wrap: balance;
 }
@@ -277,7 +263,7 @@ body.index-site {
   place-items: center;
   width: 1em;
   height: 1em;
-  font-size: var(--notice-icon-size);
+  font-size: clamp(23px, 24cqw, 54px);
 }
 
 .notice-ink i {
@@ -287,68 +273,56 @@ body.index-site {
 }
 
 @media (hover: hover) {
-  a.lobby-entry:is(:hover, :focus-visible) {
+  .lobby-entry:is(:hover, :focus-visible) {
     --notice-shadow: drop-shadow(2px 4px 0 #29180bb3) drop-shadow(4px 7px 2px #2112088c);
     z-index: 2;
-  }
-
-  .lobby-entry-games:is(:hover, :focus-visible) {
-    --notice-lift: perspective(620px) rotateX(12deg) rotateY(-6deg);
-    --corner-lift: translate(-3px, -4px) rotate(-9deg) scale(1.45);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .notice-sheet {
-    transform: var(--notice-lift, none);
-    transition: transform 180ms steps(5), filter 180ms steps(4);
-  }
-  .notice-corner {
-    transform: var(--corner-lift, none);
-    transition: transform 180ms steps(5);
-  }
-  .lobby-entry[data-taking] :is(.notice-sheet, .notice-corner) { transition: none; }
-  .lobby-entry[data-paper-turn] .notice-sheet { transform: none; }
+  .lobby-entry[data-paper-turn][data-taking] .notice-sheet { overflow: visible; }
   .lobby-entry[data-paper-turn]:is(:hover, :focus-visible) {
     --notice-shadow: drop-shadow(1px 3px 1px #211208a6);
   }
-  .lobby-entry[data-paper-turn] .notice-sheet::before,
-  .lobby-entry[data-paper-turn] .notice-corner { display: none; }
+  .lobby-entry[data-paper-turn] .notice-sheet::before { display: none; }
   .lobby-entry[data-paper-turn] .notice-atlas { display: block; }
 }
 
 .lobby-entry:is(:focus-visible, [data-taking]) { z-index: 3; }
 
-@media (max-width: 600px) {
+@media (min-width: 460px) and (orientation: landscape) {
   .lobby-board {
-    --entry-row-gap: 7px;
-    --notice-title-size: clamp(1rem, 4.4vw, 1.4rem);
-    --notice-subtitle-size: .77rem;
-    --notice-icon-size: 45px;
-    padding-bottom: 12px;
+    --board-width: min(calc(100vw - var(--lobby-left) - var(--lobby-right)), 752px, calc((100dvh - 76px) * 1.95));
+    --board-height-extra: 85px;
+    /* Fit the scaled card rows and plaque inside the viewport and safe areas. */
+    --board-height: calc(var(--board-width) * .47 + var(--board-height-extra));
+    --board-room-width: calc(100vw - max(5px, env(safe-area-inset-left)) - max(5px, env(safe-area-inset-right)));
+    --board-room-height: calc(100dvh - var(--lobby-vertical-space) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    width: var(--board-width);
+    zoom: clamp(1, min(calc(var(--board-room-width) / var(--board-width)), calc(var(--board-room-height) / var(--board-height))), 1.2);
   }
-  .lobby-entries { --entry-column-gap: 8px; }
-  .lobby-entry { --notice-direction: column-reverse; --notice-gap: 7px; --notice-padding: 10px 6px; min-height: 116px; }
-  .lobby-entry-world { --notice-direction: row; --notice-gap: 12px; min-height: 91px; }
+  .lobby-entries { --entry-columns: 3; }
 }
 
 @media (max-width: 480px) {
   .home-page { --gutter: 12px; }
   .learning-home {
-    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+    --lobby-left: max(12px, env(safe-area-inset-left));
+    --lobby-right: max(12px, env(safe-area-inset-right));
   }
   .lobby-title { margin-bottom: 12px; padding-inline: 4px; border-width: 6px; }
+  .lobby-board { padding-bottom: 12px; }
 }
 
 @media (max-height: 700px) and (orientation: landscape) {
   .index-foot { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
-  .learning-home { padding-block: max(8px, env(safe-area-inset-top)) 6px; }
+  .learning-home {
+    --lobby-vertical-space: 36px;
+    padding-block: max(8px, env(safe-area-inset-top)) 6px;
+  }
   .lobby-board {
     --frame-edge: clamp(9px, 1.7vw, 16px);
-    --entry-row-gap: 8px;
-    --notice-title-size: clamp(1.06rem, 3.1vw, 1.56rem);
-    --notice-subtitle-size: .84rem;
-    --notice-icon-size: 50px;
+    --board-height-extra: 66px;
     margin-top: 14px;
     padding-bottom: 6px;
   }
@@ -358,45 +332,22 @@ body.index-site {
     padding-block: 7px 5px;
     border-width: 6px;
   }
-  .lobby-entries { --entry-column-gap: 12px; }
-  .lobby-entry { --notice-padding: 10px 12px; min-height: 91px; }
-  .lobby-entry-featured { min-height: 138px; }
-}
-
-@media (min-width: 700px) and (min-aspect-ratio: 5/4) {
-  .lobby-entries {
-    grid-template-columns: calc((100% - var(--entry-column-gap)) / 2) minmax(0, 1fr) 27%;
-    grid-template-areas:
-      "games science science"
-      "downloads downloads teacher";
-  }
-
-  .lobby-entry-games { grid-area: games; }
-  .lobby-entry-science { grid-area: science; }
-  .lobby-entry-downloads { grid-area: downloads; }
-  .lobby-entry-downloads .notice-face {
-    padding-inline-end: clamp(39px, 5.2vw, 78px);
-  }
-  .lobby-entry-teacher-tools { grid-area: teacher; }
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
+  .lobby-board { --board-height-extra: 50px; }
   .lobby-title { --inscription-width: 320px; margin-bottom: 6px; padding-block: 5px; }
-  .lobby-board {
-    --entry-row-gap: 5px;
-    --notice-title-size: 1.05rem;
-    --notice-subtitle-size: .73rem;
-    --notice-icon-size: 32px;
-  }
-  .lobby-entries { --entry-column-gap: 8px; }
-  .lobby-entry { --notice-direction: row; --notice-gap: 8px; --notice-padding: 7px 9px; min-height: 60px; }
-  .notice-copy > span { margin-top: 2px; }
 }
 
 @media (max-height: 360px) and (orientation: landscape) {
-  .learning-home { padding-bottom: 2px; }
+  .learning-home { --lobby-vertical-space: 28px; padding-bottom: 2px; }
+  .lobby-board { --board-height-extra: 36px; }
   .version-label { line-height: 1.15; }
   .lobby-title { --inscription-width: 230px; margin-bottom: 4px; padding-block: 3px; border-width: 5px; }
-  .lobby-board { --notice-icon-size: 29px; }
-  .lobby-entry { --notice-padding: 6px 8px; min-height: 55px; }
+}
+
+@supports not (zoom: calc(120px / 100px)) {
+  @media (min-width: 940px) and (min-height: 560px) and (orientation: landscape) {
+    .lobby-board { zoom: 1.2; }
+  }
 }

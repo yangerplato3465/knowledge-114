@@ -8,7 +8,7 @@ export interface NoticeMotion {
   cancel: () => void;
 }
 
-export function useNoticeNavigation(playCustomMotion: (notice: HTMLAnchorElement) => NoticeMotion | undefined) {
+export function useNoticeNavigation(playCustomMotion: (notice: HTMLElement) => NoticeMotion | undefined) {
   const cancelPending = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -20,7 +20,7 @@ export function useNoticeNavigation(playCustomMotion: (notice: HTMLAnchorElement
     };
   }, []);
 
-  return (event: MouseEvent<HTMLAnchorElement>) => {
+  return (event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     if (cancelPending.current) {
       event.preventDefault();
@@ -31,6 +31,8 @@ export function useNoticeNavigation(playCustomMotion: (notice: HTMLAnchorElement
     if (!notice.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
     const motion = playCustomMotion(notice);
+    const href = notice instanceof HTMLAnchorElement ? notice.href : null;
+    if (!motion && !href) return;
     const animation = motion?.animation ?? notice.animate([
       { transform: 'translateY(0)', opacity: 1, easing: 'steps(2, end)' },
       { transform: 'translateY(-8px)', opacity: 1, offset: .38, easing: 'steps(4, end)' },
@@ -42,7 +44,8 @@ export function useNoticeNavigation(playCustomMotion: (notice: HTMLAnchorElement
     function finish() {
       window.clearTimeout(fallback);
       animation.removeEventListener('finish', finish);
-      window.location.assign(notice.href);
+      if (href) window.location.assign(href);
+      else cancelPending.current?.();
     }
 
     // A hidden or throttled tab may not deliver an animation event promptly.

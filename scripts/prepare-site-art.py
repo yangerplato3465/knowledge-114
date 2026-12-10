@@ -50,10 +50,12 @@ for path in sorted(SOURCE.glob('lobby-parchment-*-v3.png')):
     encode(parchment, path.stem, parchment.size, lossless=True)
 
 turn_spec = json.loads((ROOT / 'src/app/notice-turn.json').read_text(encoding='utf-8'))
-turn_atlas = Image.open(SOURCE / 'lobby-games-paper-turn-v1.png')
-assert turn_atlas.mode == 'RGBA'
-assert turn_atlas.size == tuple(cell * count for cell, count in zip(turn_spec['frameSize'], turn_spec['grid']))
-encode(turn_atlas, 'lobby-games-paper-turn-v1', turn_atlas.size, 86)
+for notice, geometry in {'games': turn_spec, **turn_spec['notices']}.items():
+    name = f'lobby-{notice}-paper-turn-v1'
+    turn_atlas = Image.open(SOURCE / (name + '.png'))
+    assert turn_atlas.mode == 'RGBA', name
+    assert turn_atlas.size == tuple(cell * count for cell, count in zip(geometry['frameSize'], turn_spec['grid'])), name
+    encode(turn_atlas, name, turn_atlas.size, 86, lossless=notice != 'games')
 
 for name, dimensions, crop, limit in (
     ('lobby-board-frame-v1', (1536, 1024), (44, 56, 1493, 974), (800, 520)),

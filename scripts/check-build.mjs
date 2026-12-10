@@ -28,6 +28,11 @@ for (const path of ['config.json', 'assets/js/detective/engine.js', 'assets/js/d
   assert.deepEqual(await readFile(new URL(path, root)), await readFile(new URL('dist/' + path, root)), path);
 }
 const workshop = 'assets/images/magic-workshop/';
+const notices = JSON.parse(await readFile(new URL('src/app/notice-turn.json', root), 'utf8'));
+for (const id of ['games', ...Object.keys(notices.notices)]) {
+  const path = 'assets/images/site/lobby-' + id + '-paper-turn-v1.webp';
+  assert.deepEqual(await readFile(new URL(path, root)), await readFile(new URL('dist/' + path, root)), path);
+}
 const displayManifest = JSON.parse(await readFile(new URL('docs/world/art/manifests/display-manifest.json', root), 'utf8'));
 for (const { file } of displayManifest.assets) {
   const path = workshop + 'display/' + file;

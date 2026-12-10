@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { Activities } from './Activities';
@@ -37,9 +37,9 @@ it('首頁提供四個連結與虛擬世界的準備中告示', () => {
     }
     expect(entrance.querySelector('button,a')).toBeNull();
   }
-  const upcoming = within(main).getByRole('article', { name: '虛擬世界入口' });
+  const upcoming = within(main).getByRole('button', { name: '虛擬世界入口' });
   expect(within(upcoming).getByText('敬請期待')).toBeTruthy();
-  expect(upcoming.closest('nav,a,button,[role="link"],[role="button"]')).toBeNull();
+  expect(upcoming.closest('a,[role="link"]')).toBeNull();
   expect(within(upcoming).queryByRole('link')).toBeNull();
   expect(within(upcoming).queryByRole('button')).toBeNull();
   expect(screen.queryByText('魔法工坊')).toBeNull();
@@ -47,6 +47,20 @@ it('首頁提供四個連結與虛擬世界的準備中告示', () => {
   expect(screen.queryByText('班級 RPG')).toBeNull();
   expect(screen.queryByText('Anita 老師的教學網站')).toBeNull();
   expect(screen.queryByLabelText('顯示主題')).toBeNull();
+});
+it('寬版交換入口位置時，導覽順序跟著畫面調整', () => {
+  const landscape = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal('matchMedia', () => landscape);
+  render(<App />);
+  const nav = screen.getByRole('navigation', { name: '網站入口' });
+  const labels = () => Array.from(nav.children, card => document.getElementById(card.getAttribute('aria-labelledby')!)?.textContent);
+  expect(labels()).toEqual(['學習小遊戲', '科學小實驗', '素材下載', '老師工具', '虛擬世界入口']);
+
+  act(() => {
+    landscape.matches = true;
+    landscape.dispatchEvent(new Event('change'));
+  });
+  expect(labels()).toEqual(['學習小遊戲', '科學小實驗', '虛擬世界入口', '素材下載', '老師工具']);
 });
 it('學習小遊戲的翻開動畫防止重複點擊並在離頁時取消', () => {
   vi.useFakeTimers();
@@ -74,14 +88,15 @@ it('首頁另開分頁或減少動態時使用原生連結', () => {
   const link = Object.assign(screen.getByRole('link', { name: '學習小遊戲' }), { animate });
   const other = Object.assign(screen.getByRole('link', { name: '科學小實驗' }), { animate });
 
-  expect(fireEvent.click(other)).toBe(true);
+  expect(fireEvent.click(other, { metaKey: true })).toBe(true);
   expect(fireEvent.click(link, { ctrlKey: true })).toBe(true);
   expect(fireEvent.click(link, { button: 1 })).toBe(true);
   preference.matches = true;
   expect(fireEvent.click(link)).toBe(true);
+  expect(fireEvent.click(other)).toBe(true);
   expect(animate).not.toHaveBeenCalled();
 });
-it('只有學習小遊戲使用序列圖，點擊時從目前掀起的格位接續翻開', () => {
+it('五張告示共用科學小實驗的紙面比例與序列，各自接續翻開', () => {
   vi.useFakeTimers();
   vi.stubGlobal('Image', class {
     onload: (() => void) | null = null;
@@ -97,11 +112,16 @@ it('只有學習小遊戲使用序列圖，點擊時從目前掀起的格位接�
   Object.defineProperty(Element.prototype, 'animate', { configurable: true, value: animate });
   try {
     render(<App />);
+    fireEvent.load(window);
     const link = screen.getByRole('link', { name: '學習小遊戲' });
-    expect(Array.from(document.querySelectorAll('[data-paper-turn]'))).toEqual([link]);
-    const atlas = document.querySelectorAll<HTMLElement>('.notice-atlas');
-    expect(atlas).toHaveLength(1);
-    expect(atlas[0].style.backgroundImage).toContain('lobby-games-paper-turn-v1.webp');
+    const ids = ['games', 'science', 'downloads', 'teacher-tools', 'world'];
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-paper-turn]'));
+    expect(cards.map(card => card.dataset.paperTurn)).toEqual(ids);
+    const group = screen.getByRole('navigation', { name: '網站入口' });
+    expect(group.style.getPropertyValue('--paper-ratio')).toBe('240 / 168');
+    expect(group.style.getPropertyValue('--parchment')).toContain('lobby-parchment-science-v3.webp');
+    expect(cards.map(card => card.querySelector<HTMLElement>('.notice-atlas')?.style.backgroundImage))
+      .toEqual(ids.map(() => 'url("/assets/images/site/lobby-science-paper-turn-v1.webp?v=3")'));
 
     fireEvent.pointerOver(link, { pointerType: 'mouse' });
     fireEvent.pointerOut(link, { pointerType: 'mouse' });
@@ -118,6 +138,38 @@ it('只有學習小遊戲使用序列圖，點擊時從目前掀起的格位接�
     expect(hover.cancel).toHaveBeenCalledTimes(2);
     expect(flip.cancel).toHaveBeenCalledOnce();
     expect(lettering.cancel).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
+  } finally {
+    if (descriptor) Object.defineProperty(Element.prototype, 'animate', descriptor);
+    else Reflect.deleteProperty(Element.prototype, 'animate');
+  }
+});
+it('虛擬世界翻開後回到原位並顯示敬請期待', () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('Image', class {
+    onload: (() => void) | null = null;
+    set src(_value: string) { this.onload?.(); }
+  });
+  const turn = Object.assign(new EventTarget(), { cancel: vi.fn() });
+  const ink = Object.assign(new EventTarget(), { cancel: vi.fn() });
+  const descriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'animate');
+  Object.defineProperty(Element.prototype, 'animate', {
+    configurable: true,
+    value: vi.fn().mockReturnValueOnce(turn).mockReturnValueOnce(ink),
+  });
+  try {
+    render(<App />);
+    fireEvent.load(window);
+    const card = screen.getByRole('button', { name: '虛擬世界入口' });
+    const href = window.location.href;
+    expect(fireEvent.click(card)).toBe(false);
+    expect(card.hasAttribute('data-taking')).toBe(true);
+    turn.dispatchEvent(new Event('finish'));
+    expect(card.hasAttribute('data-taking')).toBe(false);
+    expect(within(card).getByText('敬請期待')).toBeTruthy();
+    expect(window.location.href).toBe(href);
+    expect(turn.cancel).toHaveBeenCalledOnce();
+    expect(ink.cancel).toHaveBeenCalledOnce();
     expect(vi.getTimerCount()).toBe(0);
   } finally {
     if (descriptor) Object.defineProperty(Element.prototype, 'animate', descriptor);

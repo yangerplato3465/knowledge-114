@@ -4,7 +4,7 @@
 
 ## 範圍與分工
 
-- 首頁是一屏大廳。目前暫用提供的像素島嶼近景圖滿版呈現，直式畫面取中央村落與水道。暖棕色木背板上方是黑色刻字木牌，下方是保留破邊的羊皮紙告示。上排的學習小遊戲與科學小實驗等寬。寬版的素材下載約佔中排七成，圖文略靠左，老師工具位於右側。老師工具卡的左側是分成兩行的標題，右側是插圖。窄版與直式畫面使用等寬兩欄。底部的虛擬世界入口是獨立的全寬公告卡，顯示「敬請期待」。五張卡共用圖文尺寸。首頁不載入課程內容、活動資料、Firebase 或 Pixi。
+- 首頁是一屏大廳。像素島嶼近景圖滿版呈現，直式畫面取中央村落與水道。暖棕色木背板上方是黑色刻字木牌，下方五張羊皮紙共用科學小實驗的外形。寬版的木框、木牌與告示一起等比放大，並依視窗可用空間維持一屏。上排依序為學習小遊戲、科學小實驗、虛擬世界入口，下排為素材下載、老師工具。窄版兩欄，虛擬世界入口在最後一列置中。老師工具的左側是兩行標題，右側是插圖。虛擬世界入口顯示「敬請期待」。首頁只載入入口需要的內容與素材。
 - 學習活動分為「科學小實驗」與「互動學習」，黃金貓頭鷹雕像失竊事件列在互動學習。超出各組預覽數量時出現「查看全部」，搜尋也能找到預覽以外的名稱與說明。分類內頁與搜尋結果共用分頁，網址保留分類、關鍵字與頁碼。顯示筆數由[活動目錄元件](../../src/app/Activities.tsx)維護。
 - 教師工具提供素材上傳。入口整合圖像、名稱、功能說明與權限提示，沿用 GitHub 授權與上傳表單。
 - 教材與素材頁：沿用知識內容與圖解，網站外框、導航和操作色票統一；不把科學教材改寫成虛構故事。素材書架的每列包含書本插畫、完整檔名、實際格式與大小，整列連向原有檔案網址，依瀏覽器與格式開啟或下載；不推測檔案內容或另造摘要。
@@ -20,13 +20,13 @@
 
 木牌標題是純黑刻字圖，英文使用 [Fraktur 字元](https://tw.piliapp.com/cool-text/old-english/)並由 [Noto Sans Math](https://github.com/google/fonts/tree/main/ofl/notosansmath) 渲染，中文使用 [簡語生活體](https://github.com/justfont/AbbrFesFont)。執行 `python scripts/draw-guild-wordmark.py NotoSansMath-Regular.ttf AbbrFesFont.ttf` 重建原稿，再以[網站美術輸出程式](../../scripts/prepare-site-art.py)輸出透明 WebP。羊皮紙大標沿用簡語生活體的字形，小字採用[芫荽](https://github.com/ButTaiwan/iansui)子集，執行 `python scripts/prepare-guild-font.py Iansui-Regular.ttf AbbrFesFont.ttf` 重建兩者，保留完整的入口文字。[簡語生活體授權](../../assets/fonts/site/abbr-fes-ofl.txt) [芫荽授權](../../assets/fonts/site/OFL.txt)
 
-首頁各張告示以像素羊皮紙呈現。靜態紙面保留各自的裂紋與破邊，可用[羊皮紙繪製程式](../../scripts/draw-lobby-parchment.py)重建原稿。
+五張告示共用科學小實驗的像素羊皮紙，包含原稿的裂紋與破邊。[羊皮紙繪製程式](../../scripts/draw-lobby-parchment.py)
 
 素材下載與教師工具共用[圖文入口元件](../../src/components/ForestEntryLink.tsx)，沿用紫金紙框、插畫與明確的操作提示；每區塊只有一個原生連結，名稱作為連結標籤，說明可由輔助工具讀取。功能表單保留明確邊界與可閱讀的實色表面。內頁文字統一使用系統無襯線字體，不增加遠端字型請求。
 
 科學小實驗、素材下載及老師工具直接前往各自的頁面，虛擬世界入口是顯示「敬請期待」的公告。首頁與活動入口的鍵盤焦點有明顯外框。全站明暗配色跟隨系統偏好。
 
-第一張「學習小遊戲」使用[羊皮紙翻動序列](../world/art/site/lobby-games-paper-turn-v1.png)。滑鼠移入時停在右下角露出紙背的姿勢，移開時倒播。點擊時從當前格往左上翻，取下紙張後進入遊戲目錄。減少動態時沿用原生連結。格位、摺線與時間由[動畫設定](../../src/app/notice-turn.json)維護。[序列整理程式](../../scripts/draw-games-notice-turn.py)以 AutoSprite 的 Everything ZIP 重建校正尺寸的序列，[網站美術輸出程式](../../scripts/prepare-site-art.py)產生執行圖。
+五張告示共用[科學小實驗的翻動序列](../world/art/site/lobby-science-paper-turn-v1.png)，各自記錄目前格位。滑鼠移入時掀起右下角，移開時倒播。點擊時從當前格往左上翻，四個連結翻完後導頁，虛擬世界公告回到原位並顯示「敬請期待」。減少動態時，連結可直接進入對應頁面。[動畫設定](../../src/app/notice-turn.json) [序列整理程式](../../scripts/render-notice-folds.py) [網站美術輸出程式](../../scripts/prepare-site-art.py)
 
 ## 入口版面重點
 
