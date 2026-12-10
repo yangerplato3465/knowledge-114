@@ -5,40 +5,51 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { Activities } from './Activities';
 import { TeacherTools } from './TeacherTools';
-import { ThemeProvider } from '../features/theme/ThemeProvider';
 import { categories } from '../content/navigation';
 import { teacherTools } from '../content/teacherTools';
 import { version } from '../../config.json';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); window.history.replaceState(null, '', '/'); });
-it('首頁以島嶼地圖和佈告欄提供三個入口', () => {
-  render(<ThemeProvider><App /></ThemeProvider>);
+it('首頁提供四個連結與虛擬世界的準備中告示', () => {
+  render(<App />);
   const main = screen.getByRole('main');
-  expect(within(main).getByRole('heading', { level: 1, name: /暮光森林\s*學習驛站/ })).toBeTruthy();
+  const title = within(main).getByRole('heading', { level: 1, name: 'Anita老師 冒險者公會' });
+  expect(within(title).getByRole('img').getAttribute('src')).toBe('/assets/images/site/lobby-guild-inscription-v1.webp');
   const art = within(main).getByRole('img', { name: /島嶼地圖/ });
   expect(art.getAttribute('src')).toBe('/assets/images/site/rpg-island-lobby.webp');
   expect(art.closest('a')).toBeNull();
   expect(main.querySelector('source')?.getAttribute('srcset')).toBe('/assets/images/site/rpg-island-lobby-portrait.webp');
-  expect(within(main).getAllByRole('link').map(link => link.getAttribute('href'))).toEqual(['/pages/activities.html', '/pages/downloads.html', '/pages/teacher-tools.html']);
-  for (const title of ['學習活動', '素材下載', '老師工具']) {
+  expect(within(main).getAllByRole('link')).toHaveLength(4);
+  for (const [title, path] of [
+    ['學習小遊戲', '/pages/activities.html?category=games'],
+    ['科學小實驗', '/pages/activities.html?category=science'],
+    ['素材下載', '/pages/downloads.html'],
+    ['老師小工具', '/pages/teacher-tools.html'],
+  ]) {
     const entrance = within(main).getByRole('link', { name: title });
+    expect(entrance.getAttribute('href')).toBe(path);
     expect(document.getElementById(entrance.getAttribute('aria-labelledby')!)?.textContent).toBe(title);
     const description = document.getElementById(entrance.getAttribute('aria-describedby')!);
     expect(description?.textContent).toBeTruthy();
     expect(entrance.contains(description)).toBe(true);
     expect(entrance.querySelector('button,a')).toBeNull();
   }
+  const upcoming = within(main).getByRole('article', { name: '虛擬世界入口' });
+  expect(within(upcoming).getByText('敬請期待')).toBeTruthy();
+  expect(upcoming.closest('nav,a,button,[role="link"],[role="button"]')).toBeNull();
+  expect(within(upcoming).queryByRole('link')).toBeNull();
   expect(screen.queryByText('魔法工坊')).toBeNull();
   expect(screen.queryByText('上傳素材')).toBeNull();
   expect(screen.queryByText('班級 RPG')).toBeNull();
-  expect(screen.getAllByRole('link', { name: '老師工具' })).toHaveLength(1);
+  expect(screen.queryByText('Anita 老師的教學網站')).toBeNull();
+  expect(screen.queryByLabelText('顯示主題')).toBeNull();
 });
 it('首頁一次取下一張委託單，離頁時取消尚未完成的動畫', () => {
   vi.useFakeTimers();
-  render(<ThemeProvider><App /></ThemeProvider>);
+  render(<App />);
   const animation = Object.assign(new EventTarget(), { cancel: vi.fn() });
   const animate = vi.fn(() => animation);
-  const first = Object.assign(screen.getByRole('link', { name: '學習活動' }), { animate });
+  const first = Object.assign(screen.getByRole('link', { name: '學習小遊戲' }), { animate });
   const second = Object.assign(screen.getByRole('link', { name: '素材下載' }), { animate });
 
   expect(fireEvent.click(first)).toBe(false);
@@ -55,9 +66,9 @@ it('首頁另開分頁或減少動態時使用原生連結', () => {
   vi.useFakeTimers();
   const preference = Object.assign(new EventTarget(), { matches: false });
   vi.stubGlobal('matchMedia', () => preference);
-  render(<ThemeProvider><App /></ThemeProvider>);
+  render(<App />);
   const animate = vi.fn();
-  const link = Object.assign(screen.getByRole('link', { name: '學習活動' }), { animate });
+  const link = Object.assign(screen.getByRole('link', { name: '科學小實驗' }), { animate });
 
   expect(fireEvent.click(link, { ctrlKey: true })).toBe(true);
   expect(fireEvent.click(link, { button: 1 })).toBe(true);
@@ -68,12 +79,12 @@ it('首頁另開分頁或減少動態時使用原生連結', () => {
 it('版本只顯示版號，首頁不再發送版本或清單請求', () => {
   const fetcher = vi.fn();
   vi.stubGlobal('fetch', fetcher);
-  render(<ThemeProvider><App /></ThemeProvider>);
+  render(<App />);
   expect(screen.getByLabelText('網站版本').textContent).toBe('v' + version);
   expect(fetcher).not.toHaveBeenCalled();
 });
 it('活動目錄預設列出全部五個活動，可由名稱直接進入', () => {
-  render(<ThemeProvider><Activities /></ThemeProvider>);
+  render(<Activities />);
   const main = screen.getByRole('main');
   expect(within(main).getByRole('heading', { level: 1, name: '學習活動' })).toBeTruthy();
   expect(within(main).getAllByRole('link')).toHaveLength(5);
@@ -93,25 +104,25 @@ it('活動目錄預設列出全部五個活動，可由名稱直接進入', () =
 });
 it.each(categories)('從既有 #$id 網址返回時定位分類，仍可看到其他活動', category => {
   window.history.replaceState(null, '', '/pages/activities.html#' + category.id);
-  render(<ThemeProvider><Activities /></ThemeProvider>);
+  render(<Activities />);
   expect(document.activeElement).toBe(screen.getByRole('heading', { name: category.title }));
   expect(within(screen.getByRole('main')).getAllByRole('link')).toHaveLength(5);
 });
 it('切換到舊版偵探網址片段時定位互動學習', () => {
-  render(<ThemeProvider><Activities /></ThemeProvider>);
+  render(<Activities />);
   window.history.replaceState(null, '', '#detective');
   fireEvent(window, new HashChangeEvent('hashchange'));
   expect(document.activeElement).toBe(screen.getByRole('heading', { name: '互動學習' }));
 });
 it('舊版偵探分類連結仍能搜尋案件', () => {
   window.history.replaceState(null, '', '/pages/activities.html?category=detective&q=線索座');
-  render(<ThemeProvider><Activities /></ThemeProvider>);
+  render(<Activities />);
   expect(screen.getByRole('heading', { name: '互動學習' })).toBeTruthy();
   expect(screen.getByRole('link', { name: '黃金貓頭鷹雕像失竊事件' })).toBeTruthy();
   expect(screen.getByText('找到 1 個活動')).toBeTruthy();
 });
 it('老師工具集中三個受權限保護的入口', () => {
-  render(<ThemeProvider><TeacherTools /></ThemeProvider>);
+  render(<TeacherTools />);
   const links = within(screen.getByRole('main')).getAllByRole('link');
   expect(links.map(link => link.getAttribute('href'))).toEqual(teacherTools.map(item => '/pages/' + item.path + '.html'));
   expect(links).toHaveLength(3);
@@ -132,7 +143,7 @@ const largeCatalog = [
   ] }, { ...categories[1], id: 'writing', title: '寫作練習', items: [] }
 ];
 it('大型目錄限制每一組的預覽，搜尋涵蓋尚未顯示的名稱與說明', () => {
-  render(<ThemeProvider><Activities catalog={largeCatalog}/></ThemeProvider>);
+  render(<Activities catalog={largeCatalog}/>);
   const group = screen.getByRole('region', { name: '科學小實驗' });
   expect(within(group).getAllByRole('link')).toHaveLength(4);
   expect(within(group).getByRole('link', { name: '查看科學小實驗全部 28 個活動' }).getAttribute('href')).toBe('/pages/activities.html?category=science');
@@ -149,7 +160,7 @@ it('大型目錄限制每一組的預覽，搜尋涵蓋尚未顯示的名稱與�
 });
 it('開啟分享的分類分頁能接續閱讀；搜尋或清除時回到第一頁', () => {
   window.history.replaceState(null, '', '/pages/activities.html?category=science&q=觀察&page=2');
-  render(<ThemeProvider><Activities catalog={largeCatalog}/></ThemeProvider>);
+  render(<Activities catalog={largeCatalog}/>);
   const main = screen.getByRole('main');
   expect(within(main).getByRole('heading', {level: 1, name: '科學小實驗'})).toBeTruthy();
   expect(within(main).getByRole('link', { name: '觀察練習 13' })).toBeTruthy();

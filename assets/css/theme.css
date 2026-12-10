@@ -1,7 +1,7 @@
 /* ============================================================
    共用主題：日系水藍色系 + 深色模式
    薄水色 usumizuiro / 水色 mizuiro / 空色 sorairo / 御空色 misorairo
-   所有頁面共用。淺色為預設，深色跟隨系統或手動切換。
+   所有頁面共用。明暗配色跟隨系統偏好。
    ============================================================ */
 
 :root {
@@ -59,53 +59,8 @@
 }
 
 /* 深色調色盤 */
-:root[data-theme="dark"] {
-    color-scheme: dark;
-
-    --bg: #10141c;
-    --surface: #1a2030;
-    --surface-2: #232c3e;
-    --surface-3: #2c3650;
-
-    --border: #2f3a4f;
-    --border-strong: #45536b;
-
-    --ink: #e8eef7;
-    --ink-soft: #c3cddd;
-    --muted: #93a0b4;
-    --muted-2: #6a7688;
-
-    --primary: #93a9db;
-    --primary-strong: #aec0e7;
-    --primary-tint: #2a3352;
-    --on-primary: #10141c;
-
-    --accent: #77a9d2;
-    --accent-sky: #6f97b8;
-    --accent-mizu: #5b7f96;
-    --accent-pale: #3a4a55;
-
-    --good: #63c89b;
-    --good-bg: #163024;
-    --good-border: #285041;
-    --bad: #f08a7f;
-    --bad-bg: #38201d;
-    --bad-border: #5a322d;
-    --warn: #e0a94e;
-    --warn-bg: #33280f;
-    --warn-border: #574016;
-    --info: #74a9d3;
-    --info-bg: #15263a;
-    --info-border: #2a4258;
-
-    --shadow: rgba(0, 0, 0, 0.45);
-    --shadow-strong: rgba(0, 0, 0, 0.6);
-    --primary-shadow: rgba(0, 0, 0, 0.5);
-}
-
-/* 未手動選擇時，跟隨系統深色 */
 @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
+    :root {
         color-scheme: dark;
 
         --bg: #10141c;
@@ -158,15 +113,8 @@ body.forest-site {
  --border:#d9cfe7; --border-strong:#927aaa; --accent:#347d80; --forest-gold:#8a632d;
  --shadow:rgba(38,58,37,.07); --shadow-strong:rgba(38,58,37,.14); --primary-shadow:rgba(28,79,57,.16);
 }
-:root[data-theme="dark"] body.forest-site {
- --bg:#1f1b30; --surface:#332c47; --surface-2:#403651; --surface-3:#514563;
- --ink:#f8f0ff; --ink-soft:#d3c6e2; --muted:#c7b9d6; --muted-2:#b7a7c8;
- --primary:#c6a3e8; --primary-strong:#ddbaee; --primary-tint:#4c3863; --on-primary:#352242;
- --border:#524460; --border-strong:#a68abd; --accent:#ddbaee; --forest-gold:#e9bb7e;
- --shadow:rgba(0,0,0,.16); --shadow-strong:rgba(0,0,0,.28); --primary-shadow:rgba(0,0,0,.2);
-}
 @media(prefers-color-scheme:dark) {
- :root:not([data-theme="light"]) body.forest-site {
+ body.forest-site {
   --bg:#1f1b30; --surface:#332c47; --surface-2:#403651; --surface-3:#514563;
   --ink:#f8f0ff; --ink-soft:#d3c6e2; --muted:#c7b9d6; --muted-2:#b7a7c8;
   --primary:#c6a3e8; --primary-strong:#ddbaee; --primary-tint:#4c3863; --on-primary:#352242;
@@ -174,26 +122,3 @@ body.forest-site {
   --shadow:rgba(0,0,0,.16); --shadow-strong:rgba(0,0,0,.28); --primary-shadow:rgba(0,0,0,.2);
  }
 }
-
-/* 共用主題開關：單擊切換明暗。 */
-.theme-select {
- --theme-control-ink:var(--ink); --theme-control-accent:var(--primary-strong);
- --theme-control-on-accent:var(--on-primary); --theme-control-border:var(--border-strong);
- --theme-control-surface:var(--surface); --theme-control-soft:var(--surface-2);
- --theme-control-gold:var(--forest-gold,#9c713d);
- display:inline-flex; align-items:center; flex-shrink:0; gap:0; min-height:48px;
- padding:3px; border:1px solid var(--theme-control-border); border-radius:999px;
- background:linear-gradient(145deg,var(--theme-control-surface),var(--theme-control-soft));
- color:var(--theme-control-ink); box-shadow:0 4px 14px var(--shadow),inset 0 0 0 1px var(--theme-control-surface);
-}
-.theme-select button { display:inline-flex; align-items:center; justify-content:center; min-height:40px; border:0; background:transparent; color:inherit; cursor:pointer; font:700 .82rem/1.2 'Noto Sans TC',system-ui,sans-serif; }
-.theme-select button:hover { background:var(--theme-control-soft); }
-.theme-select button:focus-visible { outline:2px solid var(--theme-control-accent); outline-offset:2px; }
-.theme-switch-button { gap:7px; padding:0 8px 0 11px; border-radius:999px; white-space:nowrap; }
-.theme-switch-mark { color:var(--theme-control-gold); font-size:.82rem; }
-.theme-switch-label { min-width:2em; text-align:center; }
-.theme-switch-track { position:relative; display:block; flex:none; width:44px; height:24px; border:1px solid var(--theme-control-border); border-radius:999px; background:var(--theme-control-soft); color:var(--theme-control-accent); transition:background-color .2s ease; }
-.theme-switch-thumb { position:absolute; left:2px; top:2px; width:18px; height:18px; border-radius:50%; background:var(--theme-control-surface); box-shadow:0 1px 4px #1d183c40; transition:transform .2s ease; }
-.theme-select[data-dark=true] .theme-switch-track { background:var(--theme-control-accent); color:var(--theme-control-on-accent); }
-.theme-select[data-dark=true] .theme-switch-thumb { transform:translateX(20px); }
-@media(prefers-reduced-motion:reduce) { .theme-switch-track,.theme-switch-thumb { transition:none; } }

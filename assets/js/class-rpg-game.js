@@ -94,11 +94,12 @@ async function boot() {
     globalThis.__PIXI_APP__ = app;
     layout(); $('gameLoading').remove();
     const resize = new ResizeObserver(layout); resize.observe(container);
-    const theme = new MutationObserver(() => {
+    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+    const repaintTheme = () => {
         layout();
         for (const a of actors.values()) { a.label.style.fill = color('--ink'); a.label.style.stroke = { color: color('--surface'), width: 3 }; }
-    });
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    };
+    systemTheme.addEventListener('change', repaintTheme);
     app.ticker.maxFPS = 30;
     app.ticker.add(ticker => {
         const dt = Math.min(ticker.deltaMS / 1000, 0.05);
@@ -122,10 +123,12 @@ async function boot() {
         const { connectWorld } = await import('./class-rpg-world-data.js');
         stopData = connectWorld({ select: $('worldClass'), onStudents: syncStudents, onStatus: status });
     } catch (error) { console.error(error); status('無法連接班級服務，請確認網路後重新整理；或回班級管理登入。'); }
-    window.addEventListener('pagehide', event => {
+    window.addEventListener('pagehide', function disposeWorld(event) {
         if (event.persisted) return;
-        stopData?.(); resize.disconnect(); theme.disconnect(); app.destroy(true, { children: true });
+        window.removeEventListener('pagehide', disposeWorld);
+        systemTheme.removeEventListener('change', repaintTheme);
+        stopData?.(); resize.disconnect(); app.destroy(true, { children: true });
         delete globalThis.__PIXI_APP__;
-    }, { once: true });
+    });
 }
 boot().catch(error => { console.error(error); $('gameLoading').textContent = '世界載入失敗，請重新整理或回班級管理。'; status('角色圖片或遊戲場景載入失敗，請重新整理後再試。'); });

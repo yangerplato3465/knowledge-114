@@ -39,9 +39,31 @@ for name, crop in (
     size = (crop.width // 2, crop.height // 2)
     encode(crop.resize(size, Image.Resampling.NEAREST), name, size, 80, lossless=True)
 
-parchment = Image.open(SOURCE / 'lobby-parchment-v1.png').convert('RGB')
-assert parchment.size == (1254, 1254), parchment.size
-encode(parchment.resize((384, 384), Image.Resampling.NEAREST), 'lobby-parchment-v1', (384, 384), 85)
+for name in ('lobby-parchment-v1', 'lobby-parchment-v2'):
+    parchment = Image.open(SOURCE / (name + '.png')).convert('RGB')
+    assert parchment.size == (1254, 1254), (name, parchment.size)
+    encode(parchment.resize((384, 384), Image.Resampling.NEAREST), name, (384, 384), 85)
+
+for path in sorted(SOURCE.glob('lobby-parchment-*-v3.png')):
+    parchment = Image.open(path)
+    assert parchment.mode == 'RGBA', path.name
+    encode(parchment, path.stem, parchment.size, lossless=True)
+
+for name, dimensions, crop, limit in (
+    ('lobby-board-frame-v1', (1536, 1024), (44, 56, 1493, 974), (800, 520)),
+    ('lobby-title-plaque-v1', (1942, 809), (49, 197, 1893, 609), (640, 180)),
+):
+    master = Image.open(SOURCE / (name + '.png'))
+    assert master.mode == 'RGBA' and master.size == dimensions, name
+    image = master.crop(crop)
+    alpha = image.getchannel('A')
+    bounds = alpha.point(lambda value: 255 if value >= 8 else 0).getbbox()
+    assert bounds and min(bounds[0], bounds[1], image.width - bounds[2], image.height - bounds[3]) >= 6, name
+    encode(image, name, limit, 86)
+
+inscription = Image.open(SOURCE / 'lobby-guild-inscription-v1.png')
+assert inscription.mode == 'RGBA' and inscription.size == (982, 110)
+encode(inscription, 'lobby-guild-inscription-v1', inscription.size, lossless=True)
 
 star_atlas = Image.open(SOURCE / 'star-atlas-v1.png').convert('RGB')
 assert star_atlas.size == (1536, 1024), star_atlas.size

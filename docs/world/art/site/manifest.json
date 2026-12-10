@@ -7,12 +7,93 @@
   "runtimeDirectory": "assets/images/site",
   "assets": [
     {
+      "source": "lobby-parchment-games-v3.png",
+      "size": [480, 336],
+      "grid": [1, 1],
+      "anchor": [240, 168],
+      "safePadding": 2,
+      "background": "transparent RGBA",
+      "usage": "學習小遊戲告示。使用 scripts/draw-lobby-parchment.py 繪製，左下角折損，右緣有短缺口。"
+    },
+    {
+      "source": "lobby-parchment-science-v3.png",
+      "size": [480, 336],
+      "grid": [1, 1],
+      "anchor": [240, 168],
+      "safePadding": 2,
+      "background": "transparent RGBA",
+      "usage": "科學小實驗告示。左上側有短裂口，下緣有不平整磨耗。"
+    },
+    {
+      "source": "lobby-parchment-downloads-v3.png",
+      "size": [520, 154],
+      "grid": [1, 1],
+      "anchor": [260, 77],
+      "safePadding": 2,
+      "background": "transparent RGBA",
+      "usage": "素材下載告示。上緣中央有細裂，不規則的折角留在文字區之外。"
+    },
+    {
+      "source": "lobby-parchment-teacher-tools-v3.png",
+      "size": [300, 154],
+      "grid": [1, 1],
+      "anchor": [150, 77],
+      "safePadding": 2,
+      "background": "transparent RGBA",
+      "usage": "老師小工具告示。雙側略有缺角與磨耗，為窄版文字保留寬度。"
+    },
+    {
+      "source": "lobby-parchment-world-v3.png",
+      "size": [656, 180],
+      "grid": [1, 1],
+      "anchor": [328, 90],
+      "safePadding": 2,
+      "background": "transparent RGBA",
+      "usage": "虛擬世界公告。細小毛邊圍繞長紙，局部有乾燥的裂口與折痕。"
+    },
+    {
+      "source": "lobby-guild-inscription-v1.png",
+      "size": [982, 110],
+      "grid": [1, 1],
+      "anchor": [491, 55],
+      "safePadding": 7,
+      "background": "transparent RGBA",
+      "usage": "疊在首頁木牌上的原創公會刻字。每個字的輪廓由 scripts/draw-guild-title.py 繪製，執行圖以相同尺寸輸出透明 WebP。"
+    },
+    {
+      "source": "lobby-board-frame-v1.png",
+      "size": [1536, 1024],
+      "grid": [1, 1],
+      "anchor": [768, 512],
+      "background": "transparent RGBA",
+      "usage": "首頁佈告欄木質外框與背板。執行圖縮圖前保留可見輪廓外至少 6 像素，網頁用九宮格延展四角與木樑。",
+      "prompt": "Use case: stylized-concept. Game-ready 16-bit pixel-art wooden bulletin board frame and backing for a cozy fantasy RPG village website. Single landscape 1536 × 1024 RGBA frame, anchor at center. A completely front-facing rectangular handcrafted oak notice board, almost fills the canvas but leave approximately 5% truly transparent safety margin all around. No part of the wood, bolts, or shadow touches the canvas edges. Surround thick dark chestnut wood with stepped pixel bevels and warm honey highlights, hand-knotted wood grain, a few unobtrusive old hammered iron pegs exactly near its four corners, a little wear, and a strong recognizable rectangular silhouette. Inside filled with broad quiet horizontal dark-walnut planks, visible stepped grain and subtle darker seams, with good contrast against cream paper notices that the website will lay over it. The back and frame form one contiguous solid wooden piece. Warm upper-left light, clean square pixel clusters, no vector-flat fills, stained wood feels rustic and handmade, intentionally limited colors. Camera precisely orthographic front view, parallel rails and straight edges, no perspective, legs, hanging cords, scene, extra crest, foliage, top sign, parchment, text, lettering, logo, watermark or external drop shadow. Render the complete board furniture alone on genuine transparent alpha. Suitable for nine-slicing, so don't put hardware or extra protrusions in the middle of long rails and keep all four bevels fully within the respective 12% width or 17% height edges of the board itself."
+    },
+    {
+      "source": "lobby-title-plaque-v1.png",
+      "size": [1942, 809],
+      "grid": [1, 1],
+      "anchor": [971, 404],
+      "background": "transparent RGBA",
+      "usage": "首頁佈告欄上方空白木牌。執行圖縮圖前保留可見輪廓外至少 6 像素，繁體中文刻字由網頁顯示。",
+      "prompt": "Use case: stylized-concept. Game-ready original 16-bit pixel-art wooden title plaque for an RPG village quest bulletin board. One landscape 1536 × 640 RGBA frame, center anchor with 5% truly transparent safe margin surrounding the whole object. Show one blank, long, horizontally rectangular thick honey-gold oak nameplate, centered, seen exactly front-on in orthographic view. The wood is lighter warm honey / tawny amber overall with a broad smooth matte mid-light face, medium-sparse horizontal grain and visible tiny pixel clusters. Stepped dark chestnut chamfered edges, worn corners, one small iron nail at each far end, left and right. Warm upper-left key light. The central 72% of the face is open and consistently light for BLACK ENGRAVED lettering to be rendered later. No text, lettering, carved writing, emblem, painted illustration, border ornament, parchment, ribbon, hardware across the center, floor, scene, shadows outside the silhouette, extra objects or watermark. Rectangular straight front-facing sign on genuine transparent alpha; no stand and no perspective. Cozy hand-drawn pixel game furniture, not a photograph, not smooth vector art."
+    },
+    {
+      "source": "lobby-parchment-v2.png",
+      "size": [1254, 1254],
+      "grid": [1, 1],
+      "anchor": [627, 627],
+      "background": "opaque",
+      "usage": "首頁四張羊皮紙委託單共用底紋。整張以最近鄰縮至 384 × 384 後輸出 WebP，外形與文字由網頁呈現。",
+      "prompt": "Use case: stylized-concept. One opaque 1024 × 1024 material swatch, single frame with center anchor, edge-to-edge pale aged CALFSKIN VELLUM / sheepskin parchment for four original cozy RPG quest notices. Entire canvas is the parchment surface seen perfectly flat from above; HTML will shape irregular edges and overlay text and icon art. Make it read as real historical animal-skin vellum in handcrafted 16-bit pixel art: warm creamy bone and oat ivory, light toasted-beige undertones, subtly translucent cloudy patches, a few quiet tiny follicle grain clusters, whisper-thin irregular warm tan veins, slight matte satin sheen, one washed-out broken crease on the upper left and one at the lower right. The large middle is pleasantly light and mostly even for dark readable text, the outer bands mildly mottled and slightly darker; preserve fine natural differences in the material at 220–330px display size. Work in muted pale cream, tan and washed caramel, minimal pixel clusters without high frequency noise. Avoid saturated orange or mustard yellow, heavy stains, scribbles, letters, gold foil, symbols, ink drops, big wrinkles, scorch holes, strong shadows, any separate objects or sheet outline. No gaps or border, no text, no design, no background beyond the texture. An approachable antique vellum from a friendly village, with discreet visible hand-painted pixel detail."
+    },
+    {
       "source": "lobby-parchment-v1.png",
       "size": [1254, 1254],
       "grid": [1, 1],
       "anchor": [627, 627],
       "background": "opaque",
-      "usage": "首頁佈告欄共用底紋。整張以最近鄰縮至 384 × 384 後輸出 WebP。破邊、疊放、墨痕深淺及文字由網頁控制。",
+      "usage": "前版首頁佈告欄底紋，現役使用 v2。",
       "prompt": "Use case: stylized-concept. Generate one opaque square 1024 × 1024 texture swatch (one frame, centered anchor, no transparent pixels) of worn parchment for the backdrop of clickable slips of paper in an original cozy 16-bit fantasy RPG. The canvas is completely filled with PAPER TEXTURE ONLY, photographed perfectly flat and directly from above, edge to edge; no sheet silhouette or outer margins because CSS cuts the physical outline in the final UI. Draw it as finely handcrafted PIXEL ART with deliberate tiny square clusters, warm bone and ochre pigments, an approachable storybook RPG palette. Most of the sheet is a pale warm cream, with especially light clean central space for overlaid dark lettering. A little variation in mottled fibers, slightly browned patches, finely stepped short hairline wear, and THREE very faint small warm sepia ink rubs, about 5% of the contrast of printed ink; one near upper right, one in lower left, one near lower right. Include two very faint old shallow crease traces in peripheral areas, a little umber weathering nearer the sides. Keep identifiable ink rubs inside the 8 percent outer crop margin, no focal object. Tile-like practical texture for cropping to different aspect ratios. No text, symbols, flourishes, border, lettering, handwriting, drawing, illustrations, frame, scorch holes, directed shadow, nails, seals, UI elements, or photographs. Low contrast, luminous paper, readable when displayed at 260 pixels wide."
     },
     {

@@ -33,8 +33,6 @@ h1 { margin:0; font:750 clamp(1.8rem,3vw,2.7rem)/1.4 'Noto Sans TC','Microsoft J
 .public-nav .nav-download { background:var(--surface); border-color:var(--border); }
 .public-nav a[aria-current=page] { color:var(--primary-strong); background:var(--primary-tint); border-color:var(--border-strong); font-weight:700; text-decoration:none; box-shadow:inset 0 1px #ffffff66,0 3px 10px var(--shadow); }
 .public-nav a:hover { color:var(--primary-strong); }
-.theme-select { display:flex; align-items:center; margin:0 0 0 auto; }
-.public-nav+.theme-select { margin-left:4px; }
 .site-footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px 24px; width:100%; max-width:1240px; margin:36px auto 0; padding:18px 0 0; border-top:1px solid var(--border); color:var(--ink-soft); font-size:.78rem; }
 .site-footer>div { display:flex; align-items:center; gap:24px; }
 .site-footer a { display:inline-flex; align-items:center; min-height:44px; text-decoration:none; }
@@ -52,9 +50,8 @@ h1 { margin:0; font:750 clamp(1.8rem,3vw,2.7rem)/1.4 'Noto Sans TC','Microsoft J
   .site-brand strong { font-size:1.06rem; }
   .brand-mark { width:38px; }
   .site-brand small { font-size:.6rem; letter-spacing:.08em; }
-  .public-nav { order:3; width:100%; justify-content:center; gap:8px; padding:8px 0 0; border-top:1px solid var(--border); }
+  .public-nav { width:100%; justify-content:center; gap:8px; padding:8px 0 0; border-top:1px solid var(--border); }
   .public-nav a { padding:8px; white-space:nowrap; }
-  .public-nav+.theme-select { margin-left:auto; }
   .site-footer { margin-top:28px; font-size:.75rem; }
 }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }

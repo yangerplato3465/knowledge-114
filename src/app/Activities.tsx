@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { ForestArt, type ForestObject } from '../components/ForestArt';
 import { Icon } from '../components/Icon';
 import { VersionLabel } from '../components/VersionLabel';
-import { ThemeSelect } from '../features/theme/ThemeProvider';
 import { categories, type Activity, type ActivityCategory } from '../content/navigation';
 
 const art: Record<string, ForestObject> = { science: 'science', games: 'adventure' };
@@ -125,7 +124,6 @@ export function Activities({ catalog = categories }: { catalog?: ActivityCategor
     <a className="skip-link" href="#main">跳至主要內容</a>
     <header className="index-head">
       <a className="catalog-brand" href={base + 'index.html'} aria-label="暮光森林學習驛站首頁">暮光森林 <small>學習驛站</small></a>
-      <ThemeSelect />
     </header>
     <main id="main" tabIndex={-1} className="catalog-main">
       <header className="catalog-intro">

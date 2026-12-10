@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { StrictMode } from 'react';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { ThemeProvider } from '../../features/theme/ThemeProvider';
 import { MagicInk } from './MagicInk';
 import { CapillaryRace, RainbowBridge, QuizProvider, KnowledgeQuiz, TriviaScore } from './interactions';
 import { knowledgeQuestions } from './questions';
@@ -11,7 +10,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.useRealTimers(); });
 const normalized = (value: string | null) => (value || '').replace(/\s+/g, '');
 it('保留全部教材段落、標題、圖片及五題問答', () => {
   const baseline = JSON.parse(readFileSync('tests/fixtures/magic-ink-content.json', 'utf8'));
-  const { container } = render(<ThemeProvider><MagicInk /></ThemeProvider>);
+  const { container } = render(<MagicInk />);
   for (const selector of ['.section h2', '.block-title', '.cap', '.info-box', '.recipe', '.mini-card']) {
     expect([...container.querySelectorAll(selector)].map(n => normalized(n.textContent))).toEqual(baseline[selector].map(normalized));
   }

@@ -37,9 +37,7 @@
 @keyframes milo-drop { from { opacity:0; transform:translateY(-12px) rotate(25deg) scale(.6); } 30% { opacity:1; } to { opacity:0; transform:translateY(55px) rotate(25deg); } }
 @keyframes milo-grow { from { transform:scaleY(0); opacity:0; } to { opacity:1; } }
 @keyframes milo-sparkle { to { transform:translateY(-10px); opacity:.4; } }
-:root[data-theme=dark] .milo-speech { background:linear-gradient(145deg,#453750,#372d44); color:#f8e9db; border-color:#a683ae; box-shadow:0 8px 22px #0005,inset 0 0 0 3px #ffffff0c; }
-:root[data-theme=dark] .milo-speech::after { background:#3d3149; border-color:#a683ae; }
-@media(prefers-color-scheme:dark) { :root:not([data-theme=light]) .milo-speech { background:linear-gradient(145deg,#453750,#372d44); color:#f8e9db; border-color:#a683ae; box-shadow:0 8px 22px #0005,inset 0 0 0 3px #ffffff0c; } :root:not([data-theme=light]) .milo-speech::after { background:#3d3149; border-color:#a683ae; } }
+@media(prefers-color-scheme:dark) { .milo-speech { background:linear-gradient(145deg,#453750,#372d44); color:#f8e9db; border-color:#a683ae; box-shadow:0 8px 22px #0005,inset 0 0 0 3px #ffffff0c; } .milo-speech::after { background:#3d3149; border-color:#a683ae; } }
 @media(max-width:760px) { .milo-stage { height:185px; } }
 @media(max-width:380px) { .milo-character,.milo-character img { width:190px; }.milo-character { left:-22px; } .milo-character img { height:190px; } .milo-speech { width:47%; padding:10px 11px; font-size:.78rem; } }
 @media(prefers-reduced-motion:reduce) { .milo-character,.milo-character img,.milo-ground { animation:none!important; transition:none!important; } .milo-magic { display:none; } }

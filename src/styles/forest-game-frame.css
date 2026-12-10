@@ -8,14 +8,8 @@ body.forest-game-page {
 }
 /* The detective renderer reads --bg while its scene artwork is loading. */
 body.forest-game-page.detective-frame { --bg:var(--frame-soft); }
-:root[data-theme=dark] body.forest-game-page {
-  --frame-bg:#1f1b30; --frame-surface:#332c47; --frame-soft:#403651;
-  --frame-ink:#f8f0ff; --frame-muted:#d3c6e2; --frame-primary:#ddbaee;
-  --frame-on-primary:#352242; --frame-border:#524460; --frame-border-strong:#a68abd;
-  --frame-gold:#e9bb7e; --frame-shadow:rgba(0,0,0,.28);
-}
 @media(prefers-color-scheme:dark) {
-  :root:not([data-theme=light]) body.forest-game-page {
+  body.forest-game-page {
     --frame-bg:#1f1b30; --frame-surface:#332c47; --frame-soft:#403651;
     --frame-ink:#f8f0ff; --frame-muted:#d3c6e2; --frame-primary:#ddbaee;
     --frame-on-primary:#352242; --frame-border:#524460; --frame-border-strong:#a68abd;
@@ -41,13 +35,6 @@ body.forest-game-page.detective-frame { --bg:var(--frame-soft); }
 .forest-game-page .game-bar.activity-trail .back-link { padding:10px 17px; border-radius:999px; background:var(--frame-soft); color:var(--frame-primary); }
 .forest-game-page .site-footer { max-width:1240px; border-color:var(--frame-border); color:var(--frame-muted); }
 .forest-game-page .site-footer a { color:var(--frame-muted); }
-
-.forest-game-page .theme-select {
-  --theme-control-ink:var(--frame-ink); --theme-control-accent:var(--frame-primary);
-  --theme-control-on-accent:var(--frame-on-primary); --theme-control-border:var(--frame-border-strong);
-  --theme-control-surface:var(--frame-surface); --theme-control-soft:var(--frame-soft);
-  --theme-control-gold:var(--frame-gold);
-}
 
 .forest-game-page .game-shell .game-bar { border-color:var(--frame-border); background:var(--frame-surface); box-shadow:0 5px 18px var(--frame-shadow); }
 .forest-game-page .game-shell .game-bar h1 { color:var(--frame-ink); }

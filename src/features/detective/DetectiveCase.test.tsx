@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import { StrictMode } from 'react';
-import { ThemeProvider } from '../theme/ThemeProvider';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { DetectiveCase } from './DetectiveCase';
@@ -10,7 +9,7 @@ import { leaveCase } from './leaveCase';
 afterEach(() => { cleanup(); delete window.DETECTIVE_FLUSH; delete window.DETECTIVE_SESSION; document.querySelectorAll('script[data-test-loader]').forEach(node => node.remove()); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 test('黃金貓頭鷹案件直接顯示場景容器及回程入口，不要求切換方向', () => {
-  render(<ThemeProvider><DetectiveCase gameId="owl" caseFile="golden-owl" placeholder="CODE" /></ThemeProvider>);
+  render(<DetectiveCase gameId="owl" caseFile="golden-owl" placeholder="CODE" />);
   expect(document.getElementById('gameContainer')).toBeTruthy();
   expect(screen.getByRole('link', { name: '← 回互動學習' })).toBeTruthy();
   expect(screen.queryByText('橫向探索線索')).toBeNull();
@@ -20,7 +19,7 @@ test('返回按鈕防止重複存檔，取消離場後恢復可操作', async ()
   let finish!: (saved: boolean) => void;
   window.DETECTIVE_FLUSH = vi.fn(() => new Promise<boolean>(resolve => { finish = resolve; }));
   vi.spyOn(window, 'confirm').mockReturnValue(false);
-  render(<ThemeProvider><DetectiveCase gameId="owl" caseFile="golden-owl" placeholder="OWL" /></ThemeProvider>);
+  render(<DetectiveCase gameId="owl" caseFile="golden-owl" placeholder="OWL" />);
   const link = screen.getByRole('link', { name: '從遊戲畫面回互動學習' });
   fireEvent.click(link);
   fireEvent.click(document.querySelector('.back-link')!);
@@ -46,14 +45,14 @@ test('共用頁首離開案件時也先寫回進度', async () => {
   let finish!: (saved: boolean) => void;
   window.DETECTIVE_FLUSH = vi.fn(() => new Promise<boolean>(resolve => { finish = resolve; }));
   vi.spyOn(window, 'confirm').mockReturnValue(false);
-  render(<ThemeProvider><DetectiveCase gameId="owl" caseFile="golden-owl" placeholder="OWL" /></ThemeProvider>);
+  render(<DetectiveCase gameId="owl" caseFile="golden-owl" placeholder="OWL" />);
   fireEvent.click(screen.getByRole('navigation', { name: '主要導覽' }).querySelector('a')!);
   expect(window.DETECTIVE_FLUSH).toHaveBeenCalledOnce();
   await act(async () => { finish(false); });
 });
 
 test('案件資料完成前不啟動 gate，引擎仍由 gate 驗證後載入', () => {
-  render(<StrictMode><ThemeProvider><DetectiveCase gameId="owl" caseFile="golden-owl" placeholder="OWL-0000" /></ThemeProvider></StrictMode>);
+  render(<StrictMode><DetectiveCase gameId="owl" caseFile="golden-owl" placeholder="OWL-0000" /></StrictMode>);
   expect(window.DETECTIVE_GAME_ID).toBe('owl');
   const data = document.querySelector('script[src*="cases/golden-owl.js"]') as HTMLScriptElement;
   expect(data.src).toContain('/assets/js/detective/cases/golden-owl.js');
@@ -70,7 +69,7 @@ test('案件資料完成前不啟動 gate，引擎仍由 gate 驗證後載入', 
 });
 
 test('卸載後資料才載完，不得啟動 gate 或留下 script', () => {
-  const view = render(<StrictMode><ThemeProvider><DetectiveCase gameId="owl" caseFile="golden-owl" placeholder="OWL" /></ThemeProvider></StrictMode>);
+  const view = render(<StrictMode><DetectiveCase gameId="owl" caseFile="golden-owl" placeholder="OWL" /></StrictMode>);
   const data = document.querySelector('script[src*="cases/golden-owl.js"]')!;
   view.unmount();
   data.dispatchEvent(new Event('load'));

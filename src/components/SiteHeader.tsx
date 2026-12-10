@@ -1,5 +1,4 @@
 import type { MouseEventHandler } from 'react';
-import { ThemeSelect } from '../features/theme/ThemeProvider';
 import { Icon } from './Icon';
 import { BrandMark } from './BrandMark';
 
@@ -16,6 +15,5 @@ export function SiteHeader({ navigation = false, current, onNavigate }: {
       <a href={base + 'pages/activities.html'} onClick={onNavigate} aria-current={current === 'activities' ? 'page' : undefined}>學習活動</a>
       <a className="nav-download" href={base + 'pages/downloads.html'} onClick={onNavigate} aria-current={current === 'downloads' ? 'page' : undefined}><Icon name="download" />素材下載</a>
     </nav>}
-    <ThemeSelect />
   </header>;
 }

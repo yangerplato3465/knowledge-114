@@ -2,7 +2,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { MagicWorkshop } from './MagicWorkshop';
-import { ThemeProvider } from '../../features/theme/ThemeProvider';
 import { currentPuzzle } from './session';
 import { shortestSolution } from './rules';
 import type { SceneModel } from './scene-model';
@@ -28,7 +27,7 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 async function mount() {
-  const view = render(<ThemeProvider><MagicWorkshop /></ThemeProvider>);
+  const view = render(<MagicWorkshop />);
   await screen.findByRole('button', { name: '開始五關委託' });
   return view;
 }
@@ -80,14 +79,14 @@ it('離頁中止載入、銷毀場景；晚到的場景也立即銷毀', async (
   const mounted=await mount();mounted.unmount();expect(signal.aborted).toBe(true);expect(destroy).toHaveBeenCalledOnce();
   let resolve!: (value: unknown)=>void;
   bridge.create.mockImplementationOnce((_host,_initial,abort) => { signal=abort;return new Promise(r=>{resolve=r;}); });
-  const second=render(<ThemeProvider><MagicWorkshop /></ThemeProvider>);second.unmount();
+  const second=render(<MagicWorkshop />);second.unmount();
   const lateDestroy=vi.fn();await act(async()=>resolve({destroy:lateDestroy}));
   expect(signal.aborted).toBe(true);expect(lateDestroy).toHaveBeenCalledOnce();
 });
 
 it('載入失敗提供可重試入口', async () => {
   bridge.create.mockRejectedValueOnce(new Error('WebGL unavailable'));
-  render(<ThemeProvider><MagicWorkshop /></ThemeProvider>);
+  render(<MagicWorkshop />);
   fireEvent.click(await screen.findByRole('button',{name:'重新開啟工坊'}));
   await waitFor(()=>expect(screen.getByRole('button',{name:'開始五關委託'})).toBeTruthy());
 });
@@ -121,7 +120,7 @@ it('全螢幕入口只在場景載入後出現', async () => {
   let finish!: ()=>void;
   const original=bridge.create.getMockImplementation()!;
   bridge.create.mockImplementationOnce((...args)=>new Promise(resolve=>{finish=()=>resolve(original(...args));}));
-  render(<ThemeProvider><MagicWorkshop /></ThemeProvider>);
+  render(<MagicWorkshop />);
   expect(screen.queryByRole('button',{name:'全螢幕'})).toBeNull();
   await act(async()=>finish());
   expect(model.fullscreen).toBe(false);

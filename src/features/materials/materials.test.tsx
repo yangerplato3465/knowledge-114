@@ -2,7 +2,6 @@
 import { StrictMode } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { ThemeProvider } from '../theme/ThemeProvider';
 import { Downloads } from './Downloads';
 import { Upload } from './Upload';
 import { deleteMaterial, fileToBase64, listMaterials, uploadMaterial } from './api';
@@ -10,7 +9,7 @@ import { deleteMaterial, fileToBase64, listMaterials, uploadMaterial } from './a
 const file = { type: 'file', name: '教材 #1.txt', sha: 'old-sha', size: 2048 };
 const response = (data: unknown, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); localStorage.clear(); });
-function setupUpload() { return render(<StrictMode><ThemeProvider><Upload /></ThemeProvider></StrictMode>); }
+function setupUpload() { return render(<StrictMode><Upload /></StrictMode>); }
 function chooseFiles() {
   fireEvent.change(screen.getByLabelText('GitHub 存取權杖（Token）'), { target: { value: 'test-only-token' } });
   fireEvent.change(screen.getByLabelText('選擇檔案'), { target: { files: [new File(['內容'], '教材 #1.txt')] } });
@@ -18,7 +17,7 @@ function chooseFiles() {
 it('檔名作純文字呈現並編碼下載路徑，排除資料夾及 gitkeep', async () => {
   const name = '<img src=x onerror=alert(1)> #.txt';
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response([{ ...file, name }, { type: 'dir' }, { type: 'file', name: '.gitkeep' }])));
-  render(<ThemeProvider><Downloads /></ThemeProvider>);
+  render(<Downloads />);
   expect(await screen.findByText(name)).toBeTruthy();
   const entrance = screen.getByRole('link', { name: `下載 ${name}` });
   expect(entrance.getAttribute('href')).toContain(encodeURIComponent(name));
@@ -35,7 +34,7 @@ it('格式錯誤、限流與空目錄可辨認並重新整理恢復', async () =
     .mockResolvedValueOnce(response({}, 403, { 'x-ratelimit-remaining': '0' }))
     .mockResolvedValueOnce(response({}, 404));
   vi.stubGlobal('fetch', fetcher);
-  render(<ThemeProvider><Downloads /></ThemeProvider>);
+  render(<Downloads />);
   expect(await screen.findByRole('alert')).toHaveProperty('textContent', '素材清單格式有誤，請稍後再試。');
   fireEvent.click(screen.getByRole('button', { name: '重新整理' }));
   await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('查詢次數'));
@@ -46,7 +45,7 @@ it('舊回應較晚完成也不能覆蓋新清單', async () => {
   let finish!: (value: Response) => void;
   vi.stubGlobal('fetch', vi.fn().mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }))
     .mockResolvedValue(response([{ ...file, name: '最新.txt' }])));
-  render(<ThemeProvider><Downloads /></ThemeProvider>);
+  render(<Downloads />);
   fireEvent.click(screen.getByRole('button', { name: '重新整理' }));
   expect(await screen.findByText('最新.txt')).toBeTruthy();
   await act(async () => finish(response([{ ...file, name: '過期.txt' }])));

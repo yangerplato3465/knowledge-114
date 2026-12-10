@@ -5,7 +5,7 @@
 /* Rich website entrances and calm functional surfaces; never loaded by games. */
 button:disabled { cursor:not-allowed; opacity:.6; }
 :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { color:var(--ink); background:var(--surface); border:1px solid var(--border-strong); border-radius:10px; min-height:46px; padding:10px 14px; max-width:100%; }
-.teacher-header-actions>a:hover { color:var(--primary-strong); }
+.teacher-home-link:hover { color:var(--primary-strong); }
 
 .forest-site .directory-page { position:relative; isolation:isolate; max-width:1240px; margin:28px auto 60px; }
 .forest-site .forest-intro { min-height:0; margin:0 0 30px; }
@@ -22,8 +22,7 @@ button:disabled { cursor:not-allowed; opacity:.6; }
 .forest-site .category-heading h2 { font:700 1.2rem/1.5 'Noto Sans TC','Microsoft JhengHei',sans-serif; margin:0 0 10px; }
 .forest-site .category-heading p { font-size:.85rem; }
 .forest-site .teacher-header { max-width:1240px; margin:0 auto 26px; }
-.forest-site .teacher-header-actions { margin-left:auto; }
-.forest-site .teacher-header-actions>a { font-size:.86rem; }
+.forest-site .teacher-home-link { font-size:.86rem; }
 .forest-site .teacher-nav { border-top:1px solid var(--border); margin:0; padding:4px 0 8px; gap:28px; }
 .forest-site .teacher-nav a { padding:8px 14px; border:1px solid transparent; border-radius:999px; font-size:.88rem; }
 .forest-site .teacher-nav a[aria-current=page] { color:var(--primary-strong); background:var(--primary-tint); border-color:var(--border-strong); text-decoration:none; }

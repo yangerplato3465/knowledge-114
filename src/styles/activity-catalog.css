@@ -57,9 +57,11 @@
   box-shadow: var(--card-shadow);
   transition: background-color 160ms ease, border-color 160ms ease, box-shadow 200ms ease, transform 200ms ease;
 }
-:root[data-theme="dark"] .catalog-page .catalog-card {
-  --card-shadow: 0 1px 10px rgb(0 0 0 / 34%), 0 6px 14px -5px rgb(0 0 0 / 56%);
-  --card-shadow-raised: 0 2px 13px rgb(0 0 0 / 40%), 0 15px 23px -10px rgb(0 0 0 / 76%);
+@media (prefers-color-scheme: dark) {
+  .catalog-page .catalog-card {
+    --card-shadow: 0 1px 10px rgb(0 0 0 / 34%), 0 6px 14px -5px rgb(0 0 0 / 56%);
+    --card-shadow-raised: 0 2px 13px rgb(0 0 0 / 40%), 0 15px 23px -10px rgb(0 0 0 / 76%);
+  }
 }
 .catalog-page .catalog-card:is(:hover, :focus-visible) {
   background-color: color-mix(in srgb,var(--shelf-tint) 26%,var(--paper));
@@ -105,12 +107,14 @@
   border-color: color-mix(in srgb,var(--corner-tint) 48%,transparent);
   color: var(--corner-ink);
 }
-:root[data-theme="dark"] .catalog-page .catalog-card-corner {
-  --card-paper: #3c304a;
-  --corner-tint: #a58bbb;
-  --corner-ink: #f9edf9;
-  --corner-description: #e0d1e8;
-  --corner-arrow: #5c4a70;
+@media (prefers-color-scheme: dark) {
+  .catalog-page .catalog-card-corner {
+    --card-paper: #3c304a;
+    --corner-tint: #a58bbb;
+    --corner-ink: #f9edf9;
+    --corner-description: #e0d1e8;
+    --corner-arrow: #5c4a70;
+  }
 }
 .catalog-page .catalog-card-corner:is(:hover,:focus-visible) {
   background-color: color-mix(in srgb,var(--corner-tint) 15%,var(--card-paper));
