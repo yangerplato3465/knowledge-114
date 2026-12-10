@@ -2,14 +2,7 @@ import { KnowledgeQuiz, TriviaScore, CapillaryRace, RainbowBridge } from "./inte
 export function LessonContent() { return (<div className="wrap">
 
 
-<div className="brand-bar">
-<img src={import.meta.env.BASE_URL + "assets/images/magic-ink/logo.webp"} alt="超知識 SUPER SCIENCE KNOWLEDGE" width={450} height={183} />
-<div className="brand-text">
-<b >{"超知識 SUPER SCIENCE KNOWLEDGE"}</b><br  />{"\n            NATURE · LIFE · SCIENCE 科普教材系列\n        "}</div>
-<div className="brand-right">{"1143L1 課程教材"}<br  />{"整理：Anita 老師"}</div>
-</div>
-
-<div className="hero">
+<div className="hero" id="cover">
 <img className="cover" src={import.meta.env.BASE_URL + "assets/images/magic-ink/cover.webp"} alt="原子筆與筆記本封面照" width={2500} height={1875} />
 <h1 >{"神奇的墨水！原子筆的科學"}</h1>
 <div className="badges">
@@ -434,6 +427,6 @@ export function LessonContent() { return (<div className="wrap">
 </div>
 </div>
 </div>
-<footer >
+<footer className="lesson-credits">
 <img src={import.meta.env.BASE_URL + "assets/images/magic-ink/logo-wall.webp"} alt="超知識 logo 牆" loading="lazy" width={859} height={532} />{"\n        超知識 SUPER SCIENCE KNOWLEDGE · 1143L1 神奇的墨水！原子筆的科學"}<br  />{"\n        40 分鐘課程教材 · 暮光森林學習驛站 · Anita 老師整理\n    "}</footer>
 </div>); }

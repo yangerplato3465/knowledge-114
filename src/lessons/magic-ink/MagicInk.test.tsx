@@ -11,6 +11,11 @@ const normalized = (value: string | null) => (value || '').replace(/\s+/g, '');
 it('保留全部教材段落、標題、圖片及五題問答', () => {
   const baseline = JSON.parse(readFileSync('tests/fixtures/magic-ink-content.json', 'utf8'));
   const { container } = render(<MagicInk />);
+  const chapters = screen.getByRole('navigation', { name: '教材章節' });
+  expect(within(chapters).getByRole('link', { name: '封面' }).getAttribute('href')).toBe('#cover');
+  expect(screen.getByRole('link', { name: '回科學小實驗選單' }).getAttribute('href')).toBe('/#science');
+  expect(screen.queryByRole('banner')).toBeNull();
+  expect(container.querySelector('.site-footer')).toBeNull();
   for (const selector of ['.section h2', '.block-title', '.cap', '.info-box', '.recipe', '.mini-card']) {
     expect([...container.querySelectorAll(selector)].map(n => normalized(n.textContent))).toEqual(baseline[selector].map(normalized));
   }

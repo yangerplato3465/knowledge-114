@@ -1,15 +1,28 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { StrictMode } from 'react';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LabProvider, temperatureFor } from './interactions';
 import { LessonContent } from './LessonContent';
 import { questions } from './questions';
+import { WaterAcidBase } from './WaterAcidBase';
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 function setup() { vi.useFakeTimers(); return render(<StrictMode><LabProvider><LessonContent /></LabProvider></StrictMode>); }
 const add = () => fireEvent.click(screen.getByRole('button', {name:/放一片/}));
 const advance = (ms=600) => act(() => vi.advanceTimersByTime(ms));
+
+it('簡報只保留教材章節與返回公會的操作', () => {
+  const { container } = render(<WaterAcidBase />);
+  const chapters = screen.getByRole('navigation', { name: '教材章節' });
+  const targets = within(chapters).getAllByRole('link').map(link => link.getAttribute('href'));
+  expect(targets).toEqual(['#slide1', '#slide2', '#slide3', '#slide4', '#slide5']);
+  expect(screen.getByRole('link', { name: '回科學小實驗選單' }).getAttribute('href')).toBe('/#science');
+  expect(screen.queryByRole('banner')).toBeNull();
+  expect(screen.queryByRole('contentinfo')).toBeNull();
+  expect(container.querySelectorAll('main .slide-container')).toHaveLength(5);
+});
+
 it('保留五張教材標題、段落、公式與三題全部選項', () => {
   const baseline = JSON.parse(readFileSync('tests/fixtures/water-acid-base-content.json','utf8'));
   const saved = (selector: string): string[] => baseline[selector].map((s: string) => s.replace(/\s+/g, ' ').trim());

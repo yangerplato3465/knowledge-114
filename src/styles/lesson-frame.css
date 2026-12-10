@@ -1,0 +1,100 @@
+html:has(body.lesson-page) {
+  --lesson-toolbar-offset: calc(53px + env(safe-area-inset-top));
+  scroll-padding-block-start: var(--lesson-toolbar-offset);
+}
+
+body.lesson-page {
+  --lesson-gutter: max(clamp(16px, 4vw, 48px), calc((100% - 1120px) / 2));
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+}
+
+.lesson-toolbar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: var(--lesson-toolbar-offset);
+  padding: calc(4px + env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left));
+  border-block-end: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.lesson-return { flex: none; font-weight: 700; }
+.lesson-chapters {
+  min-width: 0;
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.lesson-toolbar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-inline: 9px;
+  border-radius: 6px;
+  font-size: .875rem;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.lesson-toolbar a:hover { background: var(--surface-2); }
+.lesson-toolbar a:focus-visible { outline-offset: -3px; }
+
+@media (max-width: 700px) {
+  html:has(body.lesson-page) { --lesson-toolbar-offset: calc(64px + env(safe-area-inset-top)); }
+}
+
+.lesson-page .water-lesson,
+.lesson-page .magic-ink-lesson .wrap {
+  max-width: none;
+  margin: 0;
+  gap: 0;
+}
+
+.lesson-page .water-lesson .slide-container,
+.lesson-page .magic-ink-lesson :is(.hero, .section) {
+  margin: 0;
+  padding: clamp(24px, 5vw, 68px) var(--lesson-gutter);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.lesson-page .water-lesson .slide-container + .slide-container,
+.lesson-page .magic-ink-lesson .section { border-block-start: 1px solid var(--border); }
+
+.lesson-page .water-lesson .title-slide,
+.lesson-page .magic-ink-lesson .hero {
+  min-height: calc(100vh - var(--lesson-toolbar-offset));
+  min-height: calc(100svh - var(--lesson-toolbar-offset));
+  align-content: center;
+}
+
+.lesson-page .water-lesson .title-layout { padding: 0; }
+.lesson-page .water-lesson .title-layout h1 { color: var(--ink); text-shadow: none; }
+.water-lesson .lesson-title-art {
+  width: clamp(104px, 18vw, 176px);
+  height: auto;
+  margin-block-end: 16px;
+}
+
+.lesson-page .magic-ink-lesson .hero .cover {
+  height: auto;
+  max-height: min(58svh, 480px);
+  object-fit: contain;
+}
+
+.lesson-page .magic-ink-lesson .lesson-credits {
+  margin: 0;
+  padding: 24px var(--lesson-gutter) max(24px, env(safe-area-inset-bottom));
+  border-block-start: 1px solid var(--border);
+  color: var(--ink-soft);
+  font-size: .875rem;
+}
