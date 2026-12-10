@@ -32,12 +32,44 @@
     "bytes": 59968
   },
   {
+    "file": "rpg-island-lobby.webp",
+    "size": [
+      2217,
+      1235
+    ],
+    "bytes": 302204
+  },
+  {
+    "file": "rpg-island-lobby-portrait.webp",
+    "size": [
+      710,
+      1235
+    ],
+    "bytes": 98838
+  },
+  {
+    "file": "lobby-parchment-v1.webp",
+    "size": [
+      384,
+      384
+    ],
+    "bytes": 8852
+  },
+  {
     "file": "star-atlas.webp",
     "size": [
       1536,
       1024
     ],
     "bytes": 200288
+  },
+  {
+    "file": "workshop-activity-v1.webp",
+    "size": [
+      768,
+      768
+    ],
+    "bytes": 80974
   },
   {
     "file": "science.webp",

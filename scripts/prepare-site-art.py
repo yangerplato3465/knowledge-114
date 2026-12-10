@@ -10,11 +10,11 @@ OUTPUT.mkdir(parents=True, exist_ok=True)
 report = []
 
 
-def encode(image, name, size, quality=82):
+def encode(image, name, size, quality=82, *, lossless=False):
     image = image.copy()
     image.thumbnail(size, Image.Resampling.LANCZOS)
     destination = OUTPUT / (name + '.webp')
-    image.save(destination, 'WEBP', quality=quality, method=6)
+    image.save(destination, 'WEBP', quality=quality, lossless=lossless, method=6)
     report.append({'file': destination.name, 'size': image.size, 'bytes': destination.stat().st_size})
 
 
@@ -30,9 +30,28 @@ assert waystation.size == (1536, 1024), waystation.size
 encode(waystation, 'forest-waystation', (1200, 800), 79)
 encode(waystation, 'forest-waystation-small', (672, 448), 78)
 
+lobby = Image.open(SOURCE / 'rpg-island-lobby-v1.png').convert('RGB')
+assert lobby.size == (4434, 2470), lobby.size
+for name, crop in (
+    ('rpg-island-lobby', lobby),
+    ('rpg-island-lobby-portrait', lobby.crop((1520, 0, 2940, 2470))),
+):
+    size = (crop.width // 2, crop.height // 2)
+    encode(crop.resize(size, Image.Resampling.NEAREST), name, size, 80, lossless=True)
+
+parchment = Image.open(SOURCE / 'lobby-parchment-v1.png').convert('RGB')
+assert parchment.size == (1254, 1254), parchment.size
+encode(parchment.resize((384, 384), Image.Resampling.NEAREST), 'lobby-parchment-v1', (384, 384), 85)
+
 star_atlas = Image.open(SOURCE / 'star-atlas-v1.png').convert('RGB')
 assert star_atlas.size == (1536, 1024), star_atlas.size
 encode(star_atlas, 'star-atlas', (1536, 1024), 84)
+
+workshop_card = Image.open(SOURCE / 'workshop-activity-v1.png').convert('RGBA')
+assert workshop_card.size == (1024, 1024), workshop_card.size
+workshop_bounds = workshop_card.getchannel('A').getbbox()
+assert workshop_bounds and min(workshop_bounds[:2]) >= 64 and max(workshop_bounds[2:]) <= 960, workshop_bounds
+encode(workshop_card, 'workshop-activity-v1', (768, 768), 87)
 
 sheet = Image.open(SOURCE / 'portal-objects-source-v2.png').convert('RGBA')
 assert sheet.size == (1536, 1024), sheet.size

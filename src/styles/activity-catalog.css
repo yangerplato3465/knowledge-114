@@ -93,6 +93,44 @@
 .catalog-card-arrow .ui-icon,.catalog-scroll-button .ui-icon { width: 20px; height: 20px; stroke-width: 2.1; }
 .catalog-card:is(:hover,:focus-visible) .catalog-card-arrow { background-color: color-mix(in srgb,var(--student-fill) 80%,var(--student-ink)); }
 .catalog-card:active .catalog-card-arrow { background-color: color-mix(in srgb,var(--student-fill) 64%,var(--student-ink)); }
+.catalog-page .catalog-card-corner {
+  --card-paper: #e8def1;
+  --corner-tint: #a686bd;
+  --corner-ink: #362742;
+  --corner-description: #4b3d55;
+  --corner-arrow: #d9c8e7;
+  position: relative;
+  grid-template-rows: auto minmax(0,1fr);
+  grid-template-areas: "body" "art";
+  border-color: color-mix(in srgb,var(--corner-tint) 48%,transparent);
+  color: var(--corner-ink);
+}
+:root[data-theme="dark"] .catalog-page .catalog-card-corner {
+  --card-paper: #3c304a;
+  --corner-tint: #a58bbb;
+  --corner-ink: #f9edf9;
+  --corner-description: #e0d1e8;
+  --corner-arrow: #5c4a70;
+}
+.catalog-page .catalog-card-corner:is(:hover,:focus-visible) {
+  background-color: color-mix(in srgb,var(--corner-tint) 15%,var(--card-paper));
+  border-color: var(--corner-tint);
+}
+.catalog-page .catalog-card-corner:active { background-color: color-mix(in srgb,var(--corner-tint) 24%,var(--card-paper)); }
+.catalog-card-corner .catalog-card-body { grid-template-columns: minmax(0,1fr); padding-bottom: 0; gap: 6px; }
+.catalog-card-corner h3 { font-size: clamp(1.4rem,2.4vw,1.9rem); }
+.catalog-card-corner p { color: var(--corner-description); }
+.catalog-card-corner .catalog-card-art { margin-inline-start: 14%; background: none; }
+.catalog-card-corner .catalog-card-art img:not(.forest-object) {
+  inset: auto 0 0 auto; width: auto; max-width: 100%; padding: 0;
+  object-position: right bottom; transform: translate(5%,4%) scale(1.05); transform-origin: right bottom;
+}
+.catalog-card-corner .catalog-card-arrow {
+  position: absolute; z-index: 1; inset-inline-start: clamp(14px,1.7vw,22px); inset-block-end: clamp(14px,1.7vw,22px);
+  background-color: var(--corner-arrow); color: var(--corner-ink);
+}
+.catalog-card-corner:is(:hover,:focus-visible) .catalog-card-arrow { background-color: color-mix(in srgb,var(--corner-arrow) 82%,var(--corner-tint)); }
+.catalog-card-corner:active .catalog-card-arrow { background-color: color-mix(in srgb,var(--corner-arrow) 64%,var(--corner-tint)); }
 .catalog-group-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .catalog-scroll-buttons { display: flex; gap: 9px; margin-inline-start: auto; }
 .catalog-scroll-button {

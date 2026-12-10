@@ -11,27 +11,59 @@ import { teacherTools } from '../content/teacherTools';
 import { version } from '../../config.json';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); window.history.replaceState(null, '', '/'); });
-it('首頁以驛亭風景與三個文字入口導覽，不展示主打課程', () => {
+it('首頁以島嶼地圖和佈告欄提供三個入口', () => {
   render(<ThemeProvider><App /></ThemeProvider>);
   const main = screen.getByRole('main');
-  expect(within(main).getByRole('heading', { level: 1, name: '暮光森林學習驛站' })).toBeTruthy();
-  const art = within(main).getByRole('img', { name: /驛亭/ });
-  expect(art.getAttribute('src')).toBe('/assets/images/site/forest-waystation.webp');
+  expect(within(main).getByRole('heading', { level: 1, name: /暮光森林\s*學習驛站/ })).toBeTruthy();
+  const art = within(main).getByRole('img', { name: /島嶼地圖/ });
+  expect(art.getAttribute('src')).toBe('/assets/images/site/rpg-island-lobby.webp');
   expect(art.closest('a')).toBeNull();
-  expect(main.querySelector('source')?.getAttribute('srcset')).toBe('/assets/images/site/forest-waystation-small.webp');
+  expect(main.querySelector('source')?.getAttribute('srcset')).toBe('/assets/images/site/rpg-island-lobby-portrait.webp');
   expect(within(main).getAllByRole('link').map(link => link.getAttribute('href'))).toEqual(['/pages/activities.html', '/pages/downloads.html', '/pages/teacher-tools.html']);
   for (const title of ['學習活動', '素材下載', '老師工具']) {
     const entrance = within(main).getByRole('link', { name: title });
-    expect(entrance.textContent).toBe(title);
+    expect(document.getElementById(entrance.getAttribute('aria-labelledby')!)?.textContent).toBe(title);
     const description = document.getElementById(entrance.getAttribute('aria-describedby')!);
     expect(description?.textContent).toBeTruthy();
-    expect(entrance.contains(description)).toBe(false);
+    expect(entrance.contains(description)).toBe(true);
     expect(entrance.querySelector('button,a')).toBeNull();
   }
   expect(screen.queryByText('魔法工坊')).toBeNull();
   expect(screen.queryByText('上傳素材')).toBeNull();
   expect(screen.queryByText('班級 RPG')).toBeNull();
   expect(screen.getAllByRole('link', { name: '老師工具' })).toHaveLength(1);
+});
+it('首頁一次取下一張委託單，離頁時取消尚未完成的動畫', () => {
+  vi.useFakeTimers();
+  render(<ThemeProvider><App /></ThemeProvider>);
+  const animation = Object.assign(new EventTarget(), { cancel: vi.fn() });
+  const animate = vi.fn(() => animation);
+  const first = Object.assign(screen.getByRole('link', { name: '學習活動' }), { animate });
+  const second = Object.assign(screen.getByRole('link', { name: '素材下載' }), { animate });
+
+  expect(fireEvent.click(first)).toBe(false);
+  expect(first.hasAttribute('data-taking')).toBe(true);
+  expect(fireEvent.click(second)).toBe(false);
+  expect(animate).toHaveBeenCalledTimes(1);
+
+  fireEvent(window, new Event('pagehide'));
+  expect(animation.cancel).toHaveBeenCalledTimes(1);
+  expect(first.hasAttribute('data-taking')).toBe(false);
+  expect(vi.getTimerCount()).toBe(0);
+});
+it('首頁另開分頁或減少動態時使用原生連結', () => {
+  vi.useFakeTimers();
+  const preference = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal('matchMedia', () => preference);
+  render(<ThemeProvider><App /></ThemeProvider>);
+  const animate = vi.fn();
+  const link = Object.assign(screen.getByRole('link', { name: '學習活動' }), { animate });
+
+  expect(fireEvent.click(link, { ctrlKey: true })).toBe(true);
+  expect(fireEvent.click(link, { button: 1 })).toBe(true);
+  preference.matches = true;
+  expect(fireEvent.click(link)).toBe(true);
+  expect(animate).not.toHaveBeenCalled();
 });
 it('版本只顯示版號，首頁不再發送版本或清單請求', () => {
   const fetcher = vi.fn();

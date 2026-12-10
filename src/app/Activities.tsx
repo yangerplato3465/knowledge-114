@@ -60,8 +60,8 @@ function ActivityShelf({ category, moreHref }: { category: ActivityCategory; mor
     </header>
     <ul className="catalog-track" id={trackId} ref={track}>
       {category.items.slice(0, previewSize).map(item => <li key={item.path}>
-        <a className="catalog-card" href={activityHref(item)} aria-labelledby={'title-' + item.path} aria-describedby={'about-' + item.path}>
-          <span className={'catalog-card-art' + (item.cover?.fullBleed ? ' catalog-card-art-bleed' : '')}>
+        <a className={'catalog-card' + (item.cover?.layout === 'corner' ? ' catalog-card-corner' : '')} href={activityHref(item)} aria-labelledby={'title-' + item.path} aria-describedby={'about-' + item.path}>
+          <span className={'catalog-card-art' + (item.cover?.layout === 'full-bleed' ? ' catalog-card-art-bleed' : '')}>
             {item.cover ? <img src={import.meta.env.BASE_URL + 'assets/images/' + item.cover.path} alt="" loading="lazy" decoding="async" /> :
               <ForestArt name={art[category.id] ?? 'library'} />}
           </span>

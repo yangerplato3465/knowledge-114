@@ -7,6 +7,33 @@
   "runtimeDirectory": "assets/images/site",
   "assets": [
     {
+      "source": "lobby-parchment-v1.png",
+      "size": [1254, 1254],
+      "grid": [1, 1],
+      "anchor": [627, 627],
+      "background": "opaque",
+      "usage": "首頁佈告欄共用底紋。整張以最近鄰縮至 384 × 384 後輸出 WebP。破邊、疊放、墨痕深淺及文字由網頁控制。",
+      "prompt": "Use case: stylized-concept. Generate one opaque square 1024 × 1024 texture swatch (one frame, centered anchor, no transparent pixels) of worn parchment for the backdrop of clickable slips of paper in an original cozy 16-bit fantasy RPG. The canvas is completely filled with PAPER TEXTURE ONLY, photographed perfectly flat and directly from above, edge to edge; no sheet silhouette or outer margins because CSS cuts the physical outline in the final UI. Draw it as finely handcrafted PIXEL ART with deliberate tiny square clusters, warm bone and ochre pigments, an approachable storybook RPG palette. Most of the sheet is a pale warm cream, with especially light clean central space for overlaid dark lettering. A little variation in mottled fibers, slightly browned patches, finely stepped short hairline wear, and THREE very faint small warm sepia ink rubs, about 5% of the contrast of printed ink; one near upper right, one in lower left, one near lower right. Include two very faint old shallow crease traces in peripheral areas, a little umber weathering nearer the sides. Keep identifiable ink rubs inside the 8 percent outer crop margin, no focal object. Tile-like practical texture for cropping to different aspect ratios. No text, symbols, flourishes, border, lettering, handwriting, drawing, illustrations, frame, scorch holes, directed shadow, nails, seals, UI elements, or photographs. Low contrast, luminous paper, readable when displayed at 260 pixels wide."
+    },
+    {
+      "source": "rpg-island-lobby-v1.png",
+      "size": [4434, 2470],
+      "grid": [1, 1],
+      "background": "opaque",
+      "origin": "使用者提供的像素島嶼近景原圖。",
+      "usage": "首頁暫用背景。橫式保留原構圖，直式取中央村落與水道；兩種畫面均以最近鄰縮半並輸出無損 WebP。"
+    },
+    {
+      "source": "workshop-activity-v1.png",
+      "size": [1024, 1024],
+      "grid": [1, 1],
+      "anchor": [512, 512],
+      "safePadding": 64,
+      "background": "transparent",
+      "usage": "魔法工坊活動卡試稿的右下角插畫。將 ImageGen 的 1254 × 1254 單張輸出完整等比縮放至 896 × 896，再置中保留 64 像素透明邊。網站載入 768 × 768 WebP，底色與文字由網頁繪製。",
+      "prompt": "Use case: illustration-story. Generate one transparent cutout for a Twilight Forest Magic Workshop learning activity card. Single 1024 × 1024 px RGBA frame, 1 × 1 grid, center anchor (512, 512), at least 64 px fully transparent on every side, including the complete silhouette, liquid effects and the short contact shadow. One cohesive illustrated arrangement: two old-fashioned apothecary measuring vessels with distinctly different capacities, a larger round-bellied blue-green glass bottle resting at the lower right and a smaller amber-tinted glass measure tipped from the upper left, pouring a short thin stream of turquoise magic liquid into the larger bottle. Tilted bottle and receiving opening must read clearly, with no hand or character. Fine unnumbered tick marks etched into the glass, warm brass accents and one muted violet highlight. Original handcrafted picture-book art, soft painterly brush texture, warmly lit from upper left, rounded and tactile, simple bold readable silhouette, subtle reflections for depth, understated magic. Keep both vessels intact and compact, roughly square overall, with their full outlines sharply separable from the transparent canvas. Empty outside the assembly. No background color, texture or scene, no platform, letters, labels, numbers, scattered stars, text, UI, logos, or frame. Do not clip the bottle tops, stream or shadow. This is the artwork only; the solid card background and upper-left copy will be separate HTML/CSS."
+    },
+    {
       "source": "forest-waystation-v1.png",
       "size": [1536, 1024],
       "grid": [1, 1],
