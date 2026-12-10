@@ -28,6 +28,7 @@ body.index-site {
   --lobby-ink: #fff1cb;
   --gutter: 20px;
   --board-font: "Guild Lettering", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --board-heading-font: "Guild Handwriting", var(--board-font);
   --wood-edge: #42251e;
   --wood-dark: #4e3024;
   --map-shade: .2;
@@ -243,7 +244,7 @@ body.index-site {
 
 .notice-copy strong {
   display: block;
-  font: 400 clamp(.82rem, 10.5cqw, 1.65rem)/1.15 "Guild Handwriting", var(--board-font);
+  font: 400 clamp(.82rem, 10.5cqw, 1.65rem)/1.15 var(--board-heading-font);
   letter-spacing: .025em;
   -webkit-text-stroke: .023em currentColor;
 }
@@ -289,6 +290,38 @@ body.index-site {
 }
 
 .lobby-entry:is(:focus-visible, [data-taking]) { z-index: 3; }
+
+.lobby-contents { position: relative; }
+.lobby-board[data-games] .lobby-entries { visibility: hidden; }
+
+.lobby-board[data-games]::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background: #f2dead url("../../assets/images/site/lobby-parchment-v2.webp") center / cover no-repeat;
+  box-shadow: inset 0 0 16px #77482d63;
+  pointer-events: none;
+}
+
+.lobby-games-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 10px 16px;
+  color: #40271b;
+  font-family: var(--board-font);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lobby-board[data-games]::after { animation: lobby-open-paper 260ms ease-out both; }
+  @keyframes lobby-open-paper {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
 
 @media (min-width: 460px) and (orientation: landscape) {
   .lobby-board {

@@ -282,5 +282,61 @@
       320
     ],
     "bytes": 18416
+  },
+  {
+    "file": "lobby-magic-workshop-preview-v5.webp",
+    "size": [
+      432,
+      270
+    ],
+    "bytes": 30620
+  },
+  {
+    "file": "lobby-magic-workshop-paper-v1.webp",
+    "size": [
+      360,
+      300
+    ],
+    "bytes": 9796
+  },
+  {
+    "file": "lobby-side-scroller-preview-v1.webp",
+    "size": [
+      432,
+      270
+    ],
+    "bytes": 8876
+  },
+  {
+    "file": "lobby-side-scroller-paper-v1.webp",
+    "size": [
+      360,
+      300
+    ],
+    "bytes": 9762
+  },
+  {
+    "file": "lobby-detective-golden-owl-preview-v4.webp",
+    "size": [
+      864,
+      540
+    ],
+    "bytes": 44460
+  },
+  {
+    "file": "lobby-detective-golden-owl-paper-v1.webp",
+    "size": [
+      360,
+      300
+    ],
+    "bytes": 8106
+  },
+  {
+    "file": "lobby-game-button-v1.webp",
+    "size": [
+      88,
+      88
+    ],
+    "bytes": 11150
   }
 ]

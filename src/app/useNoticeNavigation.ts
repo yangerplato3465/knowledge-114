@@ -14,8 +14,10 @@ export function useNoticeNavigation(playCustomMotion: (notice: HTMLElement) => N
   useEffect(() => {
     const reset = () => cancelPending.current?.();
     window.addEventListener('pagehide', reset);
+    window.addEventListener('hashchange', reset);
     return () => {
       window.removeEventListener('pagehide', reset);
+      window.removeEventListener('hashchange', reset);
       reset();
     };
   }, []);

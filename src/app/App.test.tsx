@@ -21,7 +21,7 @@ it('首頁提供四個連結與虛擬世界的準備中告示', () => {
   expect(main.querySelector('source')?.getAttribute('srcset')).toBe('/assets/images/site/rpg-island-lobby-portrait.webp');
   expect(within(main).getAllByRole('link')).toHaveLength(4);
   for (const [title, path, description] of [
-    ['學習小遊戲', '/pages/activities.html?category=games', '玩遊戲、解謎題'],
+    ['學習小遊戲', '#games', '玩遊戲、解謎題'],
     ['科學小實驗', '/pages/activities.html?category=science', '動手做、找答案'],
     ['素材下載', '/pages/downloads.html', '查找教材與檔案'],
     ['老師工具', '/pages/teacher-tools.html', null],
@@ -61,6 +61,37 @@ it('寬版交換入口位置時，導覽順序跟著畫面調整', () => {
     landscape.dispatchEvent(new Event('change'));
   });
   expect(labels()).toEqual(['學習小遊戲', '科學小實驗', '虛擬世界入口', '素材下載', '老師工具']);
+});
+it('遊戲懸賞翻開後才顯示三個正式入口，返回時恢復焦點', async () => {
+  render(<App />);
+  const animation = Object.assign(new EventTarget(), { cancel: vi.fn() });
+  const notice = Object.assign(screen.getByRole('link', { name: '學習小遊戲' }), { animate: () => animation });
+  fireEvent.click(notice);
+  expect(notice.hasAttribute('data-taking')).toBe(true);
+  expect(notice.closest('.lobby-board')?.hasAttribute('data-games')).toBe(false);
+  expect(screen.queryByRole('link', { name: '魔法工坊' })).toBeNull();
+
+  act(() => { animation.dispatchEvent(new Event('finish')); });
+  const shelf = await screen.findByRole('region', { name: '學習小遊戲' });
+  expect(shelf.closest('.lobby-board')?.hasAttribute('data-games')).toBe(true);
+  expect(window.location.hash).toBe('#games');
+  expect(within(shelf).getAllByRole('link').map(link => link.getAttribute('href'))).toEqual([
+    '#main', '/pages/magic-workshop.html', '/pages/side-scroller.html', '/pages/detective-golden-owl.html',
+  ]);
+  expect(Array.from(shelf.querySelectorAll('.lobby-game-card'), card => [
+    card.textContent, card.querySelector('img')?.getAttribute('src'),
+  ])).toEqual([
+    ['魔法工坊', '/assets/images/site/lobby-magic-workshop-preview-v5.webp'],
+    ['魔法禁書庫', '/assets/images/site/lobby-side-scroller-preview-v1.webp'],
+    ['黃金貓頭鷹雕像失竊事件', '/assets/images/site/lobby-detective-golden-owl-preview-v4.webp'],
+  ]);
+  expect(document.activeElement).toBe(within(shelf).getByRole('heading'));
+  expect(screen.queryByRole('navigation', { name: '網站入口' })).toBeNull();
+
+  fireEvent.click(within(shelf).getByRole('link', { name: '返回' }));
+  await screen.findByRole('navigation', { name: '網站入口' });
+  expect(document.activeElement).toBe(notice);
+  expect(notice.hasAttribute('data-taking')).toBe(false);
 });
 it('學習小遊戲的翻開動畫防止重複點擊並在離頁時取消', () => {
   vi.useFakeTimers();

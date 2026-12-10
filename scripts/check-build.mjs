@@ -33,6 +33,13 @@ for (const id of ['games', ...Object.keys(notices.notices)]) {
   const path = 'assets/images/site/lobby-' + id + '-paper-turn-v1.webp';
   assert.deepEqual(await readFile(new URL(path, root)), await readFile(new URL('dist/' + path, root)), path);
 }
+for (const art of [
+  'magic-workshop-preview-v5', 'side-scroller-preview-v1', 'detective-golden-owl-preview-v4',
+  'magic-workshop-paper-v1', 'side-scroller-paper-v1', 'detective-golden-owl-paper-v1', 'game-button-v1',
+]) {
+  const path = 'assets/images/site/lobby-' + art + '.webp';
+  assert.deepEqual(await readFile(new URL(path, root)), await readFile(new URL('dist/' + path, root)), path);
+}
 const displayManifest = JSON.parse(await readFile(new URL('docs/world/art/manifests/display-manifest.json', root), 'utf8'));
 for (const { file } of displayManifest.assets) {
   const path = workshop + 'display/' + file;

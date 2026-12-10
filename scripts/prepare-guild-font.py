@@ -36,9 +36,14 @@ def main():
         save_font(font, directory, 'Guild Lettering')
     if len(sys.argv) > 2:
         titles = findall(r"name:\s*'([^']+)'|id=\"lobby-label-world\"[^>]*>([^<]+)", text)
+        games = (root / 'src/content/gameEntrances.ts').read_text(encoding='utf-8')
+        menu = (root / 'src/app/LobbyGames.tsx').read_text(encoding='utf-8')
+        game_titles = findall(r"title:\s*'([^']+)'", games)
+        menu_labels = findall(r'[\u3400-\u9fff]+', menu)
+        heading_text = ''.join([*(left + right for left, right in titles), *game_titles, *menu_labels])
         with TTFont(sys.argv[2], recalcTimestamp=False) as font:
             # Keep full navigation labels even when the upstream face defines abbreviations.
-            subset_font(font, ''.join(left + right for left, right in titles), keep_substitutions=False)
+            subset_font(font, heading_text, keep_substitutions=False)
             save_font(font, directory, 'Guild Handwriting')
 
 

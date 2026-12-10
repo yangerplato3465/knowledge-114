@@ -5,6 +5,18 @@
   "styleMaster": "forest-arrival-v3.png",
   "preparation": "scripts/prepare-site-art.py",
   "runtimeDirectory": "assets/images/site",
+  "gameCardArtwork": {
+    "preparation": "scripts/prepare-lobby-game-art.py",
+    "previewSize": [432, 270],
+    "detectivePreviewSize": [864, 540],
+    "paperSize": [360, 300],
+    "workshopLiquidGeometry": "src/games/magic-workshop/liquid-geometry.ts",
+    "sources": {
+      "magic-workshop": ["magic-workshop/display/workbench-twilight-v1.webp", "magic-workshop/display/bottle-empty-v1.webp", "magic-workshop/display/ui-liquid.webp", "lobby-parchment-games-v3.png"],
+      "side-scroller": ["side-scroller/world/backgrounds/", "side-scroller/world/terrain/", "side-scroller/world/obstacles/", "side-scroller/sprites/milo-jump-v1.webp", "side-scroller/sprites/finish-portal-v1.webp", "lobby-parchment-science-v3.png"],
+      "detective-golden-owl": ["detective/golden-owl/background1.webp", "detective/golden-owl/picture1_frame.webp", "detective/golden-owl/picture2_frame.webp", "detective/golden-owl/trophy.webp", "../detective/shared/magnifier-v1.png", "lobby-parchment-downloads-v3.png"]
+    }
+  },
   "assets": [
     {
       "source": "lobby-games-paper-turn-v1.png",
@@ -143,6 +155,17 @@
       "background": "transparent RGBA",
       "usage": "首頁佈告欄木質外框與背板。執行圖縮圖前保留可見輪廓外至少 6 像素，網頁用九宮格延展四角與木樑。",
       "prompt": "Use case: stylized-concept. Game-ready 16-bit pixel-art wooden bulletin board frame and backing for a cozy fantasy RPG village website. Single landscape 1536 × 1024 RGBA frame, anchor at center. A completely front-facing rectangular handcrafted oak notice board, almost fills the canvas but leave approximately 5% truly transparent safety margin all around. No part of the wood, bolts, or shadow touches the canvas edges. Surround thick dark chestnut wood with stepped pixel bevels and warm honey highlights, hand-knotted wood grain, a few unobtrusive old hammered iron pegs exactly near its four corners, a little wear, and a strong recognizable rectangular silhouette. Inside filled with broad quiet horizontal dark-walnut planks, visible stepped grain and subtle darker seams, with good contrast against cream paper notices that the website will lay over it. The back and frame form one contiguous solid wooden piece. Warm upper-left light, clean square pixel clusters, no vector-flat fills, stained wood feels rustic and handmade, intentionally limited colors. Camera precisely orthographic front view, parallel rails and straight edges, no perspective, legs, hanging cords, scene, extra crest, foliage, top sign, parchment, text, lettering, logo, watermark or external drop shadow. Render the complete board furniture alone on genuine transparent alpha. Suitable for nine-slicing, so don't put hardware or extra protrusions in the middle of long rails and keep all four bevels fully within the respective 12% width or 17% height edges of the board itself."
+    },
+    {
+      "source": "lobby-game-button-v1.png",
+      "size": [1254, 1254],
+      "grid": [1, 1],
+      "anchor": [627, 627],
+      "safePadding": 99,
+      "background": "transparent RGBA",
+      "output": "lobby-game-button-v1.webp",
+      "usage": "學習小遊戲選單的返回與左右切換共用木雕母圖。以 alpha 8 排除近透明雜點，保留完整輪廓後以最近鄰縮至 88 × 88。網頁以九宮格保留四角，文字、方向與互動狀態由網頁提供。",
+      "prompt": "Create one isolated square wooden UI button backplate asset for a Traditional Chinese cozy fantasy RPG guild bulletin board. This one master will be nine-sliced for both square arrow buttons and a wider back button. Square centered canvas, straight-on orthographic view, panel itself square, exactly aligned horizontal and vertical edges with small stepped chamfer cuts on all four corners, 11% transparent safety padding on all four canvas sides. Sharp pixel art, hand-painted 32-bit game UI, visually designed on about a 56 by 56 pixel grid and enlarged with hard nearest-neighbor blocks; real handsome honey-brown stained wood. Clearly readable hand-carved double-step dark-sienna outer frame around 10-13% of the panel width, slim warm amber bevel on top and left, deeper brown carved bevel on bottom and right. A few thin carved marks and dark subtly irregular pixels, integrated fine grain crossing left to right on the wood face, with modest natural tonal variation. Center 60% is a flat, plain deep warm brown empty area to keep pale arrows and text legible when overlaid by code. Tiny darker wooden joinery accents at outer corners only. Every pixel of artwork including border fully inside its safety margin. True transparent background outside the exact button silhouette. The face is completely blank: no text, no glyph, no symbol, no arrow, no ornament in the center, no glow, no background, no pedestal, no cast shadow, no 3D perspective, no extra objects. Design at the actual visual size of a 44px browser button. Crisp edges, tightly controlled, restrained ornate craftsmanship with no metal decoration."
     },
     {
       "source": "lobby-title-plaque-v1.png",

@@ -1,6 +1,7 @@
 """Build lightweight website artwork from the retained world masters (Pillow)."""
 import json
 from pathlib import Path
+from runpy import run_path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -109,5 +110,6 @@ normalized.save(SOURCE / 'portal-objects-v2.png')
 # Reference the existing identity master; do not duplicate the character original.
 milo = Image.open(ROOT / 'docs/world/art/characters/milo/apprentice-v2.png').convert('RGBA')
 encode(milo, 'milo', (320, 320), 86)
+report.extend(run_path(str(ROOT / 'scripts/prepare-lobby-game-art.py'))['prepare']())
 (SOURCE / 'display-manifest.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 print(f'{len(report)} website assets: {sum(item["bytes"] for item in report):,} bytes total')
