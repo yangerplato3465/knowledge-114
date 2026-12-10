@@ -23,13 +23,13 @@ it('開始入口只在巡覽中央，功能列只接受點擊且焦點回遊戲�
   render(<SideScroller />);
   await act(async () => {});
   fireEvent.click(screen.getByRole('button', { name: '先看世界' }));
-  expect(screen.getByRole('link', { name: '← 回冒險座' }).getAttribute('href')).toBe('/pages/activities.html#games');
+  expect(screen.getByRole('link', { name: '回遊戲選單' }).getAttribute('href')).toBe('/#games');
   expect(screen.getByRole('button', { name: '世界巡覽' }).getAttribute('aria-pressed')).toBe('true');
   expect(screen.getByRole('button', { name: '跳躍' }).hasAttribute('disabled')).toBe(true);
   expect(screen.queryByRole('button', { name: '向左移動' })).toBeNull();
   const actions = screen.getByRole('group', { name: '場景功能' });
   expect(within(actions).queryByRole('button', { name: '開始冒險' })).toBeNull();
-  expect(within(actions).queryByRole('link', { name: '回冒險座' })).toBeNull();
+  expect(within(actions).getByRole('link', { name: '回遊戲選單' }).tabIndex).toBe(0);
   fireEvent.click(within(actions).getByRole('button', { name: '關閉音樂' }));
   expect(within(actions).getByRole('button', { name: '開啟音樂' }).getAttribute('aria-pressed')).toBe('false');
   fireEvent.click(within(actions).getByRole('button', { name: '關閉音效' }));
@@ -137,21 +137,21 @@ it('預設零星，從三星書架選書會取消過期載入', async () => {
   expect(intro.destroy).toHaveBeenCalledOnce(); expect(challenge.destroy).not.toHaveBeenCalled();
   expect(challenge.setTutorial).toHaveBeenLastCalledWith(false);
 });
-it.each(['preview', 'play'] as const)('關閉手冊至 %s 時先置中並交還焦點，再放行跑道', async mode => {
+it.each(['preview', 'play'] as const)('關閉手冊至 %s 時先交還焦點，再放行跑道', async mode => {
   const created = fakeScene(), order: string[] = [];
   vi.mocked(createSideScroller).mockResolvedValue(created);
   render(<SideScroller />); await act(async () => {});
   const stage = screen.getByRole('region', { name: '橫向遊戲世界' });
-  stage.scrollIntoView = vi.fn(() => order.push('center'));
+  stage.scrollIntoView = vi.fn();
   created.setMode = vi.fn(() => { expect(document.activeElement).toBe(stage); order.push('start'); });
   created.setTutorial = vi.fn(open => { if (!open) { expect(document.activeElement).toBe(stage); order.push('release'); } });
   if (mode === 'play') fireEvent.click(screen.getByRole('button', { name: '前往第 4 頁' }));
   fireEvent.click(screen.getByRole('button', { name: mode === 'preview' ? '先看世界' : '開始冒險' }));
-  expect(stage.scrollIntoView).toHaveBeenCalledWith({ behavior: 'instant', block: 'center', inline: 'nearest' });
-  expect(order).toEqual(mode === 'play' ? ['center', 'start', 'release'] : ['center', 'release']);
+  expect(stage.scrollIntoView).not.toHaveBeenCalled();
+  expect(order).toEqual(mode === 'play' ? ['start', 'release'] : ['release']);
   expect(document.activeElement).toBe(stage);
 });
-it('巡覽開始前先置中，跌落重生不顯示開始入口；切換難度仍自動巡覽並交還焦點', async () => {
+it('巡覽開始前先交還焦點，跌落重生不顯示開始入口；切換難度仍自動巡覽', async () => {
   const created = fakeScene(); let emit!: (status: SceneStatus) => void;
   vi.mocked(createSideScroller).mockImplementation(async (_host, _signal, onStatus) => { emit = onStatus; return created; });
   render(<SideScroller />); await act(async () => {});
@@ -159,7 +159,7 @@ it('巡覽開始前先置中，跌落重生不顯示開始入口；切換難度�
   const stage = screen.getByRole('region', { name: '橫向遊戲世界' });
   stage.scrollIntoView = vi.fn();
   created.setMode = vi.fn(mode => {
-    expect(stage.scrollIntoView).toHaveBeenCalledOnce(); expect(document.activeElement).toBe(stage);
+    expect(stage.scrollIntoView).not.toHaveBeenCalled(); expect(document.activeElement).toBe(stage);
     emit({ mode, paused: false, completed: false, checkpoint: 0, falls: 0, lap: 1, color: null, collectedGems: [] });
   });
   fireEvent.click(screen.getByRole('button', { name: '開始冒險' }));

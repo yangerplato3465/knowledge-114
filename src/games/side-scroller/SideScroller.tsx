@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { SiteHeader } from '../../components/SiteHeader';
-import { ActivityTrail } from '../../components/ActivityTrail';
+import { gamesShelfHref } from '../../components/GameReturnLink';
 import { createSideScroller, type SceneStatus, type SideScrollerScene } from './scene';
 import { GEM_COLORS, GEM_NAMES, isLightOn, LEVEL_TIER_NAMES, LEVEL_TIERS, LEVEL_ZERO, type ColorButton, type Level } from './model';
 import './side-scroller.css';
@@ -11,7 +10,7 @@ import { BookShelf } from './BookShelf';
 
 export function SideScroller() {
   const host = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), shell = useRef<HTMLElement>(null);
-  const startAfterManual = useRef(false), centerAfterManual = useRef(false);
+  const startAfterManual = useRef(false);
   const scene = useRef<SideScrollerScene | null>(null);
   const audio = useRef<ReturnType<typeof createSideScrollerAudio> | null>(null);
   const [musicEnabled, setMusicEnabled] = useState(true), [effectsEnabled, setEffectsEnabled] = useState(true);
@@ -50,28 +49,20 @@ export function SideScroller() {
     return () => document.removeEventListener('fullscreenchange', changed);
   }, []);
   const focusGame = () => stage.current?.focus({ preventScroll: true });
-  const centerGame = () => {
-    if (!document.fullscreenElement && stage.current) {
-      // Leave enough scroll room below the last page element to center the complete game frame.
-      shell.current?.style.setProperty('--ss-scroll-room', `${Math.max(0, (window.innerHeight - stage.current.getBoundingClientRect().height) / 2)}px`);
-      stage.current.scrollIntoView?.({ behavior: 'instant', block: 'center', inline: 'nearest' });
-    }
-    focusGame();
-  };
   useLayoutEffect(() => {
     if (!manual && shelfDifficulty === null) {
-      if (centerAfterManual.current) centerGame(); else focusGame();
+      focusGame();
       if (startAfterManual.current) scene.current?.setMode('play');
-      startAfterManual.current = centerAfterManual.current = false;
+      startAfterManual.current = false;
     }
     scene.current?.setTutorial(manual || shelfDifficulty !== null);
   }, [manual, shelfDifficulty]);
-  const closeManual = () => { audio.current?.start(); centerAfterManual.current = true; setManual(false); };
+  const closeManual = () => { audio.current?.start(); setManual(false); };
   const start = () => {
     audio.current?.start();
     setStarted(true);
-    if (manual) { startAfterManual.current = centerAfterManual.current = true; setManual(false); return; }
-    centerGame(); scene.current?.setTutorial(false);
+    if (manual) { startAfterManual.current = true; setManual(false); return; }
+    focusGame(); scene.current?.setTutorial(false);
     if (status.mode === 'preview' || status.completed) scene.current?.setMode('play');
   };
   const openShelf = (difficulty: number) => { scene.current?.setTutorial(true); setShelfDifficulty(difficulty); };
@@ -88,13 +79,12 @@ export function SideScroller() {
   const colorDisabled = load !== 'ready' || manual || (!preview && (status.paused || status.completed));
   const changeColor = (button: ColorButton) => { scene.current?.toggleColor(button); stage.current?.focus({ preventScroll: true }); };
   const message = status.completed ? '找到傳送出口了！可以再玩一次，或選擇其他路線。' : status.paused ? `已暫停。${preview ? `巡覽第 ${status.lap} 輪。` : ''}` : preview ? `正在自動巡覽地圖，第 ${status.lap} 輪。` : `米洛正在向前跑，按空白鍵或「跳躍」起跳。目前在第 ${status.checkpoint + 1} 個落腳區。`;
-  return <><SiteHeader navigation current="activities" /><ActivityTrail title="魔法禁書庫" category="games" status="色彩冒險" />
-    <main className="ss-game" ref={shell}>
+  return <main className="ss-game" ref={shell}>
       <div className="ss-stage" ref={stage} tabIndex={0} role="region" aria-label="橫向遊戲世界" aria-describedby="ss-instructions">
         <div className="ss-host" ref={host} aria-hidden="true" />
       <div className="ss-menu" onPointerDown={event => { if (event.button === 0) { event.preventDefault(); focusGame(); } }}>
       <div className="ss-toolbar"><h1 data-frame-title>魔法禁書庫</h1><div className="ss-actions" role="group" aria-label="場景功能">
-        <button data-frame-control tabIndex={-1} type="button" aria-pressed={preview} disabled={load !== 'ready'} onClick={() => { centerGame(); if (!preview) scene.current?.setMode('preview'); }}><span className="ss-menu-label">世界巡覽</span></button>
+        <button data-frame-control tabIndex={-1} type="button" aria-pressed={preview} disabled={load !== 'ready'} onClick={() => { focusGame(); if (!preview) scene.current?.setMode('preview'); }}><span className="ss-menu-label">世界巡覽</span></button>
         <button data-frame-control tabIndex={-1} type="button" disabled={load !== 'ready'} onClick={() => setManual(true)}><span className="ss-menu-label">玩法手冊</span></button>
         <button data-frame-control tabIndex={-1} type="button" aria-label={musicEnabled ? '關閉音樂' : '開啟音樂'} aria-pressed={musicEnabled} onClick={() => { const enabled = !musicEnabled; setMusicEnabled(enabled); audio.current?.setMusicEnabled(enabled); focusGame(); }}><span className="ss-menu-label">音樂：{musicEnabled ? '開' : '關'}</span></button>
         <button data-frame-control tabIndex={-1} type="button" aria-label={effectsEnabled ? '關閉音效' : '開啟音效'} aria-pressed={effectsEnabled} onClick={() => { const enabled = !effectsEnabled; setEffectsEnabled(enabled); audio.current?.setEffectsEnabled(enabled); focusGame(); }}><span className="ss-menu-label">音效：{effectsEnabled ? '開' : '關'}</span></button>
@@ -102,13 +92,14 @@ export function SideScroller() {
           void (fullscreen ? document.exitFullscreen() : shell.current?.requestFullscreen())?.catch(() => {});
           focusGame();
         }}><span className="ss-menu-label">{fullscreen ? '離開全螢幕' : '全螢幕'}</span></button>}
+        <a data-frame-control href={gamesShelfHref} aria-label="回遊戲選單"><span className="ss-menu-label">回選單</span></a>
       </div></div>
       <div className="ss-levels" role="group" aria-label="關卡難度">
         {LEVEL_TIERS.map((tier, difficulty) => <button data-frame-control type="button" key={difficulty}
           aria-pressed={level.difficulty === difficulty}
           aria-label={`${difficulty} 星關卡：${LEVEL_TIER_NAMES[difficulty]}${tier.length > 1 ? `，共 ${tier.length} 關，開啟書架` : ''}`}
           onClick={() => {
-            centerGame();
+            focusGame();
             if (tier.length > 1) { openShelf(difficulty); return; }
             if (tier[0].id === level.id) return;
             setLoad('loading'); setStarted(false); setManual(false); setLevel(tier[0]);
@@ -131,7 +122,7 @@ export function SideScroller() {
         {status.completed && <div className="ss-message"><strong>找到傳送出口了！</strong>
           <span>{books.length > 1 ? `${level.difficulty} 星 · ${level.name}` : '選擇下一個關卡，或回到世界巡覽'}</span>
           {books.length > 1 && <div className="ss-message-actions">
-            <button type="button" onClick={() => { centerGame(); scene.current?.setMode('play'); }}>再玩一次</button>
+            <button type="button" onClick={() => { focusGame(); scene.current?.setMode('play'); }}>再玩一次</button>
             {nextBook && <button type="button" onClick={() => selectBook(nextBook)}>下一本書</button>}
             <button type="button" onClick={() => openShelf(level.difficulty)}>選別本書</button>
           </div>}
@@ -166,5 +157,5 @@ export function SideScroller() {
         loading={load === 'loading' && shelfDifficulty === level.difficulty} onClose={() => setShelfDifficulty(null)} onSelect={selectBook} />}
       <p className="ss-sr-status" id="ss-instructions">米洛固定向右跑。空白鍵、向上鍵或 W 跳躍；1 切換紅燈，2 切換藍燈，兩燈同亮變紫色。彩色地板要配合相同的燈光顏色才能踩，普通地板隨時能踩。{crossroads && '直立方塊只有在燈光同色時才能穿過；關燈或換成其他顏色，就會重新擋路，撞上便會掉落。下路平台較寬；提早起跳可選上路連跳換色。'}可開啟玩法手冊翻閱示範。</p>
       <p className="ss-sr-status" role="status" aria-live="polite">難度 {level.difficulty} 星。{message}{colorMessage}。{status.collectedGems.length > 0 ? `寶石 ${status.collectedGems.length} / 4。` : ''}{status.falls > 0 ? `已回到落腳區 ${status.falls} 次。` : ''}</p>
-    </main></>;
+    </main>;
 }

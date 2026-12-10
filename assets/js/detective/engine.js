@@ -376,7 +376,7 @@ if (workshopSkin) {
     titleText.anchor.set(0, 0.5);
     titleText.position.set(22, 27);
 }
-hudLayer.addChild(titleText);
+if (workshopSkin || !container.querySelector('.game-canvas-actions')) hudLayer.addChild(titleText);
 
 // ============================================================
 // 物品欄（畫面最下方）：
@@ -743,32 +743,24 @@ function mkRoundBtn(x, y, rad, label, size, onClick) {
 }
 
 // ============================================================
-// 全螢幕：只把遊戲容器放大，頁面的頂欄不跟進來。
-// 切換鈕只有畫布裡那一顆 —— 全螢幕時 HTML 頂欄整個看不到，
-// 觸控螢幕又沒有 Esc 可按，所以鈕一定要畫在畫布上。
-//
-// 兩種模式：
-//   原生   —— 走 Fullscreen API（桌機、Android、iPad Safari）
-//   備援   —— iPhone 的 Safari 不讓一般元素進全螢幕（Apple 的限制，
-//             只有 <video> 可以），所以退成 CSS 假全螢幕：
-//             body 加上 .fs-fallback，容器 fixed 撐滿視窗、頁面頂欄收起來。
-//             視覺上一樣「只剩遊戲」，差別只在系統的網址列還在。
+// Apply native fullscreen to the stationary shell so the canvas can keep its
+// portrait rotation and pointer mapping. The canvas control also exits fullscreen.
 // ============================================================
-const canNativeFS = !!(container.requestFullscreen || container.webkitRequestFullscreen)
+const fullscreenShell = container.closest('.game-shell') || container;
+const canNativeFS = !!(fullscreenShell.requestFullscreen || fullscreenShell.webkitRequestFullscreen)
     && document.fullscreenEnabled !== false;
 
 const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
 const isFullscreen = () => !!fsElement() || document.body.classList.contains('fs-fallback');
 
 const toggleFullscreen = async () => {
-    if (portraitLandscape()) return; // 已由版面填滿直向視窗，避免原生全螢幕改變旋轉基準。
     if (document.body.classList.contains('fs-fallback')) {
         document.body.classList.remove('fs-fallback');
     } else if (fsElement()) {
         try { await (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); }
         catch { /* 全螢幕狀態若已由瀏覽器結束，交給 syncFsUI 校正 */ }
     } else if (canNativeFS) {
-        try { await (container.requestFullscreen || container.webkitRequestFullscreen)?.call(container); }
+        try { await (fullscreenShell.requestFullscreen || fullscreenShell.webkitRequestFullscreen)?.call(fullscreenShell); }
         catch { document.body.classList.add('fs-fallback'); }
         // Some embedded browsers resolve the request without keeping the
         // element fullscreen. Keep the same usable full-window control there.
@@ -788,7 +780,6 @@ hudLayer.addChild(fsHudBtn);
 
 function syncFsUI() {
     const fs = isFullscreen();
-    fsHudBtn.visible = !portraitLandscape();
     fsHudBtn.setLabel(fs ? '✕' : '⛶');
     // 等版面重排完再叫 Pixi 重算尺寸，否則量到的還是舊的容器大小
     requestAnimationFrame(() => app.resize());
@@ -2423,9 +2414,9 @@ function showEnding() {
             onClick: restartCase,
         }));
         panel.addChild(mkButton({
-            label: '回互動學習', x: box.cx + 20, y: btnY, w: 180, h: 44,
+            label: '回遊戲選單', x: box.cx + 20, y: btnY, w: 180, h: 44,
             color: COL.mint, textColor: 0xffffff,
-            onClick: () => { document.querySelector('.game-bar .back-link')?.click(); },
+            onClick: () => { container.querySelector('.game-return[href]')?.click(); },
         }));
     });
 }

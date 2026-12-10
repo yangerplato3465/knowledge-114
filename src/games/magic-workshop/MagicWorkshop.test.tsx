@@ -36,7 +36,7 @@ function command(id: string) { act(() => activate(id)); }
 it('載入一個場景，沒有舊的 DOM 卡片、瓶子或分頁；保留可及性操作', async () => {
   await mount();
   expect(document.querySelector('.mw-topbar')).toBeNull();
-  expect(screen.getByRole('link', { name: '← 回冒險座' }).getAttribute('href')).toBe('/pages/activities.html#games');
+  expect(screen.getByRole('link', { name: '回遊戲選單' }).getAttribute('href')).toBe('/#games');
   expect(document.querySelectorAll('.mw-pixi-host')).toHaveLength(1);
   expect(document.querySelector('.mw-workbench, .mw-progress, .mw-commission, .mw-home')).toBeNull();
   expect(screen.getByRole('button', { name: '開始五關委託' }).closest('.mw-accessibility')).toBeTruthy();

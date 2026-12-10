@@ -1,4 +1,4 @@
-.ss-game { width: min(1120px, calc(100% - 32px)); margin: 0 auto max(28px, var(--ss-scroll-room, 0px)); color: var(--frame-ink); }
+.ss-game { position: relative; width: 100%; height: 100%; color: var(--frame-ink); }
 .ss-menu { position: absolute; inset: 0 0 auto; height: var(--ss-menu-height); padding: 14px 16px; display: grid; grid-template-rows: 44px 54px; gap: 10px; pointer-events: none; }
 .ss-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ss-toolbar h1 { font-size: 20px; margin: 0; color: transparent; }
@@ -15,7 +15,7 @@
 .ss-difficulty { display: inline-flex; align-items: center; gap: 1px; }
 .ss-star-space { width: 28px; height: 28px; }
 .ss-difficulty strong { font-size: 20px; line-height: 1; }
-.ss-stage { --ss-menu-height: 136px; position: relative; container-type: inline-size; width: 100%; aspect-ratio: 16 / 11; max-height: calc(100dvh - 24px); border-radius: 20px; overflow: hidden; border: 3px solid #665064; background: #c3e3ff; box-shadow: 0 10px 32px var(--frame-shadow); }
+.ss-stage { --ss-menu-height: 136px; position: relative; container-type: inline-size; width: 100%; height: 100%; overflow: hidden; background: #c3e3ff; }
 .ss-playfield { position: absolute; inset: var(--ss-menu-height) 0 0; pointer-events: none; }
 .ss-gems { position: absolute; top: 12px; left: 12px; display: flex; padding: 2px 4px; gap: 2px; pointer-events: none; }
 .ss-gems [data-gem] { width: clamp(40px, 4.5cqw, 52px); height: clamp(40px, 4.5cqw, 52px); }
@@ -38,9 +38,7 @@
 .ss-control:disabled { cursor: default; }
 .ss-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; background: #242743; color: #ffedcc; z-index: 2; text-align: center; }
 .ss-loading button { min-height: 48px; padding: 10px 20px; color: #302943; background: #ffedcc; border: 0; border-radius: 12px; }
-.ss-sr-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.ss-game:fullscreen { width: 100%; height: 100%; max-width: none; padding: 8px; margin: 0; background: var(--frame-bg); }
-.ss-game:fullscreen .ss-stage { width: 100%; height: 100%; aspect-ratio: auto; }
+.ss-sr-status { position: absolute; inset: 0 auto auto 0; margin: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ss-shelf { display: flex; flex-direction: column; width: min(850px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; overflow: hidden; border: 7px solid #593c48; border-radius: 20px; background: #5b3d4d; color: #fff4d8; box-shadow: 0 22px 70px #1d1527b8, inset 0 0 0 3px #b18463; }
 .ss-shelf::backdrop { background: #171329bf; }
 .ss-shelf-heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; padding: 20px 24px 15px; background: linear-gradient(160deg, #745162, #453043); border-bottom: 5px solid #b68961; }
@@ -86,7 +84,6 @@
   .ss-actions button, .ss-actions a { padding-inline: 8px; font-size: 13px; }
 }
 @media (max-width: 650px) and (orientation: portrait) {
-  .ss-game { width: calc(100% - 20px); }
   .ss-toolbar { display: grid; grid-template-rows: 24px 1fr; gap: 6px; justify-content: stretch; }
   .ss-toolbar h1 { font-size: 17px; text-align: center; }
   .ss-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, 44px); gap: 6px; }
@@ -96,18 +93,11 @@
   .ss-levels button { flex-direction: column; gap: 1px; font-size: 12px; }
   .ss-star-space { width: 24px; height: 24px; }
   .ss-difficulty strong { font-size: 19px; }
-  .ss-stage { --ss-menu-height: 254px; aspect-ratio: auto; height: clamp(520px, calc(100dvh - 24px), 900px); max-height: none; border-radius: 15px; }
+  .ss-stage { --ss-menu-height: 254px; }
   .ss-controls { inset: auto max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); gap: 12px; }
-  .ss-game:fullscreen .ss-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (orientation: landscape) and (max-height: 600px) {
-  body:has(.ss-game) { padding: 8px 12px; }
-  body:has(.ss-game) .site-header { display: none; }
-  body:has(.ss-game) .activity-trail { width: min(100%, 1120px); min-height: 44px; margin: 0 auto 4px; padding: 0; border: 0; background: transparent; box-shadow: none; }
-  body:has(.ss-game) .activity-trail a { min-height: 44px; padding: 6px 12px; font-size: 13px; }
-  body:has(.ss-game) .activity-trail strong, body:has(.ss-game) .activity-trail-status { display: none; }
-  .ss-game { width: min(100%, 1120px); margin-bottom: 0; }
-  .ss-stage { --ss-menu-height: 112px; aspect-ratio: auto; height: max(300px, calc(100dvh - 64px)); max-height: none; }
+  .ss-stage { --ss-menu-height: 112px; }
   .ss-control { height: clamp(56px, 18dvh, 84px); }
   .ss-controls { bottom: max(10px, env(safe-area-inset-bottom)); }
   .ss-toolbar h1 { font-size: 16px; }

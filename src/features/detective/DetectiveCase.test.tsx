@@ -13,9 +13,9 @@ test('黃金貓頭鷹案件直接顯示場景容器與回程入口', () => {
   render(<DetectiveCase gameId="owl" caseFile="golden-owl" />);
   expect(document.getElementById('gameContainer')).toBeTruthy();
   expect(screen.queryByLabelText(/驗證碼/)).toBeNull();
-  for (const label of ['← 回互動學習', '從遊戲畫面回互動學習']) {
-    expect(screen.getByRole('link', { name: label }).getAttribute('href')).toBe('/pages/activities.html#games');
-  }
+  const back = screen.getByRole('link', { name: '回遊戲選單' });
+  expect(back.getAttribute('href')).toBe('/#games');
+  expect(back.closest('#gameContainer')).toBeTruthy();
 });
 
 test('案件資料完成後直接載入引擎，並顯示載入失敗訊息', () => {
