@@ -9,6 +9,7 @@ function fileURL(name: string) {
 }
 export const downloadURL = (name: string) => `https://raw.githubusercontent.com/yangerplato3465/knowledge-114/main/assets/uploads/${encodeURIComponent(name)}`;
 export const formatSize = (bytes: number) => bytes < 1024 ? `${bytes} B` : bytes < 1024 ** 2 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 ** 2).toFixed(1)} MB`;
+export const fileFormat = (name: string) => name.match(/\.([a-z0-9]+)$/i)?.[1]?.toUpperCase();
 
 function check(response: Response, action: string) {
   if (response.ok) return;
@@ -18,6 +19,26 @@ function check(response: Response, action: string) {
   throw new Error(`${action}（HTTP ${response.status}）`);
 }
 export const errorMessage = (error: unknown) => error instanceof TypeError ? '無法連線，請稍後再試。' : error instanceof Error ? error.message : '操作失敗，請稍後再試。';
+
+export async function downloadMaterial(file: Material, signal: AbortSignal) {
+  const response = await fetch(downloadURL(file.name), { signal });
+  if (!response.ok) throw new Error(`下載失敗（HTTP ${response.status}）`);
+  const blob = await response.blob();
+  signal.throwIfAborted();
+
+  // A same-origin blob lets the browser save PDFs and other inline formats under the original name.
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = file.name;
+  document.body.append(link);
+  try {
+    link.click();
+  } finally {
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  }
+}
 
 export async function listMaterials(token = '', signal?: AbortSignal): Promise<Material[]> {
   const response = await fetch(`${ROOT}?ref=${BRANCH}`, { headers: headers(token), signal });

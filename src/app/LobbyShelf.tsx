@@ -1,10 +1,21 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
 import { gameEntrances } from '../content/gameEntrances';
+import { scienceEntrances } from '../content/scienceEntrances';
+import { downloadMaterial, downloadURL, fileFormat, formatSize, type Material } from '../features/materials/api';
+import { useMaterials } from '../features/materials/useMaterials';
+import { NoticeInk } from './NoticeInk';
 import '../styles/lobby-games.css';
 
 const base = import.meta.env.BASE_URL;
 const art = base + 'assets/images/site/lobby-';
 const tolerance = 2;
+const shelves = {
+  games: { title: '學習小遊戲', cardLabel: '張遊戲卡', entries: gameEntrances },
+  science: { title: '科學小實驗', cardLabel: '張實驗卡', entries: scienceEntrances },
+  downloads: { title: '素材下載', cardLabel: '份素材', entries: [] },
+};
+
+export type ShelfCategory = keyof typeof shelves;
 
 function stops(rail: HTMLUListElement) {
   const maximum = rail.scrollWidth - rail.clientWidth;
@@ -13,7 +24,45 @@ function stops(rail: HTMLUListElement) {
   return Array.from(rail.children, card => Math.min(maximum, (card.getBoundingClientRect().left - left) / scale));
 }
 
-export default function LobbyGames() {
+function DownloadCard({ file }: { file: Material }) {
+  const request = useRef<AbortController | null>(null);
+  const [status, setStatus] = useState('');
+  useEffect(() => () => request.current?.abort(), []);
+
+  async function download(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setStatus('正在下載…');
+    try {
+      await downloadMaterial(file, controller.signal);
+      if (!controller.signal.aborted) setStatus('');
+    } catch {
+      if (!controller.signal.aborted) setStatus('下載失敗，請再試一次。');
+    } finally {
+      request.current = null;
+    }
+  }
+
+  return <li>
+    <a className="lobby-game-card lobby-material-card" aria-label={`下載 ${file.name}`} href={downloadURL(file.name)}
+      download={file.name} target="_blank" rel="noopener" onClick={event => void download(event)}
+      style={{ '--game-paper': `url("${art}magic-ink-paper-v1.webp")` } as CSSProperties}>
+      <span className="lobby-material-art"><NoticeInk notice="downloads" /></span>
+      <span className="lobby-material-copy">
+        <strong>{file.name}</strong>
+        <small aria-live="polite">{status || [fileFormat(file.name), formatSize(file.size), '下載'].filter(Boolean).join(' · ')}</small>
+      </span>
+    </a>
+  </li>;
+}
+
+export default function LobbyShelf({ category }: { category: ShelfCategory }) {
+  const shelf = shelves[category];
+  const showingDownloads = category === 'downloads';
+  const materials = useMaterials('', showingDownloads);
   const title = useRef<HTMLHeadingElement>(null);
   const rail = useRef<HTMLUListElement>(null);
   const drag = useRef<{ pointer: number; startX: number; left: number; zoom: number; moved: boolean } | null>(null);
@@ -36,6 +85,8 @@ export default function LobbyGames() {
     observer?.observe(rail.current);
     return () => observer?.disconnect();
   }, []);
+
+  useEffect(updatePosition, [materials.files]);
 
   function move(direction: -1 | 1) {
     const list = rail.current;
@@ -84,29 +135,36 @@ export default function LobbyGames() {
     list.scrollTo({ left: nearest });
   }
 
-  return <section className="lobby-games" aria-labelledby="games"
+  return <section className="lobby-games" data-category={category} aria-labelledby={category}
     style={{ '--game-button-art': `url("${art}game-button-v1.webp")` } as CSSProperties}>
     <header className="lobby-games-header">
       <a className="lobby-game-button lobby-games-back" href="#main">
         <span className="lobby-game-button-arrow" aria-hidden="true" />返回
       </a>
-      <h2 id="games" ref={title} tabIndex={-1}>學習小遊戲</h2>
+      <h2 id={category} ref={title} tabIndex={-1}>{shelf.title}</h2>
       <div className="lobby-games-controls">
-        <button className="lobby-game-button" type="button" disabled={!position.previous} onClick={() => move(-1)} aria-label="上一張遊戲卡">
+        <button className="lobby-game-button" type="button" disabled={!position.previous} onClick={() => move(-1)} aria-label={'上一' + shelf.cardLabel}>
           <span className="lobby-game-button-arrow" aria-hidden="true" />
         </button>
-        <button className="lobby-game-button" type="button" disabled={!position.next} onClick={() => move(1)} aria-label="下一張遊戲卡">
+        <button className="lobby-game-button" type="button" disabled={!position.next} onClick={() => move(1)} aria-label={'下一' + shelf.cardLabel}>
           <span className="lobby-game-button-arrow" data-right aria-hidden="true" />
         </button>
       </div>
     </header>
+    {showingDownloads && materials.loading && <p className="lobby-material-message" role="status">正在載入素材…</p>}
+    {showingDownloads && materials.error && <div className="lobby-material-message">
+      <p role="alert">{materials.error}</p>
+      <button className="lobby-game-button lobby-material-retry" type="button" onClick={() => void materials.reload()}>重新載入</button>
+    </div>}
+    {showingDownloads && !materials.loading && !materials.error && !materials.files.length &&
+      <p className="lobby-material-message" role="status">目前沒有可下載的素材。</p>}
     <ul className="lobby-games-list" ref={rail} onScroll={updatePosition}
       onPointerDown={startDrag} onPointerMove={updateDrag} onPointerUp={endDrag}
       onPointerCancel={endDrag} onLostPointerCapture={endDrag}
       onPointerLeave={event => { if (!drag.current?.moved) endDrag(event); }}
       onDragStart={event => event.preventDefault()}
       onClickCapture={event => { if (skipClick.current && event.detail !== 0) event.preventDefault(); }}>
-      {gameEntrances.map(({ title, path, lobbyPreview }) => <li key={path}>
+      {showingDownloads ? materials.files.map(file => <DownloadCard key={file.name} file={file} />) : shelf.entries.map(({ title, path, lobbyPreview }) => <li key={path}>
         <a className="lobby-game-card" href={base + 'pages/' + path + '.html'}
           style={{ '--game-paper': `url("${art}${path}-paper-v1.webp")` } as CSSProperties}>
           <img src={art + lobbyPreview} alt="" width="432" height="270" decoding="async" draggable={false} />

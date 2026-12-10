@@ -204,6 +204,12 @@ def prepare():
     ):
         export(f'{name}-preview-v{version}', compose().convert('RGB'))
         export(f'{name}-paper-v1', card_paper(PAPER_SOURCES[name]), lossless=True)
+    for name, paper in (('water-acid-base', 'world'), ('magic-ink', 'teacher-tools')):
+        with Image.open(MASTERS / f'lobby-{name}-capture-v1.jpg') as screenshot:
+            # Some stages are wider than the card. Extend the stage's own backdrop around the capture.
+            preview = ImageOps.pad(screenshot, THUMB_SIZE, Image.Resampling.LANCZOS, color=screenshot.getpixel((0, 0)))
+        export(f'{name}-preview-v1', preview)
+        export(f'{name}-paper-v1', card_paper(paper), lossless=True)
     export('game-button-v1', carved_button(), lossless=True)
     return files
 

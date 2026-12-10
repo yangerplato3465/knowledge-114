@@ -36,6 +36,7 @@ for (const id of ['games', ...Object.keys(notices.notices)]) {
 for (const art of [
   'magic-workshop-preview-v5', 'side-scroller-preview-v1', 'detective-golden-owl-preview-v4',
   'magic-workshop-paper-v1', 'side-scroller-paper-v1', 'detective-golden-owl-paper-v1', 'game-button-v1',
+  'water-acid-base-preview-v1', 'magic-ink-preview-v1', 'water-acid-base-paper-v1', 'magic-ink-paper-v1',
 ]) {
   const path = 'assets/images/site/lobby-' + art + '.webp';
   assert.deepEqual(await readFile(new URL(path, root)), await readFile(new URL('dist/' + path, root)), path);

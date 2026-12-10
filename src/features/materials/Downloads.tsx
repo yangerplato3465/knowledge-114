@@ -1,14 +1,9 @@
 import { ForestArt } from '../../components/ForestArt';
 import { ForestEntryLink } from '../../components/ForestEntryLink';
 import { PageLayout } from '../../components/PageLayout';
-import { downloadURL, formatSize } from './api';
+import { downloadURL, fileFormat, formatSize } from './api';
 import { useMaterials } from './useMaterials';
 import './materials.css';
-
-function fileFormat(name: string) {
-  const extension = name.match(/\.([a-z0-9]+)$/i)?.[1];
-  return extension ? extension.toUpperCase() + ' 檔案' : '檔案';
-}
 
 export function Downloads() {
   const list = useMaterials();
@@ -18,7 +13,7 @@ export function Downloads() {
     {list.loading ? <p role="status">正在載入素材清單…</p> : list.error ? <p role="alert">{list.error}</p> : !list.files.length ? <p role="status">目前還沒有可下載的素材，稍後再來看看。</p> :
       <ul className="material-list">{list.files.map(file => <li key={file.name}>
         <ForestEntryLink className="material-entry" href={downloadURL(file.name)} download={file.name} label={`下載 ${file.name}`} artwork="library" title={file.name}
-          description={<>{fileFormat(file.name)} · <span>{formatSize(file.size)}</span></>} action="下載檔案" icon="download" />
+          description={<>{[fileFormat(file.name), '檔案'].filter(Boolean).join(' ')} · <span>{formatSize(file.size)}</span></>} action="下載檔案" icon="download" />
       </li>)}</ul>}
   </section></PageLayout>;
 }

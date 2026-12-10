@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { errorMessage, listMaterials, type Material } from './api';
 
-export function useMaterials(initialToken = '') {
+export function useMaterials(initialToken = '', enabled = true) {
   const initial = useRef(initialToken);
   const request = useRef<AbortController | null>(null);
   const [state, setState] = useState<{ loading: boolean; files: Material[]; error: string }>({ loading: true, files: [], error: '' });
@@ -16,6 +16,10 @@ export function useMaterials(initialToken = '') {
       if (!current.signal.aborted) setState({ loading: false, files: [], error: errorMessage(error) });
     }
   }, []);
-  useEffect(() => { void reload(initial.current); return () => request.current?.abort(); }, [reload]);
+  useEffect(() => {
+    if (!enabled) return;
+    void reload(initial.current);
+    return () => request.current?.abort();
+  }, [enabled, reload]);
   return { ...state, reload };
 }

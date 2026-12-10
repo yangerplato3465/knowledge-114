@@ -22,8 +22,8 @@ it('首頁提供四個連結與虛擬世界的準備中告示', () => {
   expect(within(main).getAllByRole('link')).toHaveLength(4);
   for (const [title, path, description] of [
     ['學習小遊戲', '#games', '玩遊戲、解謎題'],
-    ['科學小實驗', '/pages/activities.html?category=science', '動手做、找答案'],
-    ['素材下載', '/pages/downloads.html', '查找教材與檔案'],
+    ['科學小實驗', '#science', '動手做、找答案'],
+    ['素材下載', '#downloads', '查找教材與檔案'],
     ['老師工具', '/pages/teacher-tools.html', null],
   ] as const) {
     const entrance = within(main).getByRole('link', { name: title });
@@ -62,29 +62,35 @@ it('寬版交換入口位置時，導覽順序跟著畫面調整', () => {
   });
   expect(labels()).toEqual(['學習小遊戲', '科學小實驗', '虛擬世界入口', '素材下載', '老師工具']);
 });
-it('遊戲懸賞翻開後才顯示三個正式入口，返回時恢復焦點', async () => {
+it.each([
+  { category: 'games', title: '學習小遊戲', cards: [
+    ['魔法工坊', 'magic-workshop', 'magic-workshop-preview-v5.webp'],
+    ['魔法禁書庫', 'side-scroller', 'side-scroller-preview-v1.webp'],
+    ['黃金貓頭鷹雕像失竊事件', 'detective-golden-owl', 'detective-golden-owl-preview-v4.webp'],
+  ] },
+  { category: 'science', title: '科學小實驗', cards: [
+    ['水與酸鹼的微觀奧秘', 'water-acid-base', 'water-acid-base-preview-v1.webp'],
+    ['神奇的墨水！原子筆的科學', 'magic-ink', 'magic-ink-preview-v1.webp'],
+  ] },
+])('$title 的懸賞翻開後才顯示正式入口，返回時恢復焦點', async ({ category, title, cards }) => {
   render(<App />);
   const animation = Object.assign(new EventTarget(), { cancel: vi.fn() });
-  const notice = Object.assign(screen.getByRole('link', { name: '學習小遊戲' }), { animate: () => animation });
+  const notice = Object.assign(screen.getByRole('link', { name: title }), { animate: () => animation });
   fireEvent.click(notice);
   expect(notice.hasAttribute('data-taking')).toBe(true);
-  expect(notice.closest('.lobby-board')?.hasAttribute('data-games')).toBe(false);
-  expect(screen.queryByRole('link', { name: '魔法工坊' })).toBeNull();
+  expect(notice.closest('.lobby-board')?.hasAttribute('data-shelf')).toBe(false);
+  expect(screen.queryByRole('region', { name: title })).toBeNull();
 
   act(() => { animation.dispatchEvent(new Event('finish')); });
-  const shelf = await screen.findByRole('region', { name: '學習小遊戲' });
-  expect(shelf.closest('.lobby-board')?.hasAttribute('data-games')).toBe(true);
-  expect(window.location.hash).toBe('#games');
+  const shelf = await screen.findByRole('region', { name: title });
+  expect(shelf.closest('.lobby-board')?.getAttribute('data-shelf')).toBe(category);
+  expect(window.location.hash).toBe(`#${category}`);
   expect(within(shelf).getAllByRole('link').map(link => link.getAttribute('href'))).toEqual([
-    '#main', '/pages/magic-workshop.html', '/pages/side-scroller.html', '/pages/detective-golden-owl.html',
+    '#main', ...cards.map(([, path]) => `/pages/${path}.html`),
   ]);
   expect(Array.from(shelf.querySelectorAll('.lobby-game-card'), card => [
     card.textContent, card.querySelector('img')?.getAttribute('src'),
-  ])).toEqual([
-    ['魔法工坊', '/assets/images/site/lobby-magic-workshop-preview-v5.webp'],
-    ['魔法禁書庫', '/assets/images/site/lobby-side-scroller-preview-v1.webp'],
-    ['黃金貓頭鷹雕像失竊事件', '/assets/images/site/lobby-detective-golden-owl-preview-v4.webp'],
-  ]);
+  ])).toEqual(cards.map(([name, , preview]) => [name, `/assets/images/site/lobby-${preview}`]));
   expect(document.activeElement).toBe(within(shelf).getByRole('heading'));
   expect(screen.queryByRole('navigation', { name: '網站入口' })).toBeNull();
 
@@ -213,6 +219,47 @@ it('版本只顯示版號，首頁不再發送版本或清單請求', () => {
   render(<App />);
   expect(screen.getByLabelText('網站版本').textContent).toBe('v' + version);
   expect(fetcher).not.toHaveBeenCalled();
+});
+
+it('素材懸賞翻開後才載入檔案清單，卡片直接下載並保持在布告欄', async () => {
+  const file = { type: 'file', name: '課堂素材 #1.pdf', size: 2048, sha: 'fixture' };
+  const blob = new Blob(['example']);
+  const fetcher = vi.fn().mockResolvedValueOnce(Response.json([file])).mockResolvedValueOnce(new Response(blob));
+  vi.stubGlobal('fetch', fetcher);
+  const createObjectURL = vi.fn(() => 'blob:test-material');
+  const revokeObjectURL = vi.fn();
+  const OriginalURL = URL;
+  vi.stubGlobal('URL', Object.assign(class extends OriginalURL {}, { createObjectURL, revokeObjectURL }));
+  const nativeClick = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    expect(this.href).toBe('blob:test-material');
+    expect(this.download).toBe(file.name);
+  });
+  const timeout = vi.spyOn(window, 'setTimeout');
+
+  try {
+    render(<App />);
+    const animation = Object.assign(new EventTarget(), { cancel: vi.fn() });
+    const notice = Object.assign(screen.getByRole('link', { name: '素材下載' }), { animate: () => animation });
+    fireEvent.click(notice);
+    expect(fetcher).not.toHaveBeenCalled();
+    act(() => { animation.dispatchEvent(new Event('finish')); });
+    const shelf = await screen.findByRole('region', { name: '素材下載' });
+    const card = await within(shelf).findByRole('link', { name: `下載 ${file.name}` });
+    expect(card.getAttribute('href')).toContain(encodeURIComponent(file.name));
+    expect(within(card).getByText('PDF · 2.0 KB · 下載')).toBeTruthy();
+    await act(async () => { fireEvent.click(card); });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(nativeClick).toHaveBeenCalledTimes(1);
+    expect(window.location.hash).toBe('#downloads');
+    fireEvent.click(within(shelf).getByRole('link', { name: '返回' }));
+    await screen.findByRole('navigation', { name: '網站入口' });
+    expect(document.activeElement).toBe(notice);
+  } finally {
+    timeout.mock.calls.forEach(([, delay], index) => {
+      if (delay === 30_000) window.clearTimeout(timeout.mock.results[index]?.value);
+    });
+    vi.restoreAllMocks();
+  }
 });
 it('活動目錄預設列出全部五個活動，可由名稱直接進入', () => {
   render(<Activities />);

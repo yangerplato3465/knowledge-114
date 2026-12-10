@@ -101,6 +101,7 @@
   user-select: none;
 }
 
+.lobby-games[data-category="science"] .lobby-games-list { justify-content: safe center; }
 .lobby-games-list > li { min-width: 0; scroll-snap-align: start; }
 .lobby-games-list[data-dragging] { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; }
 .lobby-games-list[data-dragging] .lobby-game-card { cursor: grabbing; }
@@ -142,6 +143,32 @@
   text-wrap: balance;
 }
 
+.lobby-material-art {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 8 / 5;
+  margin-inline: 5%;
+  background: radial-gradient(ellipse, #c991453d 0%, transparent 68%);
+}
+
+.lobby-material-art .notice-ink { font-size: clamp(32px, 13cqw, 68px); }
+
+.lobby-material-copy {
+  min-width: 0;
+  align-self: start;
+  display: grid;
+  gap: 5px;
+}
+
+.lobby-material-card strong {
+  font: 400 clamp(.84rem, 1.35vw, 1.12rem)/1.28 var(--board-font);
+  overflow-wrap: anywhere;
+}
+
+.lobby-material-copy small { color: #60442d; font-size: .79rem; }
+.lobby-material-message { margin: 6px 0; padding-inline: 8px; text-align: center; }
+.lobby-material-retry { padding-inline: 14px; }
+
 .lobby-games :is(h2, .lobby-games-back, .lobby-game-card strong) {
   letter-spacing: .025em;
   -webkit-text-stroke: .023em currentColor;
@@ -182,4 +209,5 @@
   }
   .lobby-game-card { gap: 5px; padding-bottom: 9%; }
   .lobby-game-card strong { font-size: .86rem; }
+  .lobby-material-art .notice-ink { font-size: 32px; }
 }

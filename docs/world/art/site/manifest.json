@@ -19,6 +19,22 @@
   },
   "assets": [
     {
+      "source": "lobby-water-acid-base-capture-v1.jpg",
+      "size": [312, 195],
+      "grid": [1, 1],
+      "origin": "水與酸鹼的微觀奧秘正式頁面的互動實驗室截圖，取燒杯、溫度計與指示劑變色結果。",
+      "paper": "lobby-parchment-world-v3.png",
+      "output": "lobby-water-acid-base-preview-v1.webp"
+    },
+    {
+      "source": "lobby-magic-ink-capture-v1.jpg",
+      "size": [660, 189],
+      "grid": [1, 1],
+      "origin": "神奇的墨水正式頁面的彩虹橋互動截圖，取過橋後的容器與紙巾。按原畫面等比縮放，四周補同色底。",
+      "paper": "lobby-parchment-teacher-tools-v3.png",
+      "output": "lobby-magic-ink-preview-v1.webp"
+    },
+    {
       "source": "lobby-games-paper-turn-v1.png",
       "size": [2144, 776],
       "frameSize": [268, 194],

@@ -292,9 +292,9 @@ body.index-site {
 .lobby-entry:is(:focus-visible, [data-taking]) { z-index: 3; }
 
 .lobby-contents { position: relative; }
-.lobby-board[data-games] .lobby-entries { visibility: hidden; }
+.lobby-board[data-shelf] .lobby-entries { visibility: hidden; }
 
-.lobby-board[data-games]::after {
+.lobby-board[data-shelf]::after {
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -316,7 +316,7 @@ body.index-site {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .lobby-board[data-games]::after { animation: lobby-open-paper 260ms ease-out both; }
+  .lobby-board[data-shelf]::after { animation: lobby-open-paper 260ms ease-out both; }
   @keyframes lobby-open-paper {
     from { opacity: 0; }
     to { opacity: 1; }
