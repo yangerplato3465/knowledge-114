@@ -20,11 +20,13 @@
 
 木牌標題是純黑刻字圖，英文使用 [Fraktur 字元](https://tw.piliapp.com/cool-text/old-english/)並由 [Noto Sans Math](https://github.com/google/fonts/tree/main/ofl/notosansmath) 渲染，中文使用 [簡語生活體](https://github.com/justfont/AbbrFesFont)。執行 `python scripts/draw-guild-wordmark.py NotoSansMath-Regular.ttf AbbrFesFont.ttf` 重建原稿，再以[網站美術輸出程式](../../scripts/prepare-site-art.py)輸出透明 WebP。羊皮紙大標沿用簡語生活體的字形，小字採用[芫荽](https://github.com/ButTaiwan/iansui)子集，執行 `python scripts/prepare-guild-font.py Iansui-Regular.ttf AbbrFesFont.ttf` 重建兩者，保留完整的入口文字。[簡語生活體授權](../../assets/fonts/site/abbr-fes-ofl.txt) [芫荽授權](../../assets/fonts/site/OFL.txt)
 
-五張告示各用一張乾燥磨舊的像素羊皮紙圖。紙面以分階亮帶與陰影呈現彎曲，暖棕色的階梯形破邊接著伸入紙面的細裂紋。使用[羊皮紙繪製程式](../../scripts/draw-lobby-parchment.py)重建原稿，並以[網站美術輸出程式](../../scripts/prepare-site-art.py)輸出無損透明 WebP。
+首頁各張告示以像素羊皮紙呈現。靜態紙面保留各自的裂紋與破邊，可用[羊皮紙繪製程式](../../scripts/draw-lobby-parchment.py)重建原稿。
 
 素材下載與教師工具共用[圖文入口元件](../../src/components/ForestEntryLink.tsx)，沿用紫金紙框、插畫與明確的操作提示；每區塊只有一個原生連結，名稱作為連結標籤，說明可由輔助工具讀取。功能表單保留明確邊界與可閱讀的實色表面。內頁文字統一使用系統無襯線字體，不增加遠端字型請求。
 
-首頁告示在滑鼠移入時，以上緣為基準逐格翹起紙角，投影隨之加深。可用的委託單在點擊或按 Enter 時會先取下再前往目的頁。減少動態時保留投影回饋，導覽沿用原生連結。首頁與活動入口的鍵盤焦點有明顯外框。全站明暗配色跟隨系統偏好。
+科學小實驗、素材下載及老師工具直接前往各自的頁面，虛擬世界入口是顯示「敬請期待」的公告。首頁與活動入口的鍵盤焦點有明顯外框。全站明暗配色跟隨系統偏好。
+
+第一張「學習小遊戲」使用[羊皮紙翻動序列](../world/art/site/lobby-games-paper-turn-v1.png)。滑鼠移入時停在右下角露出紙背的姿勢，移開時倒播。點擊時從當前格往左上翻，取下紙張後進入遊戲目錄。減少動態時沿用原生連結。格位、摺線與時間由[動畫設定](../../src/app/notice-turn.json)維護。[序列整理程式](../../scripts/draw-games-notice-turn.py)以 AutoSprite 的 Everything ZIP 重建校正尺寸的序列，[網站美術輸出程式](../../scripts/prepare-site-art.py)產生執行圖。
 
 ## 入口版面重點
 

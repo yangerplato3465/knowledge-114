@@ -175,6 +175,16 @@ body.index-site {
 .notice-sheet {
   position: relative;
   isolation: isolate;
+  display: grid;
+  /* Keep transparent atlas padding from extending the page past the board. */
+  overflow: clip;
+  overflow-clip-margin: 16px;
+  filter: var(--notice-shadow, drop-shadow(1px 3px 0 #211208a6));
+  transform-origin: 50% 10px;
+  pointer-events: none;
+}
+
+.notice-face {
   display: flex;
   flex-direction: var(--notice-direction, row);
   justify-content: center;
@@ -182,9 +192,15 @@ body.index-site {
   min-width: 0;
   gap: var(--notice-gap, 16px);
   padding: var(--notice-padding, 16px 18px);
-  filter: var(--notice-shadow, drop-shadow(1px 3px 0 #211208a6));
-  transform-origin: 50% 10px;
-  pointer-events: none;
+}
+
+.notice-atlas {
+  display: none;
+  position: absolute;
+  z-index: -1;
+  background-position: 0 0;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
 }
 
 .notice-sheet::before {
@@ -221,7 +237,7 @@ body.index-site {
   inset-inline: -.9%;
 }
 
-.lobby-entry-teacher-tools .notice-sheet {
+.lobby-entry-teacher-tools .notice-face {
   flex-direction: row-reverse;
   gap: clamp(6px, 1.1vw, 12px);
   padding-inline: clamp(9px, 1.35vw, 15px);
@@ -234,7 +250,7 @@ body.index-site {
 }
 
 @media (prefers-color-scheme: dark) {
-  .notice-sheet::before, .notice-corner { filter: brightness(.94); }
+  .notice-sheet::before, .notice-corner, .notice-atlas { filter: brightness(.94); }
 }
 
 .notice-copy strong {
@@ -269,11 +285,14 @@ body.index-site {
 }
 
 @media (hover: hover) {
-  .lobby-entry:is(:hover, :focus-visible) {
+  a.lobby-entry:is(:hover, :focus-visible) {
     --notice-shadow: drop-shadow(2px 4px 0 #29180bb3) drop-shadow(4px 7px 2px #2112088c);
+    z-index: 2;
+  }
+
+  .lobby-entry-games:is(:hover, :focus-visible) {
     --notice-lift: perspective(620px) rotateX(12deg) rotateY(-6deg);
     --corner-lift: translate(-3px, -4px) rotate(-9deg) scale(1.45);
-    z-index: 2;
   }
 }
 
@@ -287,6 +306,13 @@ body.index-site {
     transition: transform 180ms steps(5);
   }
   .lobby-entry[data-taking] :is(.notice-sheet, .notice-corner) { transition: none; }
+  .lobby-entry[data-paper-turn] .notice-sheet { transform: none; }
+  .lobby-entry[data-paper-turn]:is(:hover, :focus-visible) {
+    --notice-shadow: drop-shadow(1px 3px 1px #211208a6);
+  }
+  .lobby-entry[data-paper-turn] .notice-sheet::before,
+  .lobby-entry[data-paper-turn] .notice-corner { display: none; }
+  .lobby-entry[data-paper-turn] .notice-atlas { display: block; }
 }
 
 .lobby-entry:is(:focus-visible, [data-taking]) { z-index: 3; }
@@ -346,7 +372,7 @@ body.index-site {
   .lobby-entry-games { grid-area: games; }
   .lobby-entry-science { grid-area: science; }
   .lobby-entry-downloads { grid-area: downloads; }
-  .lobby-entry-downloads .notice-sheet {
+  .lobby-entry-downloads .notice-face {
     padding-inline-end: clamp(39px, 5.2vw, 78px);
   }
   .lobby-entry-teacher-tools { grid-area: teacher; }

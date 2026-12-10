@@ -7,6 +7,20 @@
   "runtimeDirectory": "assets/images/site",
   "assets": [
     {
+      "source": "lobby-games-paper-turn-v1.png",
+      "size": [2144, 776],
+      "frameSize": [268, 194],
+      "grid": [8, 4],
+      "anchor": [24, 19],
+      "safePadding": 4,
+      "background": "transparent RGBA",
+      "usage": "學習小遊戲入口的羊皮紙翻動序列。從左到右、由上到下讀取，末格為取下後的透明畫面。",
+      "generator": "ImageGen 關鍵姿勢，AutoSprite Storyboard 補幀（parchment_corner_to_full_flip）",
+      "reference": "lobby-parchment-games-v3.png",
+      "preparation": "scripts/draw-games-notice-turn.py",
+      "playback": "src/app/notice-turn.json"
+    },
+    {
       "source": "lobby-guild-inscription-v2.png",
       "size": [982, 110],
       "grid": [1, 1],

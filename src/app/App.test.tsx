@@ -41,23 +41,23 @@ it('首頁提供四個連結與虛擬世界的準備中告示', () => {
   expect(within(upcoming).getByText('敬請期待')).toBeTruthy();
   expect(upcoming.closest('nav,a,button,[role="link"],[role="button"]')).toBeNull();
   expect(within(upcoming).queryByRole('link')).toBeNull();
+  expect(within(upcoming).queryByRole('button')).toBeNull();
   expect(screen.queryByText('魔法工坊')).toBeNull();
   expect(screen.queryByText('上傳素材')).toBeNull();
   expect(screen.queryByText('班級 RPG')).toBeNull();
   expect(screen.queryByText('Anita 老師的教學網站')).toBeNull();
   expect(screen.queryByLabelText('顯示主題')).toBeNull();
 });
-it('首頁一次取下一張委託單，離頁時取消尚未完成的動畫', () => {
+it('學習小遊戲的翻開動畫防止重複點擊並在離頁時取消', () => {
   vi.useFakeTimers();
   render(<App />);
   const animation = Object.assign(new EventTarget(), { cancel: vi.fn() });
   const animate = vi.fn(() => animation);
   const first = Object.assign(screen.getByRole('link', { name: '學習小遊戲' }), { animate });
-  const second = Object.assign(screen.getByRole('link', { name: '素材下載' }), { animate });
 
   expect(fireEvent.click(first)).toBe(false);
   expect(first.hasAttribute('data-taking')).toBe(true);
-  expect(fireEvent.click(second)).toBe(false);
+  expect(fireEvent.click(first)).toBe(false);
   expect(animate).toHaveBeenCalledTimes(1);
 
   fireEvent(window, new Event('pagehide'));
@@ -71,13 +71,58 @@ it('首頁另開分頁或減少動態時使用原生連結', () => {
   vi.stubGlobal('matchMedia', () => preference);
   render(<App />);
   const animate = vi.fn();
-  const link = Object.assign(screen.getByRole('link', { name: '科學小實驗' }), { animate });
+  const link = Object.assign(screen.getByRole('link', { name: '學習小遊戲' }), { animate });
+  const other = Object.assign(screen.getByRole('link', { name: '科學小實驗' }), { animate });
 
+  expect(fireEvent.click(other)).toBe(true);
   expect(fireEvent.click(link, { ctrlKey: true })).toBe(true);
   expect(fireEvent.click(link, { button: 1 })).toBe(true);
   preference.matches = true;
   expect(fireEvent.click(link)).toBe(true);
   expect(animate).not.toHaveBeenCalled();
+});
+it('只有學習小遊戲使用序列圖，點擊時從目前掀起的格位接續翻開', () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('Image', class {
+    onload: (() => void) | null = null;
+    set src(_value: string) { this.onload?.(); }
+  });
+  const makeAnimation = () => Object.assign(new EventTarget(), { currentTime: 0, cancel: vi.fn() });
+  const hover = makeAnimation();
+  const flip = makeAnimation();
+  const lettering = makeAnimation();
+  const animate = vi.fn((_frames: Keyframe[], _timing: KeyframeAnimationOptions) => hover)
+    .mockReturnValueOnce(hover).mockReturnValueOnce(hover).mockReturnValueOnce(flip).mockReturnValueOnce(lettering);
+  const descriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'animate');
+  Object.defineProperty(Element.prototype, 'animate', { configurable: true, value: animate });
+  try {
+    render(<App />);
+    const link = screen.getByRole('link', { name: '學習小遊戲' });
+    expect(Array.from(document.querySelectorAll('[data-paper-turn]'))).toEqual([link]);
+    const atlas = document.querySelectorAll<HTMLElement>('.notice-atlas');
+    expect(atlas).toHaveLength(1);
+    expect(atlas[0].style.backgroundImage).toContain('lobby-games-paper-turn-v1.webp');
+
+    fireEvent.pointerOver(link, { pointerType: 'mouse' });
+    fireEvent.pointerOut(link, { pointerType: 'mouse' });
+    expect(hover.cancel).toHaveBeenCalledTimes(1);
+    fireEvent.pointerOver(link, { pointerType: 'mouse' });
+    hover.currentTime = 100;
+    expect(fireEvent.click(link)).toBe(false);
+    const [flipFrames, flipTiming] = animate.mock.calls[2];
+    expect(flipFrames.slice(0, 4).map(frame => frame.backgroundPosition))
+      .toEqual(animate.mock.calls[1][0].slice(3).map(frame => frame.backgroundPosition));
+    expect(animate.mock.calls[3][1]).toEqual(flipTiming);
+
+    fireEvent(window, new Event('pagehide'));
+    expect(hover.cancel).toHaveBeenCalledTimes(2);
+    expect(flip.cancel).toHaveBeenCalledOnce();
+    expect(lettering.cancel).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
+  } finally {
+    if (descriptor) Object.defineProperty(Element.prototype, 'animate', descriptor);
+    else Reflect.deleteProperty(Element.prototype, 'animate');
+  }
 });
 it('版本只顯示版號，首頁不再發送版本或清單請求', () => {
   const fetcher = vi.fn();

@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { VersionLabel } from '../components/VersionLabel';
 import { NoticeInk } from './NoticeInk';
 import { useNoticeNavigation } from './useNoticeNavigation';
+import { noticeAtlasStyle, useNoticeTurn } from './useNoticeTurn';
 
 const entries = [
   { id: 'games', path: 'activities.html?category=games', name: '學習小遊戲', description: '玩遊戲、解謎題', featured: true },
@@ -21,8 +22,30 @@ function parchmentStyle(id: string): CSSProperties {
   return { '--parchment': `url("${art}site/lobby-parchment-${id}-v3.webp")` } as CSSProperties;
 }
 
+interface NoticeSheetProps {
+  id: typeof entries[number]['id'] | 'world';
+  name: string;
+  description: string | null;
+}
+
+function NoticeSheet({ id, name, description }: NoticeSheetProps) {
+  return <span className="notice-sheet">
+    {id === 'games' && <span className="notice-atlas" aria-hidden="true" style={noticeAtlasStyle} />}
+    <span className="notice-face">
+      <NoticeInk notice={id} />
+      <span className="notice-copy">
+        <strong id={'lobby-label-' + id}>{name}</strong>
+        {description && <span id={'lobby-description-' + id}>{description}</span>}
+      </span>
+    </span>
+    {id === 'games' && <span className="notice-corner" aria-hidden="true" />}
+  </span>;
+}
+
 export function App() {
-  const takeNotice = useNoticeNavigation();
+  const turn = useNoticeTurn();
+  const takeNotice = useNoticeNavigation(turn.flip);
+
   return <div className="home-page">
     <a className="skip-link" href="#main">跳至主要內容</a>
     <main id="main" tabIndex={-1} className="learning-home">
@@ -40,29 +63,18 @@ export function App() {
             className={'lobby-entry lobby-entry-' + id + (featured ? ' lobby-entry-featured' : '')}
             style={parchmentStyle(id)}
             href={base + 'pages/' + path}
-            onClick={takeNotice}
+            onClick={id === 'games' ? takeNotice : undefined}
+            onPointerEnter={id === 'games' ? event => turn.preview(event, true) : undefined}
+            onPointerLeave={id === 'games' ? event => turn.preview(event, false) : undefined}
+            data-paper-turn={id === 'games' && turn.ready ? '' : undefined}
             aria-labelledby={'lobby-label-' + id}
             aria-describedby={description ? 'lobby-description-' + id : undefined}
           >
-            <span className="notice-sheet">
-              <NoticeInk notice={id} />
-              <span className="notice-copy">
-                <strong id={'lobby-label-' + id}>{name}</strong>
-                {description && <span id={'lobby-description-' + id}>{description}</span>}
-              </span>
-              <span className="notice-corner" aria-hidden="true" />
-            </span>
+            <NoticeSheet id={id} name={name} description={description} />
           </a>)}
         </nav>
         <article className="lobby-entry lobby-entry-world" style={parchmentStyle('world')} aria-labelledby="lobby-label-world">
-          <div className="notice-sheet">
-            <NoticeInk notice="world" />
-            <span className="notice-copy">
-              <strong id="lobby-label-world">虛擬世界入口</strong>
-              <span>敬請期待</span>
-            </span>
-            <span className="notice-corner" aria-hidden="true" />
-          </div>
+          <NoticeSheet id="world" name="虛擬世界入口" description="敬請期待" />
         </article>
       </div>
     </main>

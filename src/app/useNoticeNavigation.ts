@@ -2,7 +2,13 @@ import { useEffect, useRef, type MouseEvent } from 'react';
 
 const removeDuration = 285;
 
-export function useNoticeNavigation() {
+export interface NoticeMotion {
+  animation: Animation;
+  duration: number;
+  cancel: () => void;
+}
+
+export function useNoticeNavigation(playCustomMotion: (notice: HTMLAnchorElement) => NoticeMotion | undefined) {
   const cancelPending = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -24,7 +30,8 @@ export function useNoticeNavigation() {
     const notice = event.currentTarget;
     if (!notice.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
-    const animation = notice.animate([
+    const motion = playCustomMotion(notice);
+    const animation = motion?.animation ?? notice.animate([
       { transform: 'translateY(0)', opacity: 1, easing: 'steps(2, end)' },
       { transform: 'translateY(-8px)', opacity: 1, offset: .38, easing: 'steps(4, end)' },
       { transform: 'translate(4px, 24px) rotate(3deg)', opacity: 0 },
@@ -32,19 +39,20 @@ export function useNoticeNavigation() {
     event.preventDefault();
     notice.dataset.taking = '';
 
-    function navigate() {
+    function finish() {
       window.clearTimeout(fallback);
-      animation.removeEventListener('finish', navigate);
+      animation.removeEventListener('finish', finish);
       window.location.assign(notice.href);
     }
 
     // A hidden or throttled tab may not deliver an animation event promptly.
-    const fallback = window.setTimeout(navigate, removeDuration + 75);
-    animation.addEventListener('finish', navigate, { once: true });
+    const fallback = window.setTimeout(finish, (motion?.duration ?? removeDuration) + 75);
+    animation.addEventListener('finish', finish, { once: true });
     cancelPending.current = () => {
       window.clearTimeout(fallback);
-      animation.removeEventListener('finish', navigate);
-      animation.cancel();
+      animation.removeEventListener('finish', finish);
+      if (motion) motion.cancel();
+      else animation.cancel();
       delete notice.dataset.taking;
       cancelPending.current = null;
     };

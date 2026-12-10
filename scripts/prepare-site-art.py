@@ -49,6 +49,12 @@ for path in sorted(SOURCE.glob('lobby-parchment-*-v3.png')):
     assert parchment.mode == 'RGBA', path.name
     encode(parchment, path.stem, parchment.size, lossless=True)
 
+turn_spec = json.loads((ROOT / 'src/app/notice-turn.json').read_text(encoding='utf-8'))
+turn_atlas = Image.open(SOURCE / 'lobby-games-paper-turn-v1.png')
+assert turn_atlas.mode == 'RGBA'
+assert turn_atlas.size == tuple(cell * count for cell, count in zip(turn_spec['frameSize'], turn_spec['grid']))
+encode(turn_atlas, 'lobby-games-paper-turn-v1', turn_atlas.size, 86)
+
 for name, dimensions, crop, limit in (
     ('lobby-board-frame-v1', (1536, 1024), (44, 56, 1493, 974), (800, 520)),
     ('lobby-title-plaque-v1', (1942, 809), (49, 197, 1893, 609), (640, 180)),
