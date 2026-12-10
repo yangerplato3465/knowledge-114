@@ -14,24 +14,27 @@ it('首頁提供四個連結與虛擬世界的準備中告示', () => {
   render(<App />);
   const main = screen.getByRole('main');
   const title = within(main).getByRole('heading', { level: 1, name: 'Anita老師 冒險者公會' });
-  expect(within(title).getByRole('img').getAttribute('src')).toBe('/assets/images/site/lobby-guild-inscription-v1.webp');
+  expect(within(title).getByRole('img').getAttribute('src')).toBe('/assets/images/site/lobby-guild-inscription-v2.webp');
   const art = within(main).getByRole('img', { name: /島嶼地圖/ });
   expect(art.getAttribute('src')).toBe('/assets/images/site/rpg-island-lobby.webp');
   expect(art.closest('a')).toBeNull();
   expect(main.querySelector('source')?.getAttribute('srcset')).toBe('/assets/images/site/rpg-island-lobby-portrait.webp');
   expect(within(main).getAllByRole('link')).toHaveLength(4);
-  for (const [title, path] of [
-    ['學習小遊戲', '/pages/activities.html?category=games'],
-    ['科學小實驗', '/pages/activities.html?category=science'],
-    ['素材下載', '/pages/downloads.html'],
-    ['老師小工具', '/pages/teacher-tools.html'],
-  ]) {
+  for (const [title, path, description] of [
+    ['學習小遊戲', '/pages/activities.html?category=games', '玩遊戲、解謎題'],
+    ['科學小實驗', '/pages/activities.html?category=science', '動手做、找答案'],
+    ['素材下載', '/pages/downloads.html', '查找教材與檔案'],
+    ['老師工具', '/pages/teacher-tools.html', null],
+  ] as const) {
     const entrance = within(main).getByRole('link', { name: title });
     expect(entrance.getAttribute('href')).toBe(path);
     expect(document.getElementById(entrance.getAttribute('aria-labelledby')!)?.textContent).toBe(title);
-    const description = document.getElementById(entrance.getAttribute('aria-describedby')!);
-    expect(description?.textContent).toBeTruthy();
-    expect(entrance.contains(description)).toBe(true);
+    if (description) {
+      expect(within(entrance).getByText(description).id).toBe(entrance.getAttribute('aria-describedby'));
+    } else {
+      expect(entrance.getAttribute('aria-describedby')).toBeNull();
+      expect(entrance.textContent).toBe(title);
+    }
     expect(entrance.querySelector('button,a')).toBeNull();
   }
   const upcoming = within(main).getByRole('article', { name: '虛擬世界入口' });

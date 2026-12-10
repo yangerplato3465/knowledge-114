@@ -13,6 +13,14 @@ body.index-site {
   font: 400 1rem/1.55 system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
 
+@font-face {
+  font-family: "Guild Handwriting";
+  src: url("../../assets/fonts/site/guild-handwriting.woff") format("woff");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 .home-page,
 .home-page * { box-sizing: border-box; }
 
@@ -106,6 +114,9 @@ body.index-site {
 .lobby-board {
   --frame-edge: clamp(14px, 2.6vw, 28px);
   --entry-row-gap: 13px;
+  --notice-title-size: clamp(1.2rem, 2.7vw, 1.85rem);
+  --notice-subtitle-size: .94rem;
+  --notice-icon-size: 61px;
   position: relative;
   width: min(100%, 752px);
   margin-top: 18px;
@@ -143,30 +154,18 @@ body.index-site {
   filter: drop-shadow(0 1px #e5ad64);
 }
 
-.lobby-entry::after {
-  position: absolute;
-  z-index: 1;
-  top: 9px;
-  left: var(--pin, 31%);
-  content: "";
-  width: 7px;
-  height: 7px;
-  background: #cc9a5e;
-  box-shadow: inset -2px -2px #875433, 1px 2px #3f2c23a6;
-  pointer-events: none;
-}
-
 .lobby-entries {
+  --entry-column-gap: 16px;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--entry-row-gap) 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--entry-row-gap) var(--entry-column-gap);
 }
 
 .lobby-entry {
   position: relative;
   isolation: isolate;
   display: grid;
-  min-height: 91px;
+  min-height: 112px;
   color: #3e281c;
   font-family: var(--board-font);
   text-align: center;
@@ -177,14 +176,14 @@ body.index-site {
   position: relative;
   isolation: isolate;
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: var(--notice-direction, row);
   justify-content: center;
   align-items: center;
   min-width: 0;
-  gap: var(--notice-gap, 4px);
-  padding: var(--notice-padding, 12px 8px 8px);
+  gap: var(--notice-gap, 16px);
+  padding: var(--notice-padding, 16px 18px);
   filter: var(--notice-shadow, drop-shadow(1px 3px 0 #211208a6));
-  transform-origin: var(--pin, 31%) 11px;
+  transform-origin: 50% 10px;
   pointer-events: none;
 }
 
@@ -209,31 +208,29 @@ body.index-site {
 }
 
 .lobby-entry-featured {
-  --pin: 48%;
-  --notice-gap: 11px;
-  --notice-padding: 25px 12px 14px;
-  grid-column: span 3;
-  min-height: 224px;
-}
-
-.lobby-entry-science {
-  --pin: 56%;
-}
-
-.lobby-entry-downloads { grid-column: span 4; }
-
-.lobby-entry-teacher-tools {
-  --pin: 70%;
-  grid-column: span 2;
+  --notice-direction: column-reverse;
+  --notice-gap: 10px;
+  min-height: 180px;
 }
 
 .lobby-entry-world {
-  --pin: 65%;
-  --notice-gap: 5px;
-  --notice-padding: 16px 10px 10px;
-  width: min(88%, 408px);
-  min-height: 130px;
-  margin: var(--entry-row-gap) auto 0;
+  margin-top: var(--entry-row-gap);
+}
+
+.lobby-entry-world .notice-sheet::before {
+  inset-inline: -.9%;
+}
+
+.lobby-entry-teacher-tools .notice-sheet {
+  flex-direction: row-reverse;
+  gap: clamp(6px, 1.1vw, 12px);
+  padding-inline: clamp(9px, 1.35vw, 15px);
+}
+
+.lobby-entry-teacher-tools .notice-copy strong {
+  inline-size: 2.1em;
+  word-break: break-all;
+  text-align: start;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -242,28 +239,27 @@ body.index-site {
 
 .notice-copy strong {
   display: block;
-  font: 400 1.48rem/1.2 var(--board-font);
-  letter-spacing: .035em;
-  -webkit-text-stroke: .026em currentColor;
+  font: 400 var(--notice-title-size)/1.15 "Guild Handwriting", var(--board-font);
+  letter-spacing: .025em;
+  -webkit-text-stroke: .023em currentColor;
 }
-
-.lobby-entry-featured strong, .lobby-entry-world strong { font-size: clamp(1.35rem, 4.25vw, 2.12rem); }
-.lobby-entry-teacher-tools strong { font-size: 1.22rem; }
 
 .notice-copy > span {
   display: block;
-  margin-top: 3px;
+  margin-top: 4px;
   color: #5e3f24;
-  font-size: .94rem;
+  font-size: var(--notice-subtitle-size);
   line-height: 1.35;
   text-wrap: balance;
 }
 
 .notice-ink {
   flex: none;
-  width: 24em;
-  height: 22em;
-  font-size: 1.45px;
+  display: grid;
+  place-items: center;
+  width: 1em;
+  height: 1em;
+  font-size: var(--notice-icon-size);
 }
 
 .notice-ink i {
@@ -271,10 +267,6 @@ body.index-site {
   width: 1em;
   height: 1em;
 }
-
-.lobby-entry-featured .notice-ink { font-size: 4.9px; }
-.lobby-entry-teacher-tools .notice-ink { font-size: 1.25px; }
-.lobby-entry-world .notice-ink { font-size: 2.25px; }
 
 @media (hover: hover) {
   .lobby-entry:is(:hover, :focus-visible) {
@@ -299,79 +291,84 @@ body.index-site {
 
 .lobby-entry:is(:focus-visible, [data-taking]) { z-index: 3; }
 
+@media (max-width: 600px) {
+  .lobby-board {
+    --entry-row-gap: 7px;
+    --notice-title-size: clamp(1rem, 4.4vw, 1.4rem);
+    --notice-subtitle-size: .77rem;
+    --notice-icon-size: 45px;
+    padding-bottom: 12px;
+  }
+  .lobby-entries { --entry-column-gap: 8px; }
+  .lobby-entry { --notice-direction: column-reverse; --notice-gap: 7px; --notice-padding: 10px 6px; min-height: 116px; }
+  .lobby-entry-world { --notice-direction: row; --notice-gap: 12px; min-height: 91px; }
+}
+
 @media (max-width: 480px) {
   .home-page { --gutter: 12px; }
-
   .learning-home {
     padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
   }
-
-  .lobby-board { --entry-row-gap: 7px; padding-bottom: 12px; }
   .lobby-title { margin-bottom: 12px; padding-inline: 4px; border-width: 6px; }
-  .lobby-entries { column-gap: 8px; }
-  .lobby-entry { --notice-gap: 2px; --notice-padding: 10px 6px 7px; min-height: 76px; }
-  .notice-copy strong { font-size: 1.08rem; }
-  .notice-copy > span { font-size: .78rem; }
-  .lobby-entry-downloads .notice-ink { font-size: 1.2px; }
-  .lobby-entry-teacher-tools { --notice-padding: 10px 3px 7px; }
-  .lobby-entry-teacher-tools strong { font-size: .88rem; letter-spacing: 0; }
-  .lobby-entry-teacher-tools .notice-copy > span { font-size: .72rem; }
-  .lobby-entry-world { min-height: 97px; }
-  .lobby-entry-world strong { font-size: 1.3rem; }
-  .lobby-entry-world .notice-ink { font-size: 1.55px; }
-  .lobby-entry-featured { --notice-gap: 7px; --notice-padding: 16px 6px 10px; min-height: 155px; }
-  .lobby-entry-featured strong { font-size: clamp(1.05rem, 4.6vw, 1.28rem); }
-  .lobby-entry-featured .notice-ink { font-size: 3px; }
-}
-
-@media (max-height: 760px) and (orientation: landscape) {
-  .lobby-entry-featured { min-height: 194px; }
-  .lobby-entry-featured .notice-ink { font-size: 4.15px; }
-  .lobby-entry-world { --notice-padding: 13px 10px 8px; min-height: 112px; }
-  .lobby-entry-world strong { font-size: 1.85rem; }
-  .lobby-entry-world .notice-ink { font-size: 1.8px; }
 }
 
 @media (max-height: 700px) and (orientation: landscape) {
   .index-foot { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
   .learning-home { padding-block: max(8px, env(safe-area-inset-top)) 6px; }
-  .lobby-board { --frame-edge: clamp(9px, 1.7vw, 16px); --entry-row-gap: 8px; margin-top: 14px; padding-bottom: 6px; }
-  .lobby-title { --inscription-width: 420px; margin-block: calc(-20px - var(--frame-edge)) 10px; padding-block: 7px 5px; border-width: 6px; }
-  .lobby-entries { column-gap: 12px; }
-  .lobby-entry { --notice-padding: 10px 8px 6px; min-height: 76px; }
-  .notice-copy strong { font-size: 1.12rem; }
-  .notice-copy > span { font-size: .8rem; }
-  .notice-ink { font-size: 1.15px; }
-  .lobby-entry-featured { --notice-gap: 6px; --notice-padding: 13px 12px 7px; min-height: 142px; }
-  .lobby-entry-featured strong, .lobby-entry-world strong { font-size: 1.5rem; }
-  .lobby-entry-featured .notice-ink { font-size: 2.95px; }
-  .lobby-entry-world { min-height: 96px; }
-  .lobby-entry-world .notice-ink { font-size: 1.45px; }
+  .lobby-board {
+    --frame-edge: clamp(9px, 1.7vw, 16px);
+    --entry-row-gap: 8px;
+    --notice-title-size: clamp(1.06rem, 3.1vw, 1.56rem);
+    --notice-subtitle-size: .84rem;
+    --notice-icon-size: 50px;
+    margin-top: 14px;
+    padding-bottom: 6px;
+  }
+  .lobby-title {
+    --inscription-width: 420px;
+    margin-block: calc(-20px - var(--frame-edge)) 10px;
+    padding-block: 7px 5px;
+    border-width: 6px;
+  }
+  .lobby-entries { --entry-column-gap: 12px; }
+  .lobby-entry { --notice-padding: 10px 12px; min-height: 91px; }
+  .lobby-entry-featured { min-height: 138px; }
 }
 
-@media (max-height: 420px) and (orientation: landscape) {
+@media (min-width: 700px) and (min-aspect-ratio: 5/4) {
+  .lobby-entries {
+    grid-template-columns: calc((100% - var(--entry-column-gap)) / 2) minmax(0, 1fr) 27%;
+    grid-template-areas:
+      "games science science"
+      "downloads downloads teacher";
+  }
+
+  .lobby-entry-games { grid-area: games; }
+  .lobby-entry-science { grid-area: science; }
+  .lobby-entry-downloads { grid-area: downloads; }
+  .lobby-entry-downloads .notice-sheet {
+    padding-inline-end: clamp(39px, 5.2vw, 78px);
+  }
+  .lobby-entry-teacher-tools { grid-area: teacher; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
   .lobby-title { --inscription-width: 320px; margin-bottom: 6px; padding-block: 5px; }
-  .lobby-board { --entry-row-gap: 5px; }
-  .lobby-entries { column-gap: 8px; }
-  .lobby-entry { --notice-gap: 2px; --notice-padding: 9px 6px 5px; min-height: 64px; }
-  .notice-copy strong { font-size: 1rem; }
-  .notice-copy > span { margin-top: 2px; font-size: .72rem; }
-  .lobby-entry .notice-ink { font-size: .85px; }
-  .lobby-entry-featured { min-height: 76px; }
-  .lobby-entry-featured .notice-ink { font-size: 1.4px; }
-  .lobby-entry-world { min-height: 67px; }
-  .lobby-entry-world .notice-ink { font-size: .95px; }
+  .lobby-board {
+    --entry-row-gap: 5px;
+    --notice-title-size: 1.05rem;
+    --notice-subtitle-size: .73rem;
+    --notice-icon-size: 32px;
+  }
+  .lobby-entries { --entry-column-gap: 8px; }
+  .lobby-entry { --notice-direction: row; --notice-gap: 8px; --notice-padding: 7px 9px; min-height: 60px; }
+  .notice-copy > span { margin-top: 2px; }
 }
 
 @media (max-height: 360px) and (orientation: landscape) {
   .learning-home { padding-bottom: 2px; }
   .version-label { line-height: 1.15; }
   .lobby-title { --inscription-width: 230px; margin-bottom: 4px; padding-block: 3px; border-width: 5px; }
-  .lobby-entry { --notice-padding: 6px 6px 3px; min-height: 55px; }
-  .lobby-entry::after { top: 4px; width: 5px; height: 5px; }
-  .notice-copy strong { font-size: .94rem; }
-  .notice-copy > span { margin-top: 1px; font-size: .69rem; }
-  .lobby-entry-featured { min-height: 63px; }
-  .lobby-entry-featured .notice-ink { font-size: 1.1px; }
-  .lobby-entry-world { min-height: 61px; }
+  .lobby-board { --notice-icon-size: 29px; }
+  .lobby-entry { --notice-padding: 6px 8px; min-height: 55px; }
 }

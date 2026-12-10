@@ -7,6 +7,15 @@
   "runtimeDirectory": "assets/images/site",
   "assets": [
     {
+      "source": "lobby-guild-inscription-v2.png",
+      "size": [982, 110],
+      "grid": [1, 1],
+      "anchor": [491, 55],
+      "safePadding": 8,
+      "background": "transparent RGBA",
+      "usage": "首頁木牌的純黑 Fraktur 英文與簡語生活體中文。以 scripts/draw-guild-wordmark.py 合成。"
+    },
+    {
       "source": "lobby-parchment-games-v3.png",
       "size": [480, 336],
       "grid": [1, 1],

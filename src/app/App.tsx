@@ -7,7 +7,7 @@ const entries = [
   { id: 'games', path: 'activities.html?category=games', name: '學習小遊戲', description: '玩遊戲、解謎題', featured: true },
   { id: 'science', path: 'activities.html?category=science', name: '科學小實驗', description: '動手做、找答案', featured: true },
   { id: 'downloads', path: 'downloads.html', name: '素材下載', description: '查找教材與檔案', featured: false },
-  { id: 'teacher-tools', path: 'teacher-tools.html', name: '老師小工具', description: '班級管理與驗碼', featured: false },
+  { id: 'teacher-tools', path: 'teacher-tools.html', name: '老師工具', description: null, featured: false },
 ] as const;
 
 const base = import.meta.env.BASE_URL;
@@ -32,7 +32,7 @@ export function App() {
       </picture>
       <div className="lobby-board" style={boardArt}>
         <h1 className="lobby-title">
-          <img src={art + 'site/lobby-guild-inscription-v1.webp'} alt="Anita老師 冒險者公會" width="982" height="110" />
+          <img src={art + 'site/lobby-guild-inscription-v2.webp'} alt="Anita老師 冒險者公會" width="982" height="110" />
         </h1>
         <nav className="lobby-entries" aria-label="網站入口">
           {entries.map(({ id, path, name, description, featured }) => <a
@@ -42,13 +42,13 @@ export function App() {
             href={base + 'pages/' + path}
             onClick={takeNotice}
             aria-labelledby={'lobby-label-' + id}
-            aria-describedby={'lobby-description-' + id}
+            aria-describedby={description ? 'lobby-description-' + id : undefined}
           >
             <span className="notice-sheet">
               <NoticeInk notice={id} />
               <span className="notice-copy">
                 <strong id={'lobby-label-' + id}>{name}</strong>
-                <span id={'lobby-description-' + id}>{description}</span>
+                {description && <span id={'lobby-description-' + id}>{description}</span>}
               </span>
               <span className="notice-corner" aria-hidden="true" />
             </span>

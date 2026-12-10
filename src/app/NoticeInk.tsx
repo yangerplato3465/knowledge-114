@@ -117,10 +117,20 @@ const notices = {
 };
 
 function drawNotice(rows: string[]) {
-  return rows.flatMap((row, y) => [...row].flatMap((pixel, x) => {
+  const pixels = rows.flatMap((row, y) => [...row].flatMap((pixel, x) => {
     const color = ink[pixel as keyof typeof ink];
-    return color ? [`${x}em ${y}em ${color}`] : [];
-  })).join(',');
+    return color ? [{ x, y, color }] : [];
+  }));
+  const left = Math.min(...pixels.map(pixel => pixel.x));
+  const top = Math.min(...pixels.map(pixel => pixel.y));
+  const width = Math.max(...pixels.map(pixel => pixel.x)) - left + 1;
+  const height = Math.max(...pixels.map(pixel => pixel.y)) - top + 1;
+  return {
+    width: `${width}em`,
+    height: `${height}em`,
+    fontSize: `${100 / Math.max(width, height)}%`,
+    boxShadow: pixels.map(({ x, y, color }) => `${x - left}em ${y - top}em ${color}`).join(','),
+  };
 }
 
 const sketches = {
@@ -132,5 +142,8 @@ const sketches = {
 };
 
 export function NoticeInk({ notice }: { notice: keyof typeof sketches }) {
-  return <span className="notice-ink" aria-hidden="true"><i style={{ boxShadow: sketches[notice] }} /></span>;
+  const { boxShadow, ...dimensions } = sketches[notice];
+  return <span className="notice-ink" aria-hidden="true">
+    <span style={dimensions}><i style={{ boxShadow }} /></span>
+  </span>;
 }

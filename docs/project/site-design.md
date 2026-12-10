@@ -4,7 +4,7 @@
 
 ## 範圍與分工
 
-- 首頁是一屏大廳。目前暫用提供的像素島嶼近景圖滿版呈現，直式畫面取中央村落與水道。暖棕色木背板上方是黑色刻字木牌，下方排放保留不規則紙邊的羊皮紙告示。上排是兩張同寬的學習小遊戲和科學小實驗，分別直達對應活動分類。中排是較寬的素材下載和較窄的老師小工具。底部的虛擬世界入口是獨立置中的公告卡，顯示「敬請期待」。首頁不載入課程內容、活動資料、Firebase 或 Pixi。
+- 首頁是一屏大廳。目前暫用提供的像素島嶼近景圖滿版呈現，直式畫面取中央村落與水道。暖棕色木背板上方是黑色刻字木牌，下方是保留破邊的羊皮紙告示。上排的學習小遊戲與科學小實驗等寬。寬版的素材下載約佔中排七成，圖文略靠左，老師工具位於右側。老師工具卡的左側是分成兩行的標題，右側是插圖。窄版與直式畫面使用等寬兩欄。底部的虛擬世界入口是獨立的全寬公告卡，顯示「敬請期待」。五張卡共用圖文尺寸。首頁不載入課程內容、活動資料、Firebase 或 Pixi。
 - 學習活動分為「科學小實驗」與「互動學習」，黃金貓頭鷹雕像失竊事件列在互動學習。超出各組預覽數量時出現「查看全部」，搜尋也能找到預覽以外的名稱與說明。分類內頁與搜尋結果共用分頁，網址保留分類、關鍵字與頁碼。顯示筆數由[活動目錄元件](../../src/app/Activities.tsx)維護。
 - 教師工具：以書本、紀錄簿與鑰匙區分上傳、班級管理、偵探驗證碼，三列入口各自整合圖像、名稱、功能說明與權限提示，整列直接進入對應工具。表單、登入、權限、驗證碼及儲存契約維持原樣。
 - 教材與素材頁：沿用知識內容與圖解，網站外框、導航和操作色票統一；不把科學教材改寫成虛構故事。素材書架的每列包含書本插畫、完整檔名、實際格式與大小，整列連向原有檔案網址，依瀏覽器與格式開啟或下載；不推測檔案內容或另造摘要。
@@ -18,13 +18,13 @@
 
 首頁的[地圖與佈告欄](../../src/styles/home-forest.css)和[活動目錄](../../src/styles/activity-catalog.css)分開載入。全站沿用 [theme.css](../../assets/css/theme.css)，森林風格內頁另使用 [forest.css](../../src/styles/forest.css)，遊戲場景保留各自配色。
 
-木牌標題是逐字繪製的純黑刻字圖。從[輪廓繪製程式](../../scripts/draw-guild-title.py)重建原稿後，以[網站美術輸出程式](../../scripts/prepare-site-art.py)輸出透明 WebP。羊皮紙使用以[芫荽](https://github.com/ButTaiwan/iansui)為基礎的 **Guild Lettering**，透過 `python scripts/prepare-guild-font.py Iansui-Regular.ttf` 重建子集。[SIL OFL 授權](../../assets/fonts/site/OFL.txt)
+木牌標題是純黑刻字圖，英文使用 [Fraktur 字元](https://tw.piliapp.com/cool-text/old-english/)並由 [Noto Sans Math](https://github.com/google/fonts/tree/main/ofl/notosansmath) 渲染，中文使用 [簡語生活體](https://github.com/justfont/AbbrFesFont)。執行 `python scripts/draw-guild-wordmark.py NotoSansMath-Regular.ttf AbbrFesFont.ttf` 重建原稿，再以[網站美術輸出程式](../../scripts/prepare-site-art.py)輸出透明 WebP。羊皮紙大標沿用簡語生活體的字形，小字採用[芫荽](https://github.com/ButTaiwan/iansui)子集，執行 `python scripts/prepare-guild-font.py Iansui-Regular.ttf AbbrFesFont.ttf` 重建兩者，保留完整的入口文字。[簡語生活體授權](../../assets/fonts/site/abbr-fes-ofl.txt) [芫荽授權](../../assets/fonts/site/OFL.txt)
 
-五張告示各用一張乾燥磨舊的像素羊皮紙圖。紙面以分階亮帶與陰影呈現彎曲，邊緣有暖棕輪廓、階梯形缺口和折痕。使用[羊皮紙繪製程式](../../scripts/draw-lobby-parchment.py)重建原稿，並以[網站美術輸出程式](../../scripts/prepare-site-art.py)輸出無損透明 WebP。
+五張告示各用一張乾燥磨舊的像素羊皮紙圖。紙面以分階亮帶與陰影呈現彎曲，暖棕色的階梯形破邊接著伸入紙面的細裂紋。使用[羊皮紙繪製程式](../../scripts/draw-lobby-parchment.py)重建原稿，並以[網站美術輸出程式](../../scripts/prepare-site-art.py)輸出無損透明 WebP。
 
 素材下載與教師工具共用[圖文入口元件](../../src/components/ForestEntryLink.tsx)，沿用紫金紙框、插畫與明確的操作提示；每區塊只有一個原生連結，名稱作為連結標籤，說明可由輔助工具讀取。功能表單保留明確邊界與可閱讀的實色表面。內頁文字統一使用系統無襯線字體，不增加遠端字型請求。
 
-首頁告示在滑鼠移入時，以釘點為基準逐格翹起紙角，投影隨之加深。可用的委託單在點擊或按 Enter 時會先取下再前往目的頁。減少動態時保留投影回饋，導覽沿用原生連結。首頁與活動入口的鍵盤焦點有明顯外框。全站明暗配色跟隨系統偏好。
+首頁告示在滑鼠移入時，以上緣為基準逐格翹起紙角，投影隨之加深。可用的委託單在點擊或按 Enter 時會先取下再前往目的頁。減少動態時保留投影回饋，導覽沿用原生連結。首頁與活動入口的鍵盤焦點有明顯外框。全站明暗配色跟隨系統偏好。
 
 ## 入口版面重點
 

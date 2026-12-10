@@ -65,6 +65,10 @@ inscription = Image.open(SOURCE / 'lobby-guild-inscription-v1.png')
 assert inscription.mode == 'RGBA' and inscription.size == (982, 110)
 encode(inscription, 'lobby-guild-inscription-v1', inscription.size, lossless=True)
 
+wordmark = Image.open(SOURCE / 'lobby-guild-inscription-v2.png')
+assert wordmark.mode == 'RGBA' and wordmark.size == (982, 110)
+encode(wordmark, 'lobby-guild-inscription-v2', wordmark.size, lossless=True)
+
 star_atlas = Image.open(SOURCE / 'star-atlas-v1.png').convert('RGB')
 assert star_atlas.size == (1536, 1024), star_atlas.size
 encode(star_atlas, 'star-atlas', (1536, 1024), 84)
