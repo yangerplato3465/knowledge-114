@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LoadingStatus } from '../../components/Feedback';
 import { GameReturnLink } from '../../components/GameReturnLink';
+import { Icon } from '../../components/Icon';
 
 interface DetectiveCaseProps { gameId: 'owl'; caseFile: 'golden-owl' }
 
@@ -34,7 +35,9 @@ export function DetectiveCase({ gameId, caseFile }: DetectiveCaseProps) {
     <div id="gameContainer">
       <div className="game-canvas-actions">
         <GameReturnLink />
-        <button type="button" id="detectiveRestart" className="game-return" hidden>重新開始</button>
+        <button type="button" id="detectiveRestart" className="game-frame-control" aria-label="重新開始" title="重新開始" hidden>
+          <Icon name="restart" />
+        </button>
       </div>
       <LoadingStatus id="gameLoading" className="game-loading">{loadError ? '案件載入失敗，請重新整理後再試。' : '正在載入案件卷宗…'}</LoadingStatus>
       <div id="detectiveStatus" className="detective-live" role="status" aria-live="polite" />

@@ -20,7 +20,7 @@ beforeEach(() => {
     model = initial; activate = hooks.activate; signal = abort;
     const update = (next: SceneModel) => {
       model = next;
-      hooks.controls([{ id: 'start', label: '開始五關委託', x: 0, y: 0, w: 100, h: 50 }, { id: 'fullscreen', label: next.fullscreen ? '退出全螢幕' : '全螢幕', x: 0, y: 0, w: 76, h: 76 }]);
+      hooks.controls([{ id: 'start', label: '開始五關委託', x: 0, y: 0, w: 100, h: 50 }]);
     };
     return { update, focus: vi.fn(), activate: hooks.activate, cancel: vi.fn(), motion: vi.fn(), destroy };
   });
@@ -36,7 +36,9 @@ function command(id: string) { act(() => activate(id)); }
 it('載入一個場景，沒有舊的 DOM 卡片、瓶子或分頁；保留可及性操作', async () => {
   await mount();
   expect(document.querySelector('.mw-topbar')).toBeNull();
-  expect(screen.getByRole('link', { name: '回遊戲選單' }).getAttribute('href')).toBe('/#games');
+  const back = screen.getByRole('link', { name: '回遊戲選單' });
+  expect(back.getAttribute('href')).toBe('/#games');
+  expect(screen.getByRole('button', { name: '全螢幕' }).parentElement).toBe(back.parentElement);
   expect(document.querySelectorAll('.mw-pixi-host')).toHaveLength(1);
   expect(document.querySelector('.mw-workbench, .mw-progress, .mw-commission, .mw-home')).toBeNull();
   expect(screen.getByRole('button', { name: '開始五關委託' }).closest('.mw-accessibility')).toBeTruthy();
@@ -94,12 +96,13 @@ it('載入失敗提供可重試入口', async () => {
 it('無原生全螢幕時填滿遊戲模式；場景出口與 Escape 恢復捲動', async () => {
   const view=await mount();
   fireEvent.click(screen.getByRole('button',{name:'全螢幕'}));
-  expect(document.querySelector('.mw-immersive')).toBeTruthy();expect(model.fullscreen).toBe(true);
+  expect(document.querySelector('.mw-immersive')).toBeTruthy();
   expect(document.body.style.overflow).toBe('hidden');
-  command('fullscreen');expect(document.querySelector('.mw-immersive')).toBeNull();
+  fireEvent.click(screen.getByRole('button',{name:'退出全螢幕'}));
+  expect(document.querySelector('.mw-immersive')).toBeNull();
   expect(document.body.style.overflow).toBe('');
   fireEvent.click(screen.getByRole('button',{name:'全螢幕'}));
-  fireEvent.keyDown(window,{key:'Escape'});expect(model.fullscreen).toBe(false);
+  fireEvent.keyDown(window,{key:'Escape'});expect(screen.getByRole('button',{name:'全螢幕'})).toBeTruthy();
   fireEvent.click(screen.getByRole('button',{name:'全螢幕'}));
   view.unmount();expect(document.body.style.overflow).toBe('');
 });
@@ -109,11 +112,11 @@ it('原生全螢幕失敗保留遊戲模式，過期失敗不會重新進入', a
   const shell=document.querySelector('.mw-game') as HTMLElement;
   shell.requestFullscreen=vi.fn(()=>new Promise<void>((_,fail)=>{reject=fail;}));
   fireEvent.click(screen.getByRole('button',{name:'全螢幕'}));
-  await act(async()=>reject(new Error('unsupported')));expect(model.fullscreen).toBe(true);
-  command('fullscreen');
+  await act(async()=>reject(new Error('unsupported')));
+  fireEvent.click(screen.getByRole('button',{name:'退出全螢幕'}));
   fireEvent.click(screen.getByRole('button',{name:'全螢幕'}));
   fireEvent.keyDown(window,{key:'Escape'});
-  await act(async()=>reject(new Error('late')));expect(model.fullscreen).toBe(false);
+  await act(async()=>reject(new Error('late')));expect(screen.getByRole('button',{name:'全螢幕'})).toBeTruthy();
 });
 
 it('全螢幕入口只在場景載入後出現', async () => {
@@ -123,6 +126,5 @@ it('全螢幕入口只在場景載入後出現', async () => {
   render(<MagicWorkshop />);
   expect(screen.queryByRole('button',{name:'全螢幕'})).toBeNull();
   await act(async()=>finish());
-  expect(model.fullscreen).toBe(false);
   expect(screen.getByRole('button',{name:'全螢幕'})).toBeTruthy();
 });

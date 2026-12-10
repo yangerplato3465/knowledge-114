@@ -47,7 +47,7 @@ function DownloadCard({ file }: { file: Material }) {
   }
 
   return <li>
-    <a className="lobby-game-card lobby-material-card" aria-label={`下載 ${file.name}`} href={downloadURL(file.name)}
+    <a className="lobby-game-card lobby-material-card" aria-label={`下載 ${file.name}`} title={file.name} href={downloadURL(file.name)}
       download={file.name} target="_blank" rel="noopener" onClick={event => void download(event)}
       style={{ '--game-paper': `url("${art}magic-ink-paper-v1.webp")` } as CSSProperties}>
       <span className="lobby-material-art"><NoticeInk notice="downloads" /></span>

@@ -6,8 +6,8 @@ from workshop_art_paths import source, DISPLAY
 sheet=Image.open(source('rustic-workshop-v2.png')).convert('RGBA'); print('sheet',sheet.size)
 cell=sheet.width//2
 specs={}
-for name,index,size in [('spring-rustic',0,384),('recycler-rustic',1,320),('book-novice',2,128),('exit-fullscreen',None,96)]:
- im=Image.open(source('exit-fullscreen-v2.png')).convert('RGBA') if index is None else sheet.crop((index%2*cell,index//2*cell,(index%2+1)*cell,(index//2+1)*cell))
+for name,index,size in [('spring-rustic',0,384),('recycler-rustic',1,320),('book-novice',2,128)]:
+ im=sheet.crop((index%2*cell,index//2*cell,(index%2+1)*cell,(index//2+1)*cell))
  print(name,'source',im.size,im.getchannel('A').point(lambda v:255 if v>=8 else 0).getbbox())
  if name in ('spring-rustic','recycler-rustic'):
   im=Image.open(source('spring-stone-v4.png' if name=='spring-rustic' else 'recycler-muted-v4.png')).convert('RGBA')

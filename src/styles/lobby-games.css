@@ -84,12 +84,13 @@
 
 .lobby-games-list {
   --rail-padding: 8px;
+  --rail-gap: clamp(10px, 1.6vw, 19px);
   --rail-height-reserve: 136px;
   flex: none;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: min(79%, 280px, max(112px, (100cqh - var(--rail-height-reserve)) * 1.35));
-  gap: clamp(10px, 1.6vw, 19px);
+  gap: var(--rail-gap);
   margin: 0;
   padding: 12px var(--rail-padding) 14px;
   overflow-x: auto;
@@ -102,6 +103,15 @@
 }
 
 .lobby-games[data-category="science"] .lobby-games-list { justify-content: safe center; }
+.lobby-games[data-category="downloads"] { overflow: clip; }
+.lobby-games[data-category="downloads"] .lobby-games-list {
+  --material-shelf-reserve: 90px;
+  --material-card-height: clamp(0px, calc(100cqh - var(--material-shelf-reserve)), 242px);
+  grid-auto-rows: var(--material-card-height);
+  grid-auto-columns: min(79%, 242px, max(144px, var(--material-card-height) * 1.22));
+  overflow-y: hidden;
+}
+
 .lobby-games-list > li { min-width: 0; scroll-snap-align: start; }
 .lobby-games-list[data-dragging] { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; }
 .lobby-games-list[data-dragging] .lobby-game-card { cursor: grabbing; }
@@ -143,29 +153,39 @@
   text-wrap: balance;
 }
 
+.lobby-material-card {
+  grid-template-rows: minmax(0, calc(var(--material-card-height) * .43)) auto;
+  align-content: start;
+  gap: 4px;
+  padding: clamp(8px, 5cqh, 16px) 9% 12px;
+}
+
 .lobby-material-art {
   display: grid;
   place-items: center;
-  aspect-ratio: 8 / 5;
   margin-inline: 5%;
   background: radial-gradient(ellipse, #c991453d 0%, transparent 68%);
 }
 
-.lobby-material-art .notice-ink { font-size: clamp(32px, 13cqw, 68px); }
+.lobby-material-art .notice-ink { font-size: min(66px, var(--material-card-height) * .32); }
 
 .lobby-material-copy {
   min-width: 0;
   align-self: start;
   display: grid;
-  gap: 5px;
+  gap: 3px;
 }
 
 .lobby-material-card strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
   font: 400 clamp(.84rem, 1.35vw, 1.12rem)/1.28 var(--board-font);
   overflow-wrap: anywhere;
 }
 
-.lobby-material-copy small { color: #60442d; font-size: .79rem; }
+.lobby-material-copy small { color: #60442d; font-size: .76rem; line-height: 1.35; }
 .lobby-material-message { margin: 6px 0; padding-inline: 8px; text-align: center; }
 .lobby-material-retry { padding-inline: 14px; }
 
@@ -195,6 +215,7 @@
   .lobby-games-header { grid-template-columns: minmax(0, 1fr) auto; }
   .lobby-games-controls { grid-column: 2; justify-self: end; }
   .lobby-games-list { --rail-height-reserve: 164px; }
+  .lobby-games[data-category="downloads"] .lobby-games-list { --material-shelf-reserve: 124px; }
 }
 
 @media (max-width: 360px) and (orientation: portrait) {
@@ -209,5 +230,28 @@
   }
   .lobby-game-card { gap: 5px; padding-bottom: 9%; }
   .lobby-game-card strong { font-size: .86rem; }
-  .lobby-material-art .notice-ink { font-size: 32px; }
+  .lobby-games[data-category="downloads"] .lobby-games-list { --material-shelf-reserve: 66px; }
+  .lobby-material-card { padding-block-end: 10px; }
+}
+
+@container (max-height: 270px) {
+  .lobby-material-card strong { -webkit-line-clamp: 2; }
+}
+
+@container (min-width: 360px) {
+  .lobby-games[data-category="downloads"] .lobby-games-list { grid-auto-columns: calc((100% - var(--rail-gap)) / 2); }
+}
+
+@container (min-width: 545px) {
+  .lobby-games[data-category="downloads"] .lobby-games-list { grid-auto-columns: calc((100% - 2 * var(--rail-gap)) / 3); }
+}
+
+@container (max-height: 170px) {
+  .lobby-material-card {
+    grid-template: 1fr / auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding-block: 7px;
+  }
+  .lobby-material-copy { align-self: center; }
 }

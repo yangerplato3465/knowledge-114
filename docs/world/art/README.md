@@ -87,7 +87,7 @@
 | 角色、反應與初期道具整張縮圖 | [prepare-magic-workshop-art.py](../../../scripts/prepare-magic-workshop-art.py) |
 | 客人固定格步態 | [prepare-workshop-guests.py](../../../scripts/prepare-workshop-guests.py) |
 | 客人正視修正 | [prepare-workshop-gaze.py](../../../scripts/prepare-workshop-gaze.py) |
-| 石泉、釜、見習筆記與出口 | [prepare-workshop-rustic.py](../../../scripts/prepare-workshop-rustic.py) |
+| 石泉、釜與見習筆記 | [prepare-workshop-rustic.py](../../../scripts/prepare-workshop-rustic.py) |
 | UI 素材表與水流 | [prepare-workshop-ui.py](../../../scripts/prepare-workshop-ui.py) |
 | 偵探共用介面圖示 | [prepare-detective-icons.py](../../../scripts/prepare-detective-icons.py) |
 | 橫向遊戲跑跳與傳送門 | [prepare-sprites.mjs](../../../scripts/side-scroller/prepare-sprites.mjs)（Node + Sharp，可用 `NODE_PATH` 指定已安裝的套件位置）；[執行圖無損壓縮驗證](../../../scripts/side-scroller/optimize-images.mjs) 預設只稽核，`--write` 才替換較小圖片 |

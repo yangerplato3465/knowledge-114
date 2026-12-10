@@ -4,6 +4,26 @@
   -webkit-tap-highlight-color:transparent;
 }
 .mw-stage { position:relative; width:100%; height:100%; overflow:hidden; background:#21182d; }
+.mw-game .mw-corner-controls {
+  --mw-corner-size:clamp(44px, 7.5vmin, 76px);
+  --mw-corner-inset:max(clamp(12px, 3vmin, 32px), env(safe-area-inset-left), env(safe-area-inset-right));
+  top:max(clamp(10px, 2.25vmin, 24px), env(safe-area-inset-top));
+  inset-inline:var(--mw-corner-inset);
+  justify-content:space-between;
+  pointer-events:none;
+}
+.mw-game .mw-corner-controls .game-frame-control {
+  width:var(--mw-corner-size);
+  height:var(--mw-corner-size);
+  border-radius:7px;
+  /* Crop the wood texture to its measured alpha bounds. */
+  background:#57351f url('../../../assets/images/magic-workshop/display/ui-wood.webp') 49.2% 56.1% / 127.4% 272.3% no-repeat;
+  color:#f4dda8;
+  pointer-events:auto;
+  filter:drop-shadow(0 2px 3px #170b07b3);
+}
+.mw-game .game-frame-control:hover { filter:brightness(1.17) drop-shadow(0 2px 3px #170b07b3); }
+.mw-game .game-frame-control .ui-icon { width:48%; height:48%; }
 .mw-pixi-host { width: 100%; height: 100%; }
 .mw-pixi-host canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .mw-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #f4dda8; background: radial-gradient(ellipse at center, #3d344c, #21182d); font-family: 'Workshop Rounded', sans-serif; }

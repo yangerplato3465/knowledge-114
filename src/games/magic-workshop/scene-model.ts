@@ -4,7 +4,7 @@ import { shortestSolution, type Action } from './rules';
 import type { Difficulty } from './puzzles';
 import { journeyDialogue, storyFor } from './story';
 
-export interface SceneModel { game: GameState; difficulty: Difficulty; seed: string; codeOpen: boolean; fullscreen?: boolean }
+export interface SceneModel { game: GameState; difficulty: Difficulty; seed: string; codeOpen: boolean }
 export interface SceneControl { id: string; label: string; x: number; y: number; w: number; h: number; disabled?: boolean; selected?: boolean }
 export type SceneSound = 'pickup' | 'pour' | 'full' | 'success';
 /** A Howl instance can be attached for each cue without coupling game rules to audio. */
