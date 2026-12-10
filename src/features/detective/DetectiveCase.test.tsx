@@ -1,77 +1,40 @@
 // @vitest-environment jsdom
 import { StrictMode } from 'react';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, expect, test, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, expect, test } from 'vitest';
 import { DetectiveCase } from './DetectiveCase';
-import { leaveCase } from './leaveCase';
 
+afterEach(() => {
+  cleanup();
+  delete window.DETECTIVE_GAME_ID;
+});
 
-afterEach(() => { cleanup(); delete window.DETECTIVE_FLUSH; delete window.DETECTIVE_SESSION; document.querySelectorAll('script[data-test-loader]').forEach(node => node.remove()); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
-
-test('黃金貓頭鷹案件直接顯示場景容器及回程入口，不要求切換方向', () => {
-  render(<DetectiveCase gameId="owl" caseFile="golden-owl" placeholder="CODE" />);
+test('黃金貓頭鷹案件直接顯示場景容器與回程入口', () => {
+  render(<DetectiveCase gameId="owl" caseFile="golden-owl" />);
   expect(document.getElementById('gameContainer')).toBeTruthy();
-  expect(screen.getByRole('link', { name: '← 回互動學習' })).toBeTruthy();
-  expect(screen.queryByText('橫向探索線索')).toBeNull();
-});
-
-test('返回按鈕防止重複存檔，取消離場後恢復可操作', async () => {
-  let finish!: (saved: boolean) => void;
-  window.DETECTIVE_FLUSH = vi.fn(() => new Promise<boolean>(resolve => { finish = resolve; }));
-  vi.spyOn(window, 'confirm').mockReturnValue(false);
-  render(<DetectiveCase gameId="owl" caseFile="golden-owl" placeholder="OWL" />);
-  const link = screen.getByRole('link', { name: '從遊戲畫面回互動學習' });
-  fireEvent.click(link);
-  fireEvent.click(document.querySelector('.back-link')!);
-  expect(window.DETECTIVE_FLUSH).toHaveBeenCalledOnce();
-  expect(link.getAttribute('aria-busy')).toBe('true');
-  await act(async () => { finish(false); });
-  expect(link.getAttribute('aria-busy')).toBe('false');
-  expect(link.textContent).toContain('回互動學習');
-});
-
-test('本機不存檔試玩從遊戲畫面返回時不顯示儲存失敗確認', async () => {
-  window.DETECTIVE_SESSION = { codeId: null };
-  window.DETECTIVE_FLUSH = vi.fn(async () => false);
-  const confirm = vi.spyOn(window, 'confirm');
-  const navigate = vi.fn();
-  await leaveCase(navigate);
-  expect(navigate).toHaveBeenCalledOnce();
-  expect(window.DETECTIVE_FLUSH).not.toHaveBeenCalled();
-  expect(confirm).not.toHaveBeenCalled();
-});
-
-test('共用頁首離開案件時也先寫回進度', async () => {
-  let finish!: (saved: boolean) => void;
-  window.DETECTIVE_FLUSH = vi.fn(() => new Promise<boolean>(resolve => { finish = resolve; }));
-  vi.spyOn(window, 'confirm').mockReturnValue(false);
-  render(<DetectiveCase gameId="owl" caseFile="golden-owl" placeholder="OWL" />);
-  fireEvent.click(screen.getByRole('navigation', { name: '主要導覽' }).querySelector('a')!);
-  expect(window.DETECTIVE_FLUSH).toHaveBeenCalledOnce();
-  await act(async () => { finish(false); });
-});
-
-test('案件資料完成前不啟動 gate，引擎仍由 gate 驗證後載入', () => {
-  render(<StrictMode><DetectiveCase gameId="owl" caseFile="golden-owl" placeholder="OWL-0000" /></StrictMode>);
-  expect(window.DETECTIVE_GAME_ID).toBe('owl');
-  const data = document.querySelector('script[src*="cases/golden-owl.js"]') as HTMLScriptElement;
-  expect(data.src).toContain('/assets/js/detective/cases/golden-owl.js');
-  expect(document.querySelector('script[src*="gate.js"]')).toBeNull();
-  data.dispatchEvent(new Event('load'));
-  const gate = document.querySelector('script[src*="gate.js"]') as HTMLScriptElement;
-  expect(gate.src).toContain('/assets/js/detective/gate.js');
-  expect(document.querySelector('script[src*="engine.js"]')).toBeNull();
-  expect(screen.getByLabelText('遊戲驗證碼')).toBeTruthy();
-  for (const link of document.querySelectorAll('.back-link, .game-canvas-back, .gate-back')) {
-    expect(link.getAttribute('href')).toBe('/pages/activities.html#games');
-    expect(link.textContent).toContain('回互動學習');
+  expect(screen.queryByLabelText(/驗證碼/)).toBeNull();
+  for (const label of ['← 回互動學習', '從遊戲畫面回互動學習']) {
+    expect(screen.getByRole('link', { name: label }).getAttribute('href')).toBe('/pages/activities.html#games');
   }
 });
 
-test('卸載後資料才載完，不得啟動 gate 或留下 script', () => {
-  const view = render(<StrictMode><DetectiveCase gameId="owl" caseFile="golden-owl" placeholder="OWL" /></StrictMode>);
-  const data = document.querySelector('script[src*="cases/golden-owl.js"]')!;
+test('案件資料完成後直接載入引擎，並顯示載入失敗訊息', () => {
+  render(<StrictMode><DetectiveCase gameId="owl" caseFile="golden-owl" /></StrictMode>);
+  expect(window.DETECTIVE_GAME_ID).toBe('owl');
+  const data = document.querySelector('script[src$="/detective/cases/golden-owl.js"]')!;
+  const engineSelector = 'script[type="module"][src$="/detective/engine.js"]';
+  expect(document.querySelector(engineSelector)).toBeNull();
+  fireEvent.load(data);
+  const engine = document.querySelector(engineSelector)!;
+  expect(engine).toBeTruthy();
+  fireEvent.error(engine);
+  expect(screen.getByText('案件載入失敗，請重新整理後再試。')).toBeTruthy();
+});
+
+test('卸載後資料才載完，不得啟動引擎', () => {
+  const view = render(<StrictMode><DetectiveCase gameId="owl" caseFile="golden-owl" /></StrictMode>);
+  const data = document.querySelector('script[src$="/detective/cases/golden-owl.js"]')!;
   view.unmount();
-  data.dispatchEvent(new Event('load'));
-  expect(document.querySelector('script[src*="detective/"]')).toBeNull();
+  fireEvent.load(data);
+  expect(document.querySelector('script[src*="/detective/"]')).toBeNull();
 });

@@ -8,4 +8,4 @@ import './styles/ui.css';
 import './styles/forest.css';
 import './styles/forest-game-frame.css';
 
-createRoot(document.getElementById('root')!).render(<ErrorBoundary><DetectiveCase gameId="owl" caseFile="golden-owl" placeholder="OWL-0000" /></ErrorBoundary>);
+createRoot(document.getElementById('root')!).render(<ErrorBoundary><DetectiveCase gameId="owl" caseFile="golden-owl" /></ErrorBoundary>);

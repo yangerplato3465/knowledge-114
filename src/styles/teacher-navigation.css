@@ -3,8 +3,4 @@
 .teacher-home-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: auto; font-size: .8rem; color: var(--ink-soft); text-decoration: none; }
 .teacher-home-link svg { width: 16px; height: 16px; }
 .teacher-home-link:hover { text-decoration: underline; }
-.teacher-nav { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 20px; padding-top: 8px; border-top: 1px solid var(--border-strong); }
-.teacher-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 0; font-size: .875rem; text-decoration: none; color: var(--ink-soft); border-bottom: 2px solid transparent; }
-.teacher-nav a:hover { color: var(--ink); text-decoration: underline; }
-.teacher-nav a[aria-current="page"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
-@media (max-width: 480px) { .teacher-home-link { width: 100%; }.teacher-nav { gap: 4px 16px; margin-top: 12px; } }
+@media (max-width: 480px) { .teacher-home-link { width: 100%; } }

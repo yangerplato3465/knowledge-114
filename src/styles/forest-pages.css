@@ -23,9 +23,6 @@ button:disabled { cursor:not-allowed; opacity:.6; }
 .forest-site .category-heading p { font-size:.85rem; }
 .forest-site .teacher-header { max-width:1240px; margin:0 auto 26px; }
 .forest-site .teacher-home-link { font-size:.86rem; }
-.forest-site .teacher-nav { border-top:1px solid var(--border); margin:0; padding:4px 0 8px; gap:28px; }
-.forest-site .teacher-nav a { padding:8px 14px; border:1px solid transparent; border-radius:999px; font-size:.88rem; }
-.forest-site .teacher-nav a[aria-current=page] { color:var(--primary-strong); background:var(--primary-tint); border-color:var(--border-strong); text-decoration:none; }
 .forest-site .hub-card { position:relative; max-width:900px; width:100%; margin:34px auto; padding:clamp(24px,4vw,48px); background:var(--surface); border:0; border-radius:18px; box-shadow:0 10px 40px var(--shadow); }
 .forest-site .section-icon { display:none; }
 .forest-site .material-illustration { float:right; width:132px; height:132px; margin:-12px -10px 12px 18px; }

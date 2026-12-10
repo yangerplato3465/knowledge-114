@@ -85,6 +85,8 @@ body.index-site {
   padding: max(28px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 20px max(18px, env(safe-area-inset-left));
 }
 
+.learning-home:focus { outline: none; }
+
 .lobby-map,
 .lobby-map::after {
   position: absolute;

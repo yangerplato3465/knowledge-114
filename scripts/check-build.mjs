@@ -16,7 +16,15 @@ for (const entry of entries) {
 for (const path of ['next', 'pages/turbo-museum.html', 'pages/word-sort.html', 'pages/quick-quiz.html', 'assets/js/theme.js', 'assets/js/upload.js', 'assets/css', 'assets/vendor/README.md', 'assets/vendor/pixi.min.js']) {
   await assert.rejects(access(new URL('dist/' + path, root)), path + ' 不可再發布');
 }
-for (const path of ['config.json', 'assets/js/class-rpg.js', 'assets/js/detective/gate.js', 'assets/js/detective/admin.js', 'assets/vendor/pixi.esm.min.js', 'pages/firestore.rules.txt']) {
+for (const path of [
+  'pages/class-rpg.html', 'pages/class-rpg-game.html', 'pages/detective-admin.html',
+  'assets/js/class-rpg.js', 'assets/js/class-rpg-firebase.js', 'assets/js/class-rpg-game.js',
+  'assets/js/class-rpg-model.js', 'assets/js/class-rpg-wander.js', 'assets/js/class-rpg-world-data.js', 'assets/js/detective/gate.js',
+  'assets/js/detective/admin.js', 'assets/js/detective/code.js', 'pages/firestore.rules.txt', 'firestore.rules',
+]) {
+  await assert.rejects(access(new URL('dist/' + path, root)), path + ' 已停用，不可發布');
+}
+for (const path of ['config.json', 'assets/js/detective/engine.js', 'assets/js/detective/progress.js', 'assets/vendor/pixi.esm.min.js']) {
   assert.deepEqual(await readFile(new URL(path, root)), await readFile(new URL('dist/' + path, root)), path);
 }
 const workshop = 'assets/images/magic-workshop/';

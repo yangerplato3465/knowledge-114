@@ -169,11 +169,10 @@ it('舊版偵探分類連結仍能搜尋案件', () => {
   expect(screen.getByRole('link', { name: '黃金貓頭鷹雕像失竊事件' })).toBeTruthy();
   expect(screen.getByText('找到 1 個活動')).toBeTruthy();
 });
-it('老師工具集中三個受權限保護的入口', () => {
+it('老師工具只提供上傳素材', () => {
   render(<TeacherTools />);
   const links = within(screen.getByRole('main')).getAllByRole('link');
-  expect(links.map(link => link.getAttribute('href'))).toEqual(teacherTools.map(item => '/pages/' + item.path + '.html'));
-  expect(links).toHaveLength(3);
+  expect(links.map(link => link.getAttribute('href'))).toEqual(['/pages/upload.html']);
   for (const item of teacherTools) {
     const entrance = within(screen.getByRole('main')).getByRole('link', { name: item.title });
     expect(within(entrance).getByText(item.description).id).toBe(entrance.getAttribute('aria-describedby'));

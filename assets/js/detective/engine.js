@@ -6,6 +6,7 @@ import {
     preloadImages, ensureSceneLoaded, hasTexture, DETECTIVE_ICONS
 } from './ui.js';
 import { PUZZLES } from './puzzles.js';
+import { openCaseProgress } from './progress.js';
 
 // ============================================================
 // 偵探事件簿 · 點擊解謎引擎（Pixi.js v8）
@@ -16,6 +17,7 @@ import { PUZZLES } from './puzzles.js';
 // ============================================================
 
 const CASE = window.DETECTIVE_CASE;
+const caseProgress = openCaseProgress(window.DETECTIVE_GAME_ID);
 const workshopSkin = CASE.skin === 'workshop';
 const container = document.getElementById('gameContainer');
 const sceneAccess = CASE.resolveLabel ? document.createElement('details') : null;
@@ -43,7 +45,7 @@ app.stage.eventMode = 'static';              // 濾鏡謎題要靠 stage 收拖�
 //（見 detective-ui.js 的 preloadImages）。缺圖不影響，會退回向量替代圖形。
 // 有存檔的話開場會直接進存檔記的那個場景，所以要先載「那個」場景的圖，
 // 不是起始場景的 —— 否則會進到一個沒有背景的空場景（實際踩過的 bug）。
-const savedScene = window.DETECTIVE_SESSION?.progress?.scene;
+const savedScene = caseProgress.progress?.scene;
 const bootScene = (savedScene && CASE.scenes[savedScene]) ? savedScene : CASE.startScene;
 
 await Promise.all([document.fonts.ready, preloadImages(CASE, bootScene)]);
@@ -945,11 +947,7 @@ function refreshHud() {
 // ============================================================
 // 進度存檔
 //
-// 存檔寫回「開啟這一台的那組驗證碼」那筆文件（實際寫入在 detective-gate.js），
-// 所以一組碼＝一組學生的進度；四組輪流用同一台電視也不會互相蓋掉。
-//
-// 這裡只負責把記憶體裡的狀態壓成一包純資料 —— Set 一律轉成陣列，Firestore 存不了 Set。
-// SAVE_VERSION 之後改存檔格式時，用來擋掉讀不懂的舊資料。
+// 每個案件在這台瀏覽器記錄一份進度，SET 以陣列寫入 JSON。
 // ============================================================
 const SAVE_VERSION = 2;   // 2：多結局加了 misjudge / closed / flags 三個欄位
 const SAVE_DELAY = 1200;                       // 連續操作只寫最後一次，省掉一堆沒必要的寫入
@@ -972,39 +970,49 @@ function snapshotState() {
         dropPlayed: [...dropPlayed],           // 播過掉落動畫的，讀檔回來別再播一次
         objPositions: { ...objPositions },     // 玩家把東西拖到哪裡去了
         pickOrder: [...pickOrder],             // 疊放順序，少了它讀檔回來東西會互相埋住
-        // 下面兩個純粹給後台清單顯示用，遊戲本身讀不到也不影響
+        // 保留 v2 存檔的摘要欄位。
         clueTotal: CASE.clues.length,
         sceneName: CASE.scenes[state.scene]?.name || '',
     };
 }
 
 let saveTimer = null;
-function saveProgress() {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-        saveTimer = null;
-        window.DETECTIVE_SESSION?.saveProgress?.(snapshotState());
-    }, SAVE_DELAY);
+const saveStatus = document.getElementById('detectiveSaveStatus');
+
+function showSaveStatus(message) {
+    if (!saveStatus) return;
+    saveStatus.textContent = message;
+    saveStatus.hidden = !message;
 }
 
-// 離場之前要把還在等的那一次存檔先寫掉，不然最後 1.2 秒內做的事
-// 會跟著頁面重新整理一起消失。回傳「有沒有存成功」讓 gate 決定要不要放行。
-//
-// force = true 是「登出並儲存」用的：不管有沒有待寫的東西都真的寫一次，
-// 這樣回報的成敗是問過伺服器的結果，而不是靠「剛好沒東西要寫」推論出來的。
-window.DETECTIVE_FLUSH = async (force = false) => {
-    if (!saveTimer && !force) return true;
+function flushProgress() {
+    if (saveTimer === null) return;
     clearTimeout(saveTimer);
     saveTimer = null;
-    const save = window.DETECTIVE_SESSION?.saveProgress;
-    if (!save) return false;
-    return (await save(snapshotState())) !== false;
-};
+    showSaveStatus(caseProgress.save(snapshotState()) ? '' : '這次進度無法儲存在這台瀏覽器。');
+}
+
+function saveProgress() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(flushProgress, SAVE_DELAY);
+}
+
+function restartCase() {
+    if (!window.confirm('要重新開始調查嗎？這台瀏覽器的案件進度會清除。')) return;
+    if (!caseProgress.clear()) {
+        showSaveStatus('無法清除這台瀏覽器的案件進度。');
+        return;
+    }
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    location.reload();
+}
+
+window.addEventListener('pagehide', flushProgress);
 
 // 讀檔：把存檔倒回 state，成功回傳 true。
 //
-// 存檔是學生端寫上去的，安全規則管得住「能改哪些欄位」但管不住「裡面裝什麼」，
-// 所以這裡一律當成不可信的資料在處理：認不得的 id 一個個丟掉、
+// 瀏覽器資料一律當成不可信的資料處理：認不得的 id 一個個丟掉、
 // 格式不對就整份放棄從頭開始。寧可讓學生重玩，也不能卡在白畫面。
 function restoreProgress(p) {
     if (!p || p.v !== SAVE_VERSION) return false;
@@ -2412,7 +2420,7 @@ function showEnding() {
         panel.addChild(body);
         panel.addChild(mkButton({
             label: '🔁 再查一次', x: box.cx - 200, y: btnY, w: 180, h: 44,
-            onClick: workshopSkin ? closePanel : () => location.reload(),
+            onClick: restartCase,
         }));
         panel.addChild(mkButton({
             label: '回互動學習', x: box.cx + 20, y: btnY, w: 180, h: 44,
@@ -2439,8 +2447,7 @@ function showBrief() {
 // ---- 開場 ----
 // 有讀得回來的存檔就接續上次（跳過案件簡報，直接回到現場），
 // 沒有或壞掉就當新遊戲，照原本的流程走。
-const sess = window.DETECTIVE_SESSION;
-const resumed = restoreProgress(sess?.progress);
+const resumed = restoreProgress(caseProgress.progress);
 const firstScene = resumed ? state.scene : CASE.startScene;
 
 // 上面已經照存檔預載過一次，這裡通常立刻 resolve。但存檔如果被判定壞掉、
@@ -2450,18 +2457,15 @@ await ensureSceneLoaded(CASE, firstScene);
 
 renderScene(firstScene);
 refreshHud();
+const restartButton = document.getElementById('detectiveRestart');
+if (restartButton) {
+    restartButton.addEventListener('click', restartCase);
+    restartButton.hidden = false;
+}
 
 if (resumed) {
-    // 蓋掉 renderScene 剛講的 introBack，改成講「接續上次」，
-    // 老師一眼就能確認讀檔有生效、而且讀到的是正確那一組
-    say(`📁 接續上次的進度${sess?.label ? `（${sess.label}）` : ''}\n`
+    say('📁 接續這台瀏覽器的調查進度。\n'
         + `目前線索 ${state.clues.length}/${CASE.clues.length}，繼續調查吧！`);
 } else {
     showBrief();
-}
-
-// 存檔讀不到時（斷線、碼被刪或過期）遊戲照樣能玩，但這次不會被記錄。
-// 一定要講出來，否則學生玩了一整堂課才發現沒存到。
-if (sess?.saveBlocked) {
-    setTimeout(() => say('⚠️ 連不上進度伺服器 —— 這次的調查進度無法儲存，請先告訴老師。'), 5000);
 }

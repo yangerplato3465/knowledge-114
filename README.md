@@ -17,7 +17,7 @@ Anita 老師的國小互動教學網站；React＋Vite＋TypeScript 多頁架構
 
 - Netlify：[netlify.toml](netlify.toml) 指定 `pnpm build`、`dist`、根路徑 `/`。
 - GitHub Pages：[workflow](.github/workflows/static.yml) 驗證並發布 `dist`，路徑為 `/knowledge-114/`。
-- 部署後執行 `pnpm smoke:url <網站網址>`；Firebase 規則須另行發布。
+- 部署後執行 `pnpm smoke:url <網站網址>`。舊班級 RPG／偵探驗證碼服務的 [停用規則](firestore.rules) 須另行發布到原 Firebase 專案。
 
 ## 文件
 
