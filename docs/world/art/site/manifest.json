@@ -5,7 +5,239 @@
   "styleMaster": "forest-arrival-v3.png",
   "preparation": "scripts/prepare-site-art.py",
   "runtimeDirectory": "assets/images/site",
+  "gameCardArtwork": {
+    "preparation": "scripts/prepare-lobby-game-art.py",
+    "previewSize": [432, 270],
+    "detectivePreviewSize": [864, 540],
+    "paperSize": [360, 300],
+    "workshopLiquidGeometry": "src/games/magic-workshop/liquid-geometry.ts",
+    "sources": {
+      "magic-workshop": ["magic-workshop/display/workbench-twilight-v1.webp", "magic-workshop/display/bottle-empty-v1.webp", "magic-workshop/display/ui-liquid.webp", "lobby-parchment-games-v3.png"],
+      "side-scroller": ["side-scroller/world/backgrounds/", "side-scroller/world/terrain/", "side-scroller/world/obstacles/", "side-scroller/sprites/milo-jump-v1.webp", "side-scroller/sprites/finish-portal-v1.webp", "lobby-parchment-science-v3.png"],
+      "detective-golden-owl": ["detective/golden-owl/background1.webp", "detective/golden-owl/picture1_frame.webp", "detective/golden-owl/picture2_frame.webp", "detective/golden-owl/trophy.webp", "../detective/shared/magnifier-v1.png", "lobby-parchment-downloads-v3.png"]
+    }
+  },
   "assets": [
+    {
+      "source": "lobby-water-acid-base-capture-v1.jpg",
+      "size": [312, 195],
+      "grid": [1, 1],
+      "origin": "水與酸鹼的微觀奧秘正式頁面的互動實驗室截圖，取燒杯、溫度計與指示劑變色結果。",
+      "paper": "lobby-parchment-world-v3.png",
+      "output": "lobby-water-acid-base-preview-v1.webp"
+    },
+    {
+      "source": "lobby-magic-ink-capture-v1.jpg",
+      "size": [660, 189],
+      "grid": [1, 1],
+      "origin": "神奇的墨水正式頁面的彩虹橋互動截圖，取過橋後的容器與紙巾。按原畫面等比縮放，四周補同色底。",
+      "paper": "lobby-parchment-teacher-tools-v3.png",
+      "output": "lobby-magic-ink-preview-v1.webp"
+    },
+    {
+      "source": "lobby-games-paper-turn-v1.png",
+      "size": [2144, 776],
+      "frameSize": [268, 194],
+      "grid": [8, 4],
+      "anchor": [24, 19],
+      "safePadding": 4,
+      "background": "transparent RGBA",
+      "usage": "學習小遊戲入口的舊版獨立翻頁序列。從左到右、由上到下讀取，末格透明。",
+      "generator": "ImageGen 關鍵姿勢，AutoSprite Storyboard 補幀（parchment_corner_to_full_flip）",
+      "reference": "lobby-parchment-games-v3.png",
+      "preparation": "scripts/draw-games-notice-turn.py",
+      "playback": "src/app/notice-turn.json"
+    },
+    {
+      "source": "lobby-science-paper-turn-v1.png",
+      "size": [2304, 832],
+      "frameSize": [288, 208],
+      "grid": [8, 4],
+      "anchor": [24, 19],
+      "safePadding": 4,
+      "background": "transparent RGBA",
+      "usage": "首頁五張告示共用的翻頁序列，沿用科學小實驗的紙形。",
+      "generator": "AutoSprite Storyboard 掀角與翻頁，以各張原紙校正左上角",
+      "reference": "lobby-parchment-science-v3.png",
+      "preparation": "scripts/render-notice-folds.py"
+    },
+    {
+      "source": "lobby-downloads-paper-turn-v1.png",
+      "size": [2464, 668],
+      "frameSize": [308, 167],
+      "grid": [8, 4],
+      "anchor": [24, 69],
+      "safePadding": 4,
+      "background": "transparent RGBA",
+      "usage": "素材下載的舊版獨立翻頁序列。",
+      "generator": "AutoSprite Storyboard 掀角與翻頁，以各張原紙校正左上角",
+      "reference": "lobby-parchment-downloads-v3.png",
+      "preparation": "scripts/render-notice-folds.py"
+    },
+    {
+      "source": "lobby-teacher-tools-paper-turn-v1.png",
+      "size": [1584, 468],
+      "frameSize": [198, 117],
+      "grid": [8, 4],
+      "anchor": [24, 19],
+      "safePadding": 4,
+      "background": "transparent RGBA",
+      "usage": "老師工具的舊版獨立翻頁序列。",
+      "generator": "AutoSprite Storyboard 掀角與翻頁，以各張原紙校正左上角",
+      "reference": "lobby-parchment-teacher-tools-v3.png",
+      "preparation": "scripts/render-notice-folds.py"
+    },
+    {
+      "source": "lobby-world-paper-turn-v1.png",
+      "size": [3008, 808],
+      "frameSize": [376, 202],
+      "grid": [8, 4],
+      "anchor": [24, 91],
+      "safePadding": 4,
+      "background": "transparent RGBA",
+      "usage": "虛擬世界公告的舊版獨立翻頁序列。",
+      "generator": "AutoSprite Storyboard 掀角與翻頁，以各張原紙校正左上角",
+      "reference": "lobby-parchment-world-v3.png",
+      "preparation": "scripts/render-notice-folds.py"
+    },
+    {
+      "source": "lobby-guild-inscription-v2.png",
+      "size": [982, 110],
+      "grid": [1, 1],
+      "anchor": [491, 55],
+      "safePadding": 8,
+      "background": "transparent RGBA",
+      "usage": "首頁木牌的純黑 Fraktur 英文與簡語生活體中文。以 scripts/draw-guild-wordmark.py 合成。"
+    },
+    {
+      "source": "lobby-parchment-games-v3.png",
+      "size": [480, 336],
+      "grid": [1, 1],
+      "anchor": [240, 168],
+      "safePadding": 2,
+      "background": "transparent RGBA",
+      "usage": "魔法工坊選單卡的紙面來源。"
+    },
+    {
+      "source": "lobby-parchment-science-v3.png",
+      "size": [480, 336],
+      "grid": [1, 1],
+      "anchor": [240, 168],
+      "safePadding": 2,
+      "background": "transparent RGBA",
+      "usage": "首頁五張告示共用的靜態紙面。左上側有短裂口，下緣有不平整磨耗。"
+    },
+    {
+      "source": "lobby-parchment-downloads-v3.png",
+      "size": [520, 154],
+      "grid": [1, 1],
+      "anchor": [260, 77],
+      "safePadding": 2,
+      "background": "transparent RGBA",
+      "usage": "黃金貓頭鷹選單卡的紙面來源。"
+    },
+    {
+      "source": "lobby-parchment-teacher-tools-v3.png",
+      "size": [300, 154],
+      "grid": [1, 1],
+      "anchor": [150, 77],
+      "safePadding": 2,
+      "background": "transparent RGBA",
+      "usage": "神奇的墨水實驗卡的紙面來源。"
+    },
+    {
+      "source": "lobby-parchment-world-v3.png",
+      "size": [656, 180],
+      "grid": [1, 1],
+      "anchor": [328, 90],
+      "safePadding": 2,
+      "background": "transparent RGBA",
+      "usage": "水與酸鹼實驗卡的紙面來源。"
+    },
+    {
+      "source": "lobby-guild-inscription-v1.png",
+      "size": [982, 110],
+      "grid": [1, 1],
+      "anchor": [491, 55],
+      "safePadding": 7,
+      "background": "transparent RGBA",
+      "usage": "前版木牌刻字原稿，由 scripts/draw-guild-title.py 製作。"
+    },
+    {
+      "source": "lobby-board-frame-v1.png",
+      "size": [1536, 1024],
+      "grid": [1, 1],
+      "anchor": [768, 512],
+      "background": "transparent RGBA",
+      "usage": "首頁佈告欄木質外框與背板。執行圖縮圖前保留可見輪廓外至少 6 像素，網頁用九宮格延展四角與木樑。",
+      "prompt": "Use case: stylized-concept. Game-ready 16-bit pixel-art wooden bulletin board frame and backing for a cozy fantasy RPG village website. Single landscape 1536 × 1024 RGBA frame, anchor at center. A completely front-facing rectangular handcrafted oak notice board, almost fills the canvas but leave approximately 5% truly transparent safety margin all around. No part of the wood, bolts, or shadow touches the canvas edges. Surround thick dark chestnut wood with stepped pixel bevels and warm honey highlights, hand-knotted wood grain, a few unobtrusive old hammered iron pegs exactly near its four corners, a little wear, and a strong recognizable rectangular silhouette. Inside filled with broad quiet horizontal dark-walnut planks, visible stepped grain and subtle darker seams, with good contrast against cream paper notices that the website will lay over it. The back and frame form one contiguous solid wooden piece. Warm upper-left light, clean square pixel clusters, no vector-flat fills, stained wood feels rustic and handmade, intentionally limited colors. Camera precisely orthographic front view, parallel rails and straight edges, no perspective, legs, hanging cords, scene, extra crest, foliage, top sign, parchment, text, lettering, logo, watermark or external drop shadow. Render the complete board furniture alone on genuine transparent alpha. Suitable for nine-slicing, so don't put hardware or extra protrusions in the middle of long rails and keep all four bevels fully within the respective 12% width or 17% height edges of the board itself."
+    },
+    {
+      "source": "lobby-game-button-v1.png",
+      "size": [1254, 1254],
+      "grid": [1, 1],
+      "anchor": [627, 627],
+      "safePadding": 99,
+      "background": "transparent RGBA",
+      "output": "lobby-game-button-v1.webp",
+      "usage": "學習小遊戲選單的返回與左右切換共用木雕母圖。以 alpha 8 排除近透明雜點，保留完整輪廓後以最近鄰縮至 88 × 88。網頁以九宮格保留四角，文字、方向與互動狀態由網頁提供。",
+      "prompt": "Create one isolated square wooden UI button backplate asset for a Traditional Chinese cozy fantasy RPG guild bulletin board. This one master will be nine-sliced for both square arrow buttons and a wider back button. Square centered canvas, straight-on orthographic view, panel itself square, exactly aligned horizontal and vertical edges with small stepped chamfer cuts on all four corners, 11% transparent safety padding on all four canvas sides. Sharp pixel art, hand-painted 32-bit game UI, visually designed on about a 56 by 56 pixel grid and enlarged with hard nearest-neighbor blocks; real handsome honey-brown stained wood. Clearly readable hand-carved double-step dark-sienna outer frame around 10-13% of the panel width, slim warm amber bevel on top and left, deeper brown carved bevel on bottom and right. A few thin carved marks and dark subtly irregular pixels, integrated fine grain crossing left to right on the wood face, with modest natural tonal variation. Center 60% is a flat, plain deep warm brown empty area to keep pale arrows and text legible when overlaid by code. Tiny darker wooden joinery accents at outer corners only. Every pixel of artwork including border fully inside its safety margin. True transparent background outside the exact button silhouette. The face is completely blank: no text, no glyph, no symbol, no arrow, no ornament in the center, no glow, no background, no pedestal, no cast shadow, no 3D perspective, no extra objects. Design at the actual visual size of a 44px browser button. Crisp edges, tightly controlled, restrained ornate craftsmanship with no metal decoration."
+    },
+    {
+      "source": "lobby-title-plaque-v1.png",
+      "size": [1942, 809],
+      "grid": [1, 1],
+      "anchor": [971, 404],
+      "background": "transparent RGBA",
+      "usage": "佈告欄上方的木牌，搭配透明刻字圖。",
+      "prompt": "Use case: stylized-concept. Game-ready original 16-bit pixel-art wooden title plaque for an RPG village quest bulletin board. One landscape 1536 × 640 RGBA frame, center anchor with 5% truly transparent safe margin surrounding the whole object. Show one blank, long, horizontally rectangular thick honey-gold oak nameplate, centered, seen exactly front-on in orthographic view. The wood is lighter warm honey / tawny amber overall with a broad smooth matte mid-light face, medium-sparse horizontal grain and visible tiny pixel clusters. Stepped dark chestnut chamfered edges, worn corners, one small iron nail at each far end, left and right. Warm upper-left key light. The central 72% of the face is open and consistently light for BLACK ENGRAVED lettering to be rendered later. No text, lettering, carved writing, emblem, painted illustration, border ornament, parchment, ribbon, hardware across the center, floor, scene, shadows outside the silhouette, extra objects or watermark. Rectangular straight front-facing sign on genuine transparent alpha; no stand and no perspective. Cozy hand-drawn pixel game furniture, not a photograph, not smooth vector art."
+    },
+    {
+      "source": "lobby-parchment-v2.png",
+      "size": [1254, 1254],
+      "grid": [1, 1],
+      "anchor": [627, 627],
+      "background": "opaque",
+      "usage": "公會選單展開時的羊皮紙底紋。",
+      "prompt": "Use case: stylized-concept. One opaque 1024 × 1024 material swatch, single frame with center anchor, edge-to-edge pale aged CALFSKIN VELLUM / sheepskin parchment for four original cozy RPG quest notices. Entire canvas is the parchment surface seen perfectly flat from above; HTML will shape irregular edges and overlay text and icon art. Make it read as real historical animal-skin vellum in handcrafted 16-bit pixel art: warm creamy bone and oat ivory, light toasted-beige undertones, subtly translucent cloudy patches, a few quiet tiny follicle grain clusters, whisper-thin irregular warm tan veins, slight matte satin sheen, one washed-out broken crease on the upper left and one at the lower right. The large middle is pleasantly light and mostly even for dark readable text, the outer bands mildly mottled and slightly darker; preserve fine natural differences in the material at 220–330px display size. Work in muted pale cream, tan and washed caramel, minimal pixel clusters without high frequency noise. Avoid saturated orange or mustard yellow, heavy stains, scribbles, letters, gold foil, symbols, ink drops, big wrinkles, scorch holes, strong shadows, any separate objects or sheet outline. No gaps or border, no text, no design, no background beyond the texture. An approachable antique vellum from a friendly village, with discreet visible hand-painted pixel detail."
+    },
+    {
+      "source": "lobby-parchment-v1.png",
+      "size": [1254, 1254],
+      "grid": [1, 1],
+      "anchor": [627, 627],
+      "background": "opaque",
+      "usage": "前版首頁佈告欄底紋，現役使用 v2。",
+      "prompt": "Use case: stylized-concept. Generate one opaque square 1024 × 1024 texture swatch (one frame, centered anchor, no transparent pixels) of worn parchment for the backdrop of clickable slips of paper in an original cozy 16-bit fantasy RPG. The canvas is completely filled with PAPER TEXTURE ONLY, photographed perfectly flat and directly from above, edge to edge; no sheet silhouette or outer margins because CSS cuts the physical outline in the final UI. Draw it as finely handcrafted PIXEL ART with deliberate tiny square clusters, warm bone and ochre pigments, an approachable storybook RPG palette. Most of the sheet is a pale warm cream, with especially light clean central space for overlaid dark lettering. A little variation in mottled fibers, slightly browned patches, finely stepped short hairline wear, and THREE very faint small warm sepia ink rubs, about 5% of the contrast of printed ink; one near upper right, one in lower left, one near lower right. Include two very faint old shallow crease traces in peripheral areas, a little umber weathering nearer the sides. Keep identifiable ink rubs inside the 8 percent outer crop margin, no focal object. Tile-like practical texture for cropping to different aspect ratios. No text, symbols, flourishes, border, lettering, handwriting, drawing, illustrations, frame, scorch holes, directed shadow, nails, seals, UI elements, or photographs. Low contrast, luminous paper, readable when displayed at 260 pixels wide."
+    },
+    {
+      "source": "rpg-island-lobby-v1.png",
+      "size": [4434, 2470],
+      "grid": [1, 1],
+      "background": "opaque",
+      "origin": "使用者提供的像素島嶼近景原圖。",
+      "usage": "首頁暫用背景。橫式保留原構圖，直式取中央村落與水道；兩種畫面均以最近鄰縮半並輸出無損 WebP。"
+    },
+    {
+      "source": "workshop-activity-v1.png",
+      "size": [1024, 1024],
+      "grid": [1, 1],
+      "anchor": [512, 512],
+      "safePadding": 64,
+      "background": "transparent",
+      "usage": "魔法工坊活動卡試稿的右下角插畫。將 ImageGen 的 1254 × 1254 單張輸出完整等比縮放至 896 × 896，再置中保留 64 像素透明邊。網站載入 768 × 768 WebP，底色與文字由網頁繪製。",
+      "prompt": "Use case: illustration-story. Generate one transparent cutout for a Twilight Forest Magic Workshop learning activity card. Single 1024 × 1024 px RGBA frame, 1 × 1 grid, center anchor (512, 512), at least 64 px fully transparent on every side, including the complete silhouette, liquid effects and the short contact shadow. One cohesive illustrated arrangement: two old-fashioned apothecary measuring vessels with distinctly different capacities, a larger round-bellied blue-green glass bottle resting at the lower right and a smaller amber-tinted glass measure tipped from the upper left, pouring a short thin stream of turquoise magic liquid into the larger bottle. Tilted bottle and receiving opening must read clearly, with no hand or character. Fine unnumbered tick marks etched into the glass, warm brass accents and one muted violet highlight. Original handcrafted picture-book art, soft painterly brush texture, warmly lit from upper left, rounded and tactile, simple bold readable silhouette, subtle reflections for depth, understated magic. Keep both vessels intact and compact, roughly square overall, with their full outlines sharply separable from the transparent canvas. Empty outside the assembly. No background color, texture or scene, no platform, letters, labels, numbers, scattered stars, text, UI, logos, or frame. Do not clip the bottle tops, stream or shadow. This is the artwork only; the solid card background and upper-left copy will be separate HTML/CSS."
+    },
+    {
+      "source": "forest-waystation-v1.png",
+      "size": [1536, 1024],
+      "grid": [1, 1],
+      "anchor": [891, 532],
+      "safeArea": "以驛亭為視覺中心；重要物件留在中央 75%。",
+      "background": "opaque",
+      "usage": "前版首頁驛亭原稿。",
+      "prompt": "Wordless picture-book gouache and relief print on uncoated paper. Taiwan forest at dusk, a small wayside pavilion with a terracotta roof and one warm paper lantern where two paths meet, worn bench and stone footbridge, indigo hills, ferns, camphor, muted sage, russet sun. Keep the left distance quiet, pavilion right of centre, subjects within central 75%. No figures, signs, lettering or school-subject motifs."
+    },
     {
       "source": "star-atlas-v1.png",
       "size": [1536, 1024],
@@ -13,7 +245,7 @@
       "anchor": [768, 512],
       "safePadding": 80,
       "background": "opaque",
-      "usage": "現役學習活動星圖；星點與連線勾出左側玻璃瓶及放大鏡、中央展翼書、右側持鑰貓頭鷹三個虛構星座。標籤由網頁文字提供。",
+      "usage": "前版學習活動星圖；星點與連線勾出左側玻璃瓶及放大鏡、中央展翼書、右側持鑰貓頭鷹三個虛構星座。標籤由網頁文字提供。",
       "prompt": "One complete 1536x1024 landscape Twilight Forest picture-book star chart. THREE LARGE IMAGINARY ASTRONOMICAL CONSTELLATIONS like recognizable Pegasus or Scorpio charts: individual luminous stars connected by thin warm-gold lines trace unmistakable silhouettes, with only faint translucent nebula shading, no painted solid props. Left x20%,y55% a bulbous alchemist flask with narrow neck and circular magnifying lens; center x50%,y55% an open adventure book with feathered wings rising from the pages; right x80%,y55% a friendly owl holding an antique key. Each motif occupies about 25% canvas width, separated by generous gaps, readable small. Quiet low magical forest silhouette in bottom 15%; deep indigo/plum sky, lavender and teal nebula wisps, secondary stars much dimmer than the three figures. Top-left sky relatively quiet for HTML heading; important constellation lines and stars within 7% safe margin. No solid rendered objects, text, labels, cards, buttons, borders or watermark."
     },
     {
@@ -32,7 +264,7 @@
       ],
       "safePadding": 80,
       "background": "opaque",
-      "usage": "現役背景：紫色暮光、星燈、月弧與微光小徑；不遮擋左側文字。",
+      "usage": "前版首頁背景：紫色暮光、星燈、月弧與微光小徑；不遮擋左側文字。",
       "initialPrompt": "Create an extremely restrained Twilight Forest website background using this workshop reference ONLY for palette and painterly materials. 1536x1024 opaque 1frame anchor768,512 safe80 for distinctive objects. NO interior, NO castle, NO furniture, NO lanterns, NO props, NO characters. Calm lavender twilight sky occupying upper80percent, broad soft watercolor gradient lavender ivory at top into muted violet and peach near low horizon. Just a few VERY distant simplified indigo tree silhouettes along BOTTOM EDGE and one broad curved lilac clearing below, no detailed leaves, no dense branches, no focal building. Delicate warm amber dusk glow near lower right horizon. Empty atmospheric canvas for foreground purple/teal interactive illustrations. Palette pale lavender #eee8f7, muted plum #635080, twilight indigo #46466b, hint muted teal #739e9c, small amber #c89b63. Low contrast scenery. Edge-to-edge coherent space, matte painterly storybook, not photoreal, not green/beige minimalism. No stars or sparkles, no text or UI, no framing.",
       "prompt": "Edit this calm lavender twilight clearing to add just THREE subtle original storybook magic cues while keeping simplicity and generous empty space. Keep 1536x1024 opaque1frame. A fine softly glowing turquoise path curves only across the LOWEST20percent of frame; THREE small floating warm amber star lanterns sit along far right x1250..1420,y500..820 like lights guiding travelers, distinctive objects fully within80pixel margins; a very faint broad crescent-shaped veil of lavender magic in upper RIGHT sky. Important: no busy fireflies, no dense stars, no sparkles behind left text area, no new buildings, no frames/UI. Reduce sky cloud detail by half especially left60percent, shift left into near-uniform pale lavender mist. Stars gently luminous not glaring white. Fantasy atmosphere from deliberate impossible floating lamps and turquoise path, not overwhelming detail. Lower edge organically fades into pale lilac mist, left and top edges also pale lavender matching #f0edf7. Right magic objects should be recognizable yet low contrast backdrop, foreground website objects will remain much higher contrast."
     },

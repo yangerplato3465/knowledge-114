@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /classes/{document=**} {
+      allow read, write: if false;
+    }
+    match /unlockCodes/{codeId} {
+      allow read, write: if false;
+    }
+    match /unlockCodesAdmin/{codeId} {
+      allow read, write: if false;
+    }
+  }
+}

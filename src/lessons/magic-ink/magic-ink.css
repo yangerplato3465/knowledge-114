@@ -5,6 +5,7 @@
 .magic-ink-lesson [hidden] { display: none !important; }
 .magic-ink-lesson .cap-stage { max-width: 100%; }
 .magic-ink-lesson .cap-beaker { max-width: 100%; }
+.magic-ink-lesson .rb-arch { width: auto; right: 3px; }
 .magic-ink-lesson footer { max-width: none; }
 .magic-ink-lesson .sec-tag, .magic-ink-lesson .brand-right { color: var(--ink-soft); }
 @media (max-width: 600px) { .magic-ink-lesson .rb-guess { grid-template-columns: 1fr; } .magic-ink-lesson .cap-lanes { gap: 6px; } }

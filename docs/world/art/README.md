@@ -7,10 +7,6 @@
 | 需求 | 位置與判讀 |
 | --- | --- |
 | 六位居民的造型、表情與動作原稿 | [角色圖鑑](../characters.md)；實體檔案按人物放在 `characters/<角色英文識別名>/` |
-| 上古黎薇與赫恩的核准原畫、像素站立參考 | [角色圖鑑](../characters.md#上古傳說人物)；來源與尺寸見[上古素材清單](manifests/ancient-legend-manifest.json)，像素圖尚非正式 sprite |
-| 數學勇者核准封面與圖層 | [宣傳封面](math-rpg/cover-promotional-v2.png)及[乾淨背景](math-rpg/cover-background-v2.png)；角色圖層在各人物資料夾，來源／加工見[上古清單](manifests/ancient-legend-manifest.json)，[現役引用](../../../src/games/math-rpg/cover-art.ts)。早期[概念稿](math-rpg/cover-concept-v1.png)未採用，構圖不建立新的世界設定 |
-| 數學勇者像素戰鬥圖集與背景 | 黎薇／赫恩的待機、攻擊與受擊來源在各人物資料夾；[古代石庭](math-rpg/battle-court-source-v1.png)、劍弧與命中星芒在 `math-rpg/`。完整提示、實測尺寸、格位與加工見[上古清單](manifests/ancient-legend-manifest.json)，[現役引用](../../../src/games/math-rpg/battle-art.ts)，呈現差異見[美術規格](../../games/math-rpg/art.md)；操作原型已接入，仍待使用者美術確認 |
-| 數學勇者獨立特效與受擊 | [黎薇星輝劍弧六幀](math-rpg/effects/liwei-sword-sweep-v4-contact.png)與[其餘特效逐幀](math-rpg/effects/effects-contact-v2.png)；黎薇劍氣前緣朝右，赫恩採使用者選定的凝聚魔力彈美術方向。來源與加工見[上古清單](manifests/ancient-legend-manifest.json)的 `effect_candidates`，已接入現役 Pixi 戰鬥，受擊來源亦記於清單；未定義能力規則 |
 | 工坊背景、物件及整張素材表 | 下方按類別列出的 `workshop/` 原稿 |
 | 網站首頁、活動入口與教師工作室 | [網站原稿與產製規格](site/manifest.json)；介面分工見 [網站設計](../../project/site-design.md) |
 | 尺寸、格位、錨點、留白、產圖提示與生成紀錄 | [製作清單](#製作清單與重建)，不在多個 MD 重複抄寫規格 |
@@ -25,8 +21,6 @@
 ## 共用視覺語言
 
 細緻手繪奇幻繪本、圓潤親切角色、木頭／玻璃／紙張／布料的材質。柔和上左暖光與青綠魔力相呼應；道具接觸陰影、角色比例與場景透視須一致。每款遊戲可以改主色與時段，保留共同材質與角色辨識。
-
-黎薇與赫恩的上古造型採各自核准原畫，與現代工坊的差異依[世界觀的年代設定](../README.md#上古傳說與今日和平)。兩人共用造型語言，封面原畫與遊玩像素版分開製作；不要為了統一現代居民風格而重設他們的服裝、比例或臉型。避免過度對稱、無意義金飾與光效、光滑表面或遮蔽輪廓的細節堆砌。
 
 | 用途 | 基準色 |
 | --- | --- |
@@ -69,7 +63,6 @@
 
 | 清單 | 用途 |
 | --- | --- |
-| [ancient-legend-manifest.json](manifests/ancient-legend-manifest.json) | 黎薇／赫恩母圖、像素參考、核准封面及像素戰鬥原型；提示、原檔雜湊、透明邊緣、實測格位與加工關係 |
 | [batch-2-manifest.json](manifests/batch-2-manifest.json) | 露米、奧利、諾爾與布諾造型原稿 |
 | [display-manifest.json](manifests/display-manifest.json) | 完整畫布縮成 WebP 的尺寸與可見範圍 |
 | [detective-icons-manifest.json](manifests/detective-icons-manifest.json) | 偵探共用介面圖示原稿與執行圖 |
@@ -94,7 +87,7 @@
 | 角色、反應與初期道具整張縮圖 | [prepare-magic-workshop-art.py](../../../scripts/prepare-magic-workshop-art.py) |
 | 客人固定格步態 | [prepare-workshop-guests.py](../../../scripts/prepare-workshop-guests.py) |
 | 客人正視修正 | [prepare-workshop-gaze.py](../../../scripts/prepare-workshop-gaze.py) |
-| 石泉、釜、見習筆記與出口 | [prepare-workshop-rustic.py](../../../scripts/prepare-workshop-rustic.py) |
+| 石泉、釜與見習筆記 | [prepare-workshop-rustic.py](../../../scripts/prepare-workshop-rustic.py) |
 | UI 素材表與水流 | [prepare-workshop-ui.py](../../../scripts/prepare-workshop-ui.py) |
 | 偵探共用介面圖示 | [prepare-detective-icons.py](../../../scripts/prepare-detective-icons.py) |
 | 橫向遊戲跑跳與傳送門 | [prepare-sprites.mjs](../../../scripts/side-scroller/prepare-sprites.mjs)（Node + Sharp，可用 `NODE_PATH` 指定已安裝的套件位置）；[執行圖無損壓縮驗證](../../../scripts/side-scroller/optimize-images.mjs) 預設只稽核，`--write` 才替換較小圖片 |

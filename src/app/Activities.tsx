@@ -1,133 +1,162 @@
 import { useEffect, useRef, useState } from 'react';
-import { ForestArt } from '../components/ForestArt';
-import { artworkForActivity } from '../components/ResourceLinks';
-import { SiteHeader } from '../components/SiteHeader';
-import { SiteFooter } from '../components/SiteFooter';
-import { categories, type ActivityCategory } from '../content/navigation';
-import atlasImage from '../../assets/images/site/star-atlas.webp';
+import { ForestArt, type ForestObject } from '../components/ForestArt';
+import { Icon } from '../components/Icon';
+import { VersionLabel } from '../components/VersionLabel';
+import { categories, type Activity, type ActivityCategory } from '../content/navigation';
 
-function categoryFromHash() {
-  const id = window.location.hash.slice(1);
-  return categories.find(category => category.id === id) || null;
+const art: Record<string, ForestObject> = { science: 'science', games: 'adventure' };
+const previewSize = 3;
+const pageSize = 12;
+const scrollTolerance = 2;
+const normalize = (text: string) => text.normalize('NFKC').toLocaleLowerCase().trim();
+const activityHref = (item: Activity) => import.meta.env.BASE_URL + 'pages/' + item.path + '.html';
+const currentCategory = (id: string | null) => id === 'detective' ? 'games' : id;
+
+function Entry({ item }: { item: Activity }) {
+  return <><a className="entry-button" href={activityHref(item)} aria-describedby={'about-' + item.path}>{item.title}</a>
+    <p id={'about-' + item.path}>{item.description}</p></>;
 }
 
-export function Activities() {
-  const [activeCategory, setActiveCategory] = useState<ActivityCategory | null>(categoryFromHash);
-  const [selectedPath, setSelectedPath] = useState<string | null>(null);
-  const [query, setQuery] = useState('');
-  const [mobileFocus, setMobileFocus] = useState(categories[0].id);
-  const [zoomCategory, setZoomCategory] = useState<string | null>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const enterLinkRef = useRef<HTMLAnchorElement>(null);
-  const scrollFrame = useRef<number | null>(null);
-  const shouldFocusHeading = useRef(false);
-  const zoomTimer = useRef<number | null>(null);
+function ActivityShelf({ category, moreHref }: { category: ActivityCategory; moreHref: string }) {
+  const track = useRef<HTMLUListElement>(null);
+  const [position, setPosition] = useState({ canGoLeft: false, canGoRight: false });
+  const trackId = category.id + '-activities';
 
   useEffect(() => {
-    const syncFromUrl = () => {
-      if (window.location.hash === '#main') return;
-      if (zoomTimer.current !== null) window.clearTimeout(zoomTimer.current);
-      if (scrollFrame.current !== null) window.cancelAnimationFrame(scrollFrame.current);
-      zoomTimer.current = null;
-      scrollFrame.current = null;
-      setZoomCategory(null);
-      shouldFocusHeading.current = true;
-      setActiveCategory(categoryFromHash());
-      setSelectedPath(null);
-      setQuery('');
-    };
-    window.addEventListener('popstate', syncFromUrl);
-    window.addEventListener('hashchange', syncFromUrl);
+    const list = track.current;
+    if (!list) return;
+    function updatePosition() {
+      if (!list) return;
+      const canGoLeft = list.scrollLeft > scrollTolerance;
+      const canGoRight = list.scrollWidth - list.clientWidth - list.scrollLeft > scrollTolerance;
+      setPosition(previous => previous.canGoLeft === canGoLeft && previous.canGoRight === canGoRight
+        ? previous : { canGoLeft, canGoRight });
+    }
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(updatePosition);
+    observer?.observe(list);
+    list.addEventListener('scroll', updatePosition, { passive: true });
+    updatePosition();
     return () => {
-      window.removeEventListener('popstate', syncFromUrl);
-      window.removeEventListener('hashchange', syncFromUrl);
-      if (zoomTimer.current !== null) window.clearTimeout(zoomTimer.current);
-      if (scrollFrame.current !== null) window.cancelAnimationFrame(scrollFrame.current);
+      observer?.disconnect();
+      list.removeEventListener('scroll', updatePosition);
     };
   }, []);
 
+  function move(direction: -1 | 1) {
+    const list = track.current;
+    const first = list?.firstElementChild as HTMLElement | null;
+    if (!list || !first) return;
+    const end = list.scrollWidth - list.clientWidth;
+    const stops = Array.from(list.children, card => Math.min(end, (card as HTMLElement).offsetLeft - first.offsetLeft));
+    if (direction < 0) stops.reverse();
+    const next = stops.find(stop => direction * (stop - list.scrollLeft) > scrollTolerance);
+    if (next !== undefined) list.scrollTo({ left: next });
+  }
+
+  return <section className="catalog-group" data-category={category.id} aria-labelledby={category.id}>
+    <header className="catalog-group-head">
+      <div><p>{category.starName}</p><h2 id={category.id} tabIndex={-1}>{category.title}</h2></div>
+    </header>
+    <ul className="catalog-track" id={trackId} ref={track}>
+      {category.items.slice(0, previewSize).map(item => <li key={item.path}>
+        <a className={'catalog-card' + (item.cover?.layout === 'corner' ? ' catalog-card-corner' : '')} href={activityHref(item)} aria-labelledby={'title-' + item.path} aria-describedby={'about-' + item.path}>
+          <span className={'catalog-card-art' + (item.cover?.layout === 'full-bleed' ? ' catalog-card-art-bleed' : '')}>
+            {item.cover ? <img src={import.meta.env.BASE_URL + 'assets/images/' + item.cover.path} alt="" loading="lazy" decoding="async" /> :
+              <ForestArt name={art[category.id] ?? 'library'} />}
+          </span>
+          <div className="catalog-card-body">
+            <h3 id={'title-' + item.path}>{item.title}</h3>
+            <p id={'about-' + item.path}>{item.description}</p>
+            <span className="catalog-card-arrow" aria-hidden="true"><Icon name="chevronRight" /></span>
+          </div>
+        </a>
+      </li>)}
+    </ul>
+    <div className="catalog-group-actions">
+      {category.items.length > previewSize && <a className="catalog-more station-action" href={moreHref} aria-label={`查看${category.title}全部 ${category.items.length} 個活動`}>查看全部 {category.items.length} 個活動</a>}
+      {category.items.length > 1 && <div className="catalog-scroll-buttons">
+        <button className="catalog-scroll-button station-action" type="button" aria-controls={trackId} aria-label={`${category.title}向左捲動`} aria-disabled={!position.canGoLeft} onClick={() => move(-1)}><Icon name="chevronLeft" /></button>
+        <button className="catalog-scroll-button station-action" type="button" aria-controls={trackId} aria-label={`${category.title}向右捲動`} aria-disabled={!position.canGoRight} onClick={() => move(1)}><Icon name="chevronRight" /></button>
+      </div>}
+    </div>
+  </section>;
+}
+
+export function Activities({ catalog = categories }: { catalog?: ActivityCategory[] }) {
+  const base = import.meta.env.BASE_URL;
+  const directory = base + 'pages/activities.html';
+  const params = new URLSearchParams(window.location.search);
+  const group = catalog.find(category => category.id === currentCategory(params.get('category')));
+  const [query, setQuery] = useState(() => params.get('q') ?? '');
+  const input = useRef<HTMLInputElement>(null);
+  const words = normalize(query).split(/\s+/).filter(Boolean);
+  const entries = catalog.flatMap(category => category.items.map(item => ({ category, item })));
+  const results = entries.filter(({ category, item }) => (!group || category === group) &&
+    words.every(word => normalize([category.title, category.starName, item.title, item.description, item.keywords].join(' ')).includes(word)));
+  const browsing = !group && !words.length;
+  const pages = Math.max(1, Math.ceil(results.length / pageSize));
+  const page = Math.min(pages, Math.max(1, Math.trunc(Number(params.get('page'))) || 1));
+  function url(categoryId?: string, value = '', number = 1) {
+    const search = new URLSearchParams();
+    if (categoryId) search.set('category', categoryId);
+    if (value.trim()) search.set('q', value);
+    if (number > 1) search.set('page', String(number));
+    return directory + (search.size ? '?' + search.toString() : '');
+  }
+  function changeQuery(value: string) {
+    window.history.replaceState(window.history.state, '', url(group?.id, value));
+    setQuery(value);
+  }
   useEffect(() => {
-    if (shouldFocusHeading.current) {
-      headingRef.current?.focus();
-      shouldFocusHeading.current = false;
-    }
-  }, [activeCategory]);
+    const focusCategory = () => {
+      const id = currentCategory(window.location.hash.slice(1));
+      if (!id || !catalog.some(category => category.id === id)) return;
+      const heading = document.getElementById(id);
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView?.({ block: 'nearest' });
+    };
+    focusCategory();
+    window.addEventListener('hashchange', focusCategory);
+    return () => window.removeEventListener('hashchange', focusCategory);
+  }, [catalog]);
 
-  const navigate = (category: ActivityCategory | null) => {
-    if (zoomTimer.current !== null) window.clearTimeout(zoomTimer.current);
-    if (scrollFrame.current !== null) window.cancelAnimationFrame(scrollFrame.current);
-    zoomTimer.current = null;
-    scrollFrame.current = null;
-    setZoomCategory(null);
-    window.history.pushState(null, '', category ? '#' + category.id : window.location.pathname + window.location.search);
-    shouldFocusHeading.current = true;
-    setActiveCategory(category);
-    setSelectedPath(null);
-    setQuery('');
-  };
-
-  const showActivityEntrance = (path: string) => {
-    setSelectedPath(path);
-    if (scrollFrame.current !== null) window.cancelAnimationFrame(scrollFrame.current);
-    scrollFrame.current = window.requestAnimationFrame(() => {
-      const link = enterLinkRef.current;
-      link?.scrollIntoView?.({ behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
-      link?.focus({ preventScroll: true });
-      scrollFrame.current = null;
-    });
-  };
-
-  const enterConstellation = (category: ActivityCategory) => {
-    if (zoomTimer.current !== null) return;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { navigate(category); return; }
-    setZoomCategory(category.id);
-    zoomTimer.current = window.setTimeout(() => navigate(category), 700);
-  };
-
-  const visibleActivities = activeCategory?.items.filter(item =>
-    (item.title + ' ' + item.description).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
-  ) || [];
-  const selectedActivity = visibleActivities.find(item => item.path === selectedPath) || visibleActivities[0];
-
-  return <><a className="skip-link" href="#main">跳至主要內容</a><SiteHeader navigation current="activities" />
-    <main id="main" className="star-atlas" tabIndex={-1}>
-      {!activeCategory ? <section className={'star-sky star-focus-' + mobileFocus + (zoomCategory ? ' is-zooming star-zoom-' + zoomCategory : '')} aria-labelledby="sky-title">
-        <div className="star-sky-copy"><p className="star-eyebrow">暮光森林 · 學習活動</p><h1 id="sky-title" ref={headingRef} tabIndex={-1}>星燈星圖</h1>
-          <p>今晚，想循著哪一束光出發？</p><span className="star-sky-hint">選一座星座，看看裡面的活動。</span></div>
-        <div className="star-chart"><img className="star-sky-art" src={atlasImage} alt="" aria-hidden="true" width="1536" height="1024" fetchPriority="high" />
-        <div className="star-choices" role="group" aria-label="活動星座">{categories.map(category => <button key={category.id} type="button"
-          className={'star-choice star-choice-' + category.id + (mobileFocus === category.id ? ' is-mobile-active' : '')} onClick={() => enterConstellation(category)}>
-          <span className="star-choice-caption"><strong className="star-choice-name">{category.starName}</strong>
-            <span className="star-choice-subtitle">{category.title}</span><span className="star-choice-count">{category.items.length} 個活動 <span aria-hidden="true">↗</span></span></span>
-        </button>)}</div>
-        <div className="star-mobile-nav" role="group" aria-label="選擇星座">{categories.map(category => <button key={category.id} type="button" aria-pressed={mobileFocus === category.id}
-          onClick={() => setMobileFocus(category.id)}>{category.starName}</button>)}</div>
+  return <div className="station-page catalog-page">
+    <a className="skip-link" href="#main">跳至主要內容</a>
+    <header className="index-head">
+      <a className="catalog-brand" href={base + 'index.html'} aria-label="暮光森林學習驛站首頁">暮光森林 <small>學習驛站</small></a>
+    </header>
+    <main id="main" tabIndex={-1} className="catalog-main">
+      <header className="catalog-intro">
+        <div>{group && <a className="catalog-back station-action" href={directory + '#' + group.id}>回活動目錄</a>}
+          <h1>{group?.title ?? '學習活動'}</h1>
+          <p className="catalog-invite">{group?.description ?? '做個實驗、玩場遊戲，或和同學破一樁案子。'}</p>
         </div>
-        <div className="star-sky-foot" aria-hidden="true">✦　每一束光，都藏著一段新的發現　✦</div>
-      </section> : <section className="star-interior" aria-labelledby="constellation-title">
-        <div className="star-interior-head"><button type="button" className="star-back" onClick={() => navigate(null)}>← 返回星圖</button>
-          <span className="star-interior-marker">星燈星圖 / {activeCategory.starName}</span></div>
-        <div className="star-interior-title"><p className="star-eyebrow">{activeCategory.title}</p>
-          <h1 id="constellation-title" ref={headingRef} tabIndex={-1}>{activeCategory.starName}</h1><p>{activeCategory.description}</p></div>
-        <div className="star-interior-body">
-          <div className={'star-observation star-observation-' + activeCategory.id}>
-            {selectedActivity && <div className="star-feature" key={selectedActivity.path}>
-              <span className="star-feature-art"><ForestArt name={artworkForActivity(selectedActivity.path)} /></span>
-              <span className="star-feature-kicker">正在觀測的活動</span><h2>{selectedActivity.title}</h2><p>{selectedActivity.description}</p>
-              <a ref={enterLinkRef} className="star-enter" href={import.meta.env.BASE_URL + 'pages/' + selectedActivity.path + '.html'}>進入{selectedActivity.title} <span aria-hidden="true">↗</span></a>
-            </div>}
-          </div>
-          <div className="star-journal" role="region" aria-label="活動目錄"><div className="star-journal-head"><span aria-hidden="true">✦</span><div><p>觀測簿</p><h2>{activeCategory.starName}的活動</h2></div><span className="star-journal-count">{activeCategory.items.length} 個活動</span></div>
-            {activeCategory.items.length > 6 && <label className="star-search">尋找活動<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="輸入活動名稱或內容" /></label>}
-            <ul className="star-activity-list">{visibleActivities.map((item, index) => <li key={item.path}>
-              <button type="button" className="star-activity" aria-label={'查看' + item.title + '介紹'} aria-pressed={selectedActivity?.path === item.path} onClick={() => showActivityEntrance(item.path)}>
-                <span className="star-activity-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><span className="star-activity-text"><strong>{item.title}</strong><small>{item.description}</small></span>
-              </button>
-            </li>)}</ul>
-            {visibleActivities.length === 0 && <p className="star-empty">沒有找到符合的活動，試試其他名稱。</p>}
-          </div>
+        <div className="catalog-tools">
+          <label className="catalog-search">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg>
+            <input ref={input} type="search" aria-label={group ? '搜尋這個分類' : '搜尋全部活動'} placeholder={group ? '在這個分類裡找活動' : '輸入活動名稱或關鍵字'} value={query} onChange={event => changeQuery(event.target.value)} />
+          </label>
+          {catalog.length > 3 && <select aria-label="選擇活動分類" value={group?.id ?? ''} onChange={e => window.location.assign(url(e.target.value, query))}>
+            <option value="">全部分類</option>{catalog.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
+          </select>}
         </div>
-      </section>}
-    </main><SiteFooter />
-  </>;
+      </header>
+      <p className="catalog-count" role="status">{browsing ? `${catalog.length} 個分類・${entries.length} 個活動` : words.length ? `找到 ${results.length} 個活動` : `共 ${results.length} 個活動`}</p>
+      {browsing ? <div className="catalog-groups">{catalog.map(category =>
+        <ActivityShelf key={category.id} category={category} moreHref={url(category.id)} />
+      )}</div> : results.length ? <>
+        <ul className="catalog-results">{results.slice((page - 1) * pageSize, page * pageSize).map(({ category, item }) =>
+          <li key={item.path}>{!group && <small>{category.title}</small>}<Entry item={item}/></li>)}</ul>
+        {pages > 1 && <nav className="catalog-pager" aria-label="活動分頁">
+          {page > 1 && <a className="catalog-more station-action" href={url(group?.id, query, page - 1)}>上一頁</a>}
+          <span>第 {page} 頁，共 {pages} 頁</span>
+          {page < pages && <a className="catalog-more station-action" href={url(group?.id, query, page + 1)}>下一頁</a>}
+        </nav>}
+      </> : <div className="catalog-empty"><h2>還沒找到活動</h2><p>{group ? '試試別的關鍵字，或回活動目錄找找。' : '試試「魔法」或「墨水」，也可以再看一次所有活動。'}</p>
+        {words.length > 0 && <button type="button" className="catalog-more station-action" onClick={() => { changeQuery(''); input.current?.focus(); }}>清除搜尋</button>}</div>}
+    </main>
+    <footer className="index-foot"><nav aria-label="其他入口">
+      <a href={base + 'index.html'}>回首頁</a><a href={base + 'pages/downloads.html'}>素材下載</a><a href={base + '#teacher-tools'}>老師工具</a>
+    </nav><VersionLabel /></footer>
+  </div>;
 }

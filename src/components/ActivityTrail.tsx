@@ -1,7 +1,7 @@
 import '../styles/activity-trail.css';
 
-export type ActivityCategoryId = 'science' | 'games' | 'detective';
-const starNames: Record<ActivityCategoryId, string> = { science: '觀察座', games: '冒險座', detective: '線索座' };
+export type ActivityCategoryId = 'science' | 'games';
+const starNames: Record<ActivityCategoryId, string> = { science: '觀察座', games: '冒險座' };
 
 export function ActivityTrail({ title, category, status }: { title: string; category: ActivityCategoryId; status?: string }) {
   return <nav className="activity-trail" aria-label="目前位置">

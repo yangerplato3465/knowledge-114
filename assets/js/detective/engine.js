@@ -6,6 +6,7 @@ import {
     preloadImages, ensureSceneLoaded, hasTexture, DETECTIVE_ICONS
 } from './ui.js';
 import { PUZZLES } from './puzzles.js';
+import { openCaseProgress } from './progress.js';
 
 // ============================================================
 // 偵探事件簿 · 點擊解謎引擎（Pixi.js v8）
@@ -16,6 +17,7 @@ import { PUZZLES } from './puzzles.js';
 // ============================================================
 
 const CASE = window.DETECTIVE_CASE;
+const caseProgress = openCaseProgress(window.DETECTIVE_GAME_ID);
 const workshopSkin = CASE.skin === 'workshop';
 const container = document.getElementById('gameContainer');
 const sceneAccess = CASE.resolveLabel ? document.createElement('details') : null;
@@ -43,7 +45,7 @@ app.stage.eventMode = 'static';              // 濾鏡謎題要靠 stage 收拖�
 //（見 detective-ui.js 的 preloadImages）。缺圖不影響，會退回向量替代圖形。
 // 有存檔的話開場會直接進存檔記的那個場景，所以要先載「那個」場景的圖，
 // 不是起始場景的 —— 否則會進到一個沒有背景的空場景（實際踩過的 bug）。
-const savedScene = window.DETECTIVE_SESSION?.progress?.scene;
+const savedScene = caseProgress.progress?.scene;
 const bootScene = (savedScene && CASE.scenes[savedScene]) ? savedScene : CASE.startScene;
 
 await Promise.all([document.fonts.ready, preloadImages(CASE, bootScene)]);
@@ -374,7 +376,7 @@ if (workshopSkin) {
     titleText.anchor.set(0, 0.5);
     titleText.position.set(22, 27);
 }
-hudLayer.addChild(titleText);
+if (workshopSkin || !container.querySelector('.game-canvas-actions')) hudLayer.addChild(titleText);
 
 // ============================================================
 // 物品欄（畫面最下方）：
@@ -741,32 +743,24 @@ function mkRoundBtn(x, y, rad, label, size, onClick) {
 }
 
 // ============================================================
-// 全螢幕：只把遊戲容器放大，頁面的頂欄不跟進來。
-// 切換鈕只有畫布裡那一顆 —— 全螢幕時 HTML 頂欄整個看不到，
-// 觸控螢幕又沒有 Esc 可按，所以鈕一定要畫在畫布上。
-//
-// 兩種模式：
-//   原生   —— 走 Fullscreen API（桌機、Android、iPad Safari）
-//   備援   —— iPhone 的 Safari 不讓一般元素進全螢幕（Apple 的限制，
-//             只有 <video> 可以），所以退成 CSS 假全螢幕：
-//             body 加上 .fs-fallback，容器 fixed 撐滿視窗、頁面頂欄收起來。
-//             視覺上一樣「只剩遊戲」，差別只在系統的網址列還在。
+// Apply native fullscreen to the stationary shell so the canvas can keep its
+// portrait rotation and pointer mapping. The canvas control also exits fullscreen.
 // ============================================================
-const canNativeFS = !!(container.requestFullscreen || container.webkitRequestFullscreen)
+const fullscreenShell = container.closest('.game-shell') || container;
+const canNativeFS = !!(fullscreenShell.requestFullscreen || fullscreenShell.webkitRequestFullscreen)
     && document.fullscreenEnabled !== false;
 
 const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
 const isFullscreen = () => !!fsElement() || document.body.classList.contains('fs-fallback');
 
 const toggleFullscreen = async () => {
-    if (portraitLandscape()) return; // 已由版面填滿直向視窗，避免原生全螢幕改變旋轉基準。
     if (document.body.classList.contains('fs-fallback')) {
         document.body.classList.remove('fs-fallback');
     } else if (fsElement()) {
         try { await (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); }
         catch { /* 全螢幕狀態若已由瀏覽器結束，交給 syncFsUI 校正 */ }
     } else if (canNativeFS) {
-        try { await (container.requestFullscreen || container.webkitRequestFullscreen)?.call(container); }
+        try { await (fullscreenShell.requestFullscreen || fullscreenShell.webkitRequestFullscreen)?.call(fullscreenShell); }
         catch { document.body.classList.add('fs-fallback'); }
         // Some embedded browsers resolve the request without keeping the
         // element fullscreen. Keep the same usable full-window control there.
@@ -786,7 +780,6 @@ hudLayer.addChild(fsHudBtn);
 
 function syncFsUI() {
     const fs = isFullscreen();
-    fsHudBtn.visible = !portraitLandscape();
     fsHudBtn.setLabel(fs ? '✕' : '⛶');
     // 等版面重排完再叫 Pixi 重算尺寸，否則量到的還是舊的容器大小
     requestAnimationFrame(() => app.resize());
@@ -945,11 +938,7 @@ function refreshHud() {
 // ============================================================
 // 進度存檔
 //
-// 存檔寫回「開啟這一台的那組驗證碼」那筆文件（實際寫入在 detective-gate.js），
-// 所以一組碼＝一組學生的進度；四組輪流用同一台電視也不會互相蓋掉。
-//
-// 這裡只負責把記憶體裡的狀態壓成一包純資料 —— Set 一律轉成陣列，Firestore 存不了 Set。
-// SAVE_VERSION 之後改存檔格式時，用來擋掉讀不懂的舊資料。
+// 每個案件在這台瀏覽器記錄一份進度，SET 以陣列寫入 JSON。
 // ============================================================
 const SAVE_VERSION = 2;   // 2：多結局加了 misjudge / closed / flags 三個欄位
 const SAVE_DELAY = 1200;                       // 連續操作只寫最後一次，省掉一堆沒必要的寫入
@@ -972,39 +961,49 @@ function snapshotState() {
         dropPlayed: [...dropPlayed],           // 播過掉落動畫的，讀檔回來別再播一次
         objPositions: { ...objPositions },     // 玩家把東西拖到哪裡去了
         pickOrder: [...pickOrder],             // 疊放順序，少了它讀檔回來東西會互相埋住
-        // 下面兩個純粹給後台清單顯示用，遊戲本身讀不到也不影響
+        // 保留 v2 存檔的摘要欄位。
         clueTotal: CASE.clues.length,
         sceneName: CASE.scenes[state.scene]?.name || '',
     };
 }
 
 let saveTimer = null;
-function saveProgress() {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-        saveTimer = null;
-        window.DETECTIVE_SESSION?.saveProgress?.(snapshotState());
-    }, SAVE_DELAY);
+const saveStatus = document.getElementById('detectiveSaveStatus');
+
+function showSaveStatus(message) {
+    if (!saveStatus) return;
+    saveStatus.textContent = message;
+    saveStatus.hidden = !message;
 }
 
-// 離場之前要把還在等的那一次存檔先寫掉，不然最後 1.2 秒內做的事
-// 會跟著頁面重新整理一起消失。回傳「有沒有存成功」讓 gate 決定要不要放行。
-//
-// force = true 是「登出並儲存」用的：不管有沒有待寫的東西都真的寫一次，
-// 這樣回報的成敗是問過伺服器的結果，而不是靠「剛好沒東西要寫」推論出來的。
-window.DETECTIVE_FLUSH = async (force = false) => {
-    if (!saveTimer && !force) return true;
+function flushProgress() {
+    if (saveTimer === null) return;
     clearTimeout(saveTimer);
     saveTimer = null;
-    const save = window.DETECTIVE_SESSION?.saveProgress;
-    if (!save) return false;
-    return (await save(snapshotState())) !== false;
-};
+    showSaveStatus(caseProgress.save(snapshotState()) ? '' : '這次進度無法儲存在這台瀏覽器。');
+}
+
+function saveProgress() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(flushProgress, SAVE_DELAY);
+}
+
+function restartCase() {
+    if (!window.confirm('要重新開始調查嗎？這台瀏覽器的案件進度會清除。')) return;
+    if (!caseProgress.clear()) {
+        showSaveStatus('無法清除這台瀏覽器的案件進度。');
+        return;
+    }
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    location.reload();
+}
+
+window.addEventListener('pagehide', flushProgress);
 
 // 讀檔：把存檔倒回 state，成功回傳 true。
 //
-// 存檔是學生端寫上去的，安全規則管得住「能改哪些欄位」但管不住「裡面裝什麼」，
-// 所以這裡一律當成不可信的資料在處理：認不得的 id 一個個丟掉、
+// 瀏覽器資料一律當成不可信的資料處理：認不得的 id 一個個丟掉、
 // 格式不對就整份放棄從頭開始。寧可讓學生重玩，也不能卡在白畫面。
 function restoreProgress(p) {
     if (!p || p.v !== SAVE_VERSION) return false;
@@ -1068,7 +1067,7 @@ function renderScene(id) {
     // 第一次進場講開場白；之後再回來改講 introBack，才不會一直重講「快來調查吧」
     const first = !visitedScenes.has(id);
     visitedScenes.add(id);
-    say(txt(first ? scene.intro : (scene.introBack || scene.intro)) || '點擊場景中的東西開始調查。');
+    say(txt(first ? scene.intro : (scene.introBack || scene.intro)) || '點選場景中的物件，開始調查。');
     saveProgress();
 }
 
@@ -1089,7 +1088,7 @@ function refreshSceneAccess() {
     if (CASE.hints?.length) {
         const hint = document.createElement('button');
         hint.type = 'button';
-        hint.textContent = `向${CASE.assistantName || '助手'}求提示`;
+        hint.textContent = `請${CASE.assistantName || '助手'}給提示`;
         hint.addEventListener('click', showAssistantHint);
         body.append(hint);
     }
@@ -1109,7 +1108,7 @@ function refreshSceneAccess() {
                 state.storedOrder.push(o.id);
                 delete objPositions[o.id];
                 const clueMessage = collectObjectClues(o);
-                say(`🎒 ${o.name}收進物品欄了。${objectUsesOf(o.id).length ? '選取物品，再點場景中的用途位置。' : (txt(o.after) || '可在下方查看。')}${clueMessage}`);
+                say(`🎒 ${o.name}收進物品欄了。${objectUsesOf(o.id).length ? '選取物品，再點場景中要使用的位置。' : (txt(o.after) || '可在下方查看。')}${clueMessage}`);
                 refreshHud(); renderInteractives(); refreshSceneAccess(); saveProgress();
             });
             body.append(collect);
@@ -1684,7 +1683,7 @@ function onObjUp() {
         const partner = partnerOf(o.id);
         say((partner && state.stored.has(partner.id)
             ? `🎒 ${o.name}收進物品欄了。${partner.name}也在裡面 —— 點其中一個就能把它們裝起來。`
-            : `🎒 ${o.name}收進物品欄了。${objectUsesOf(o.id).length ? '點下方圖示選取，再點場景中的用途位置。' : '點下方的圖示隨時查看。'}`) + clueMessage);
+            : `🎒 ${o.name}收進物品欄了。${objectUsesOf(o.id).length ? '點下方圖示選取，再點場景中要使用的位置。' : '點下方的圖示隨時查看。'}`) + clueMessage);
         refreshHud();
         renderInteractives();
         refreshSceneAccess();
@@ -1764,11 +1763,11 @@ function onHotspot(h) {
         return;
     }
     setZoom(null);                                     // 放大鈕永遠只跟著「現在這一則」說明
-    if (isHidden(h)) { say('那個東西你還沒找到。'); return; }   // 從道具欄繞過來的也擋一下
+    if (isHidden(h)) { say('還沒找到需要的物品，先到現場找找吧。'); return; }   // 從道具欄繞過來的也擋一下
 
     // 需要某條線索才知道要做什麼
     if (h.needsClue && !hasClue(h.needsClue) && !state.examined.has(h.id)) {
-        say(txt(h.lockedClue) || '你還不知道該從哪裡下手。');
+        say(txt(h.lockedClue) || '先找出相關線索，再回來試試。');
         return;
     }
     // 需要道具
@@ -1781,7 +1780,7 @@ function onHotspot(h) {
         return;
     }
     if (h.requiresUse && ![].concat(h.requiresUse).every(id => isObjectUsed(id, h.id))) {
-        say(txt(h.lockedUse) || '選取物品欄裡的實物，再點場景中對應的位置使用。');
+        say(txt(h.lockedUse) || '選取物品欄中的道具，再點場景中要使用的位置。');
         return;
     }
     if (h.goto) { transitionTo(h.goto); return; }
@@ -2308,7 +2307,7 @@ function accuse(s) {
     closePanel();
     state.misjudge++;
     saveProgress();
-    say(`❌ 不對喔 —— ${s.wrong}`);
+    say(`❌ 再比對一次證據：${s.wrong}`);
 
     // 誤判用完就強制結案 —— 沒抓到人也要有結局，不能讓人卡在那裡重試到放棄。
     // 沒宣告 misjudgeLimit 的案件（黃金貓頭鷹）永遠不會走到這裡，行為跟以前一樣。
@@ -2412,12 +2411,12 @@ function showEnding() {
         panel.addChild(body);
         panel.addChild(mkButton({
             label: '🔁 再查一次', x: box.cx - 200, y: btnY, w: 180, h: 44,
-            onClick: workshopSkin ? closePanel : () => location.reload(),
+            onClick: restartCase,
         }));
         panel.addChild(mkButton({
-            label: '回線索座', x: box.cx + 20, y: btnY, w: 180, h: 44,
+            label: '回遊戲選單', x: box.cx + 20, y: btnY, w: 180, h: 44,
             color: COL.mint, textColor: 0xffffff,
-            onClick: () => { document.querySelector('.game-bar .back-link')?.click(); },
+            onClick: () => { container.querySelector('.game-return[href]')?.click(); },
         }));
     });
 }
@@ -2439,8 +2438,7 @@ function showBrief() {
 // ---- 開場 ----
 // 有讀得回來的存檔就接續上次（跳過案件簡報，直接回到現場），
 // 沒有或壞掉就當新遊戲，照原本的流程走。
-const sess = window.DETECTIVE_SESSION;
-const resumed = restoreProgress(sess?.progress);
+const resumed = restoreProgress(caseProgress.progress);
 const firstScene = resumed ? state.scene : CASE.startScene;
 
 // 上面已經照存檔預載過一次，這裡通常立刻 resolve。但存檔如果被判定壞掉、
@@ -2450,18 +2448,15 @@ await ensureSceneLoaded(CASE, firstScene);
 
 renderScene(firstScene);
 refreshHud();
+const restartButton = document.getElementById('detectiveRestart');
+if (restartButton) {
+    restartButton.addEventListener('click', restartCase);
+    restartButton.hidden = false;
+}
 
 if (resumed) {
-    // 蓋掉 renderScene 剛講的 introBack，改成講「接續上次」，
-    // 老師一眼就能確認讀檔有生效、而且讀到的是正確那一組
-    say(`📁 接續上次的進度${sess?.label ? `（${sess.label}）` : ''}\n`
+    say('📁 接續這台瀏覽器的調查進度。\n'
         + `目前線索 ${state.clues.length}/${CASE.clues.length}，繼續調查吧！`);
 } else {
     showBrief();
-}
-
-// 存檔讀不到時（斷線、碼被刪或過期）遊戲照樣能玩，但這次不會被記錄。
-// 一定要講出來，否則學生玩了一整堂課才發現沒存到。
-if (sess?.saveBlocked) {
-    setTimeout(() => say('⚠️ 連不上進度伺服器 —— 這次玩的內容不會被記錄下來，請先告訴老師。'), 5000);
 }

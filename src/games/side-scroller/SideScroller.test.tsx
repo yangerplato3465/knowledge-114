@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { ThemeProvider } from '../../features/theme/ThemeProvider';
 import { SideScroller } from './SideScroller';
 import { createSideScroller, type SceneStatus, type SideScrollerScene } from './scene';
 import { toggleColor } from './model';
@@ -21,16 +20,16 @@ it('開始入口只在巡覽中央，功能列只接受點擊且焦點回遊戲�
     created.setMode = vi.fn(mode => onStatus({ mode, paused: false, completed: false, checkpoint: 0, falls: 0, lap: 1, color: null, collectedGems: [] }));
     return created;
   });
-  render(<ThemeProvider><SideScroller /></ThemeProvider>);
+  render(<SideScroller />);
   await act(async () => {});
   fireEvent.click(screen.getByRole('button', { name: '先看世界' }));
-  expect(screen.getByRole('link', { name: '← 回冒險座' }).getAttribute('href')).toBe('/pages/activities.html#games');
+  expect(screen.getByRole('link', { name: '回遊戲選單' }).getAttribute('href')).toBe('/#games');
   expect(screen.getByRole('button', { name: '世界巡覽' }).getAttribute('aria-pressed')).toBe('true');
   expect(screen.getByRole('button', { name: '跳躍' }).hasAttribute('disabled')).toBe(true);
   expect(screen.queryByRole('button', { name: '向左移動' })).toBeNull();
   const actions = screen.getByRole('group', { name: '場景功能' });
   expect(within(actions).queryByRole('button', { name: '開始冒險' })).toBeNull();
-  expect(within(actions).queryByRole('link', { name: '回冒險座' })).toBeNull();
+  expect(within(actions).getByRole('link', { name: '回遊戲選單' }).tabIndex).toBe(0);
   fireEvent.click(within(actions).getByRole('button', { name: '關閉音樂' }));
   expect(within(actions).getByRole('button', { name: '開啟音樂' }).getAttribute('aria-pressed')).toBe('false');
   fireEvent.click(within(actions).getByRole('button', { name: '關閉音效' }));
@@ -64,7 +63,7 @@ it('兩按鈕可同時開啟紫色並獨立關閉；重看手冊只凍結場景�
     created.setMode = vi.fn(mode => { status = { ...status, mode, paused: false }; onStatus(status); });
     return created;
   });
-  render(<ThemeProvider><SideScroller /></ThemeProvider>); await act(async () => {});
+  render(<SideScroller />); await act(async () => {});
   fireEvent.click(screen.getByRole('button', { name: '先看世界' }));
   const red = screen.getByRole('button', { name: '紅燈' }), blue = screen.getByRole('button', { name: '藍燈' });
   expect(red.getAttribute('aria-pressed')).toBe('false'); expect(blue.getAttribute('aria-pressed')).toBe('false');
@@ -74,7 +73,7 @@ it('兩按鈕可同時開啟紫色並獨立關閉；重看手冊只凍結場景�
   });
   expect(created.toggleColor).toHaveBeenCalledTimes(2);
   expect(red.getAttribute('aria-pressed')).toBe('true'); expect(blue.getAttribute('aria-pressed')).toBe('true');
-  expect(screen.getByRole('status').textContent).toContain('紅＋藍開啟 · 紫色地板實體');
+  expect(screen.getByRole('status').textContent).toContain('紅＋藍開啟 · 紫色地板可踩');
   fireEvent.click(blue, { detail: 1 }); expect(created.toggleColor).toHaveBeenCalledTimes(2);
   expect(document.activeElement).toBe(screen.getByRole('region', { name: '橫向遊戲世界' }));
   fireEvent.click(red); expect(red.getAttribute('aria-pressed')).toBe('false'); expect(blue.getAttribute('aria-pressed')).toBe('true');
@@ -88,7 +87,7 @@ it('兩按鈕可同時開啟紫色並獨立關閉；重看手冊只凍結場景�
 it('離場會取消載入；延遲完成的舊場景必須銷毀', async () => {
   let resolve!: (scene: SideScrollerScene) => void;
   vi.mocked(createSideScroller).mockImplementation(() => new Promise(done => { resolve = done; }));
-  const view = render(<ThemeProvider><SideScroller /></ThemeProvider>);
+  const view = render(<SideScroller />);
   const signal = vi.mocked(createSideScroller).mock.calls[0][1];
   view.unmount(); expect(signal.aborted).toBe(true);
   const created = fakeScene();
@@ -97,7 +96,7 @@ it('離場會取消載入；延遲完成的舊場景必須銷毀', async () => {
 });
 it('開場四頁手冊阻止跑道前進，可依序看完障礙教學，開始後可重看並返回', async () => {
   const created = fakeScene(); vi.mocked(createSideScroller).mockResolvedValue(created);
-  render(<ThemeProvider><SideScroller /></ThemeProvider>); await act(async () => {});
+  render(<SideScroller />); await act(async () => {});
   const manual = screen.getByRole('dialog');
   expect(created.setTutorial).toHaveBeenLastCalledWith(true);
   expect(screen.getByRole('heading', { name: '歡迎來到魔法禁書庫' })).toBeTruthy();
@@ -106,7 +105,7 @@ it('開場四頁手冊阻止跑道前進，可依序看完障礙教學，開始�
   fireEvent.keyDown(manual, { key: 'ArrowRight' });
   expect(screen.getByRole('heading', { name: '兩盞燈，一起亮' })).toBeTruthy();
   fireEvent.keyDown(manual, { key: 'ArrowRight' });
-  expect(screen.getByRole('heading', { name: '淡化方塊，選擇岔路' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: '穿過方塊，探索岔路' })).toBeTruthy();
   expect(screen.getByText('旅人手冊 · 4 / 4')).toBeTruthy();
   const buttons = screen.getAllByRole('button', { name: '開始冒險' }); fireEvent.click(buttons.at(-1)!);
   expect(screen.queryByRole('dialog')).toBeNull(); expect(created.setTutorial).toHaveBeenLastCalledWith(false);
@@ -123,7 +122,7 @@ it('預設零星，從三星書架選書會取消過期載入', async () => {
   let resolveIntro!: (scene: SideScrollerScene) => void;
   const intro = fakeScene(), challenge = fakeScene();
   vi.mocked(createSideScroller).mockImplementation((_host, _signal, _onStatus, level) => level?.difficulty === 0 ? new Promise(done => { resolveIntro = done; }) : Promise.resolve(challenge));
-  render(<ThemeProvider><SideScroller /></ThemeProvider>);
+  render(<SideScroller />);
   const firstSignal = vi.mocked(createSideScroller).mock.calls[0][1];
   expect(vi.mocked(createSideScroller).mock.calls[0][3]?.difficulty).toBe(0);
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: /3 星關卡/ })); });
@@ -138,29 +137,29 @@ it('預設零星，從三星書架選書會取消過期載入', async () => {
   expect(intro.destroy).toHaveBeenCalledOnce(); expect(challenge.destroy).not.toHaveBeenCalled();
   expect(challenge.setTutorial).toHaveBeenLastCalledWith(false);
 });
-it.each(['preview', 'play'] as const)('關閉手冊至 %s 時先置中並交還焦點，再放行跑道', async mode => {
+it.each(['preview', 'play'] as const)('關閉手冊至 %s 時先交還焦點，再放行跑道', async mode => {
   const created = fakeScene(), order: string[] = [];
   vi.mocked(createSideScroller).mockResolvedValue(created);
-  render(<ThemeProvider><SideScroller /></ThemeProvider>); await act(async () => {});
+  render(<SideScroller />); await act(async () => {});
   const stage = screen.getByRole('region', { name: '橫向遊戲世界' });
-  stage.scrollIntoView = vi.fn(() => order.push('center'));
+  stage.scrollIntoView = vi.fn();
   created.setMode = vi.fn(() => { expect(document.activeElement).toBe(stage); order.push('start'); });
   created.setTutorial = vi.fn(open => { if (!open) { expect(document.activeElement).toBe(stage); order.push('release'); } });
   if (mode === 'play') fireEvent.click(screen.getByRole('button', { name: '前往第 4 頁' }));
   fireEvent.click(screen.getByRole('button', { name: mode === 'preview' ? '先看世界' : '開始冒險' }));
-  expect(stage.scrollIntoView).toHaveBeenCalledWith({ behavior: 'instant', block: 'center', inline: 'nearest' });
-  expect(order).toEqual(mode === 'play' ? ['center', 'start', 'release'] : ['center', 'release']);
+  expect(stage.scrollIntoView).not.toHaveBeenCalled();
+  expect(order).toEqual(mode === 'play' ? ['start', 'release'] : ['release']);
   expect(document.activeElement).toBe(stage);
 });
-it('巡覽開始前先置中，跌落重生不顯示開始入口；切換難度仍自動巡覽並交還焦點', async () => {
+it('巡覽開始前先交還焦點，跌落重生不顯示開始入口；切換難度仍自動巡覽', async () => {
   const created = fakeScene(); let emit!: (status: SceneStatus) => void;
   vi.mocked(createSideScroller).mockImplementation(async (_host, _signal, onStatus) => { emit = onStatus; return created; });
-  render(<ThemeProvider><SideScroller /></ThemeProvider>); await act(async () => {});
+  render(<SideScroller />); await act(async () => {});
   fireEvent.click(screen.getByRole('button', { name: '先看世界' }));
   const stage = screen.getByRole('region', { name: '橫向遊戲世界' });
   stage.scrollIntoView = vi.fn();
   created.setMode = vi.fn(mode => {
-    expect(stage.scrollIntoView).toHaveBeenCalledOnce(); expect(document.activeElement).toBe(stage);
+    expect(stage.scrollIntoView).not.toHaveBeenCalled(); expect(document.activeElement).toBe(stage);
     emit({ mode, paused: false, completed: false, checkpoint: 0, falls: 0, lap: 1, color: null, collectedGems: [] });
   });
   fireEvent.click(screen.getByRole('button', { name: '開始冒險' }));
@@ -174,7 +173,7 @@ it('巡覽開始前先置中，跌落重生不顯示開始入口；切換難度�
 });
 it('一星書架提供五條路線，選書後才切換場景，原高難度保留三星', async () => {
   const created = fakeScene(); vi.mocked(createSideScroller).mockResolvedValue(created);
-  render(<ThemeProvider><SideScroller /></ThemeProvider>); await act(async () => {});
+  render(<SideScroller />); await act(async () => {});
   fireEvent.click(screen.getByRole('button', { name: '先看世界' }));
   expect(screen.getByRole('button', { name: /4 星關卡/ })).toBeTruthy();
   expect(screen.getByRole('button', { name: /3 星關卡/ })).toBeTruthy();
@@ -192,7 +191,7 @@ it('一星書架提供五條路線，選書後才切換場景，原高難度保�
 });
 it('提供0至5星六個難度，可從二星書架選不同的同級路線', async () => {
   const created = fakeScene(); vi.mocked(createSideScroller).mockResolvedValue(created);
-  render(<ThemeProvider><SideScroller /></ThemeProvider>); await act(async () => {});
+  render(<SideScroller />); await act(async () => {});
   fireEvent.click(screen.getByRole('button', { name: '先看世界' }));
   for (const stars of [0, 1, 2, 3, 4, 5]) expect(screen.getByRole('button', { name: new RegExp(`${stars} 星關卡`) })).toBeTruthy();
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: /2 星關卡/ })); });
@@ -211,7 +210,7 @@ it('三星第四本通關後可切到第五本，入口仍顯示原三星名稱'
     emit = onStatus;
     return fakeScene();
   });
-  render(<ThemeProvider><SideScroller /></ThemeProvider>); await act(async () => {});
+  render(<SideScroller />); await act(async () => {});
   fireEvent.click(screen.getByRole('button', { name: '先看世界' }));
   fireEvent.click(screen.getByRole('button', { name: /3 星關卡/ }));
   const shelf = screen.getByRole('dialog', { name: '3 星書架' });
@@ -231,7 +230,7 @@ it('書架凍結正在遊玩的跑道；返回不重啟，完成後可直接換�
     created.setMode = vi.fn(mode => onStatus({ mode, paused: false, completed: false, checkpoint: 0, falls: 0, lap: 1, color: null, collectedGems: [] }));
     return created;
   });
-  render(<ThemeProvider><SideScroller /></ThemeProvider>); await act(async () => {});
+  render(<SideScroller />); await act(async () => {});
   fireEvent.click(screen.getByRole('button', { name: '先看世界' }));
   fireEvent.click(screen.getByRole('button', { name: /1 星關卡/ }));
   await act(async () => { fireEvent.click(within(screen.getByRole('dialog', { name: '1 星書架' })).getByRole('button', { name: /斷頁橋/ })); });
@@ -252,7 +251,7 @@ it('書架凍結正在遊玩的跑道；返回不重啟，完成後可直接換�
 });
 it.each([[4, '石橋岔路'], [5, '燈牆連跳']] as const)('選 %i 星 %s 直接巡覽，不強制重看手冊；手動開啟仍有四頁', async (difficulty, name) => {
   const created = fakeScene(); vi.mocked(createSideScroller).mockResolvedValue(created);
-  render(<ThemeProvider><SideScroller /></ThemeProvider>); await act(async () => {});
+  render(<SideScroller />); await act(async () => {});
   fireEvent.click(screen.getByRole('button', { name: '先看世界' }));
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: `${difficulty} 星關卡：${name}` })); });
   expect(vi.mocked(createSideScroller).mock.calls.at(-1)?.[3]?.difficulty).toBe(difficulty);
@@ -261,9 +260,9 @@ it.each([[4, '石橋岔路'], [5, '燈牆連跳']] as const)('選 %i 星 %s 直�
   fireEvent.click(screen.getByRole('button', { name: '玩法手冊' }));
   expect(screen.getByRole('heading', { name: '歡迎來到魔法禁書庫' })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: '前往第 4 頁' }));
-  expect(screen.getByRole('heading', { name: '淡化方塊，選擇岔路' })).toBeTruthy();
-  expect(screen.getByText(/點亮同色燈就能穿過/)).toBeTruthy();
-  expect(screen.getByText(/沒點對顏色，撞上就會掉落/)).toBeTruthy();
+  expect(screen.getByRole('heading', { name: '穿過方塊，探索岔路' })).toBeTruthy();
+  expect(screen.getByText(/讓燈光變成相同顏色，就能穿過/)).toBeTruthy();
+  expect(screen.getByText(/光色不同，撞上方塊就會掉落/)).toBeTruthy();
   expect(screen.getByText(/兩條路都通往出口/)).toBeTruthy();
   fireEvent.click(screen.getAllByRole('button', { name: '開始冒險' }).at(-1)!);
   expect(created.setTutorial).toHaveBeenLastCalledWith(false); expect(created.setMode).toHaveBeenLastCalledWith('play');
@@ -272,7 +271,7 @@ it.each([[4, '石橋岔路'], [5, '燈牆連跳']] as const)('選 %i 星 %s 直�
 it('四種寶石收藏同步收集狀態，切關清空；手冊每頁皆不介紹彩蛋', async () => {
   let emit!: (status: SceneStatus) => void;
   vi.mocked(createSideScroller).mockImplementation(async (_host, _signal, onStatus) => { emit = onStatus; return fakeScene(); });
-  render(<ThemeProvider><SideScroller /></ThemeProvider>); await act(async () => {});
+  render(<SideScroller />); await act(async () => {});
   for (let page = 0; page < 4; page++) {
     expect(screen.getByRole('dialog').textContent).not.toMatch(/寶石|收集|蒐集/);
     expect(document.querySelector('#ss-manual-body')!.textContent!.length).toBeLessThan(70);
@@ -292,7 +291,7 @@ it('四種寶石收藏同步收集狀態，切關清空；手冊每頁皆不介�
 });
 it('六個關卡選項只顯示難度與名稱，畫面及輔助科技名稱都不包含秒數', async () => {
   vi.mocked(createSideScroller).mockResolvedValue(fakeScene());
-  render(<ThemeProvider><SideScroller /></ThemeProvider>); await act(async () => {});
+  render(<SideScroller />); await act(async () => {});
   fireEvent.click(screen.getByRole('button', { name: '先看世界' }));
   const menu = screen.getByRole('group', { name: '關卡難度' });
   const buttons = within(menu).getAllByRole('button');
@@ -313,7 +312,7 @@ it('三個觸控區依序為跳躍、紅燈、藍燈；多指切燈不會放開�
     created.setMode = vi.fn(mode => onStatus({ mode, paused: false, completed: false, checkpoint: 0, falls: 0, lap: 1, color: null, collectedGems: [] }));
     return created;
   });
-  render(<ThemeProvider><SideScroller /></ThemeProvider>); await act(async () => {});
+  render(<SideScroller />); await act(async () => {});
   fireEvent.click(screen.getByRole('button', { name: '先看世界' }));
   fireEvent.click(screen.getByRole('button', { name: '開始冒險' }));
   const jump = screen.getByRole('button', { name: '跳躍' }), red = screen.getByRole('button', { name: '紅燈' }), blue = screen.getByRole('button', { name: '藍燈' });

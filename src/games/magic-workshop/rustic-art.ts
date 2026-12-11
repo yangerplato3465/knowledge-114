@@ -29,15 +29,5 @@ export const RUSTIC_ART = {
       0.80469
     ],
     "size": 128
-  },
-  "exit-fullscreen": {
-    "file": "exit-fullscreen-v2.webp",
-    "bounds": [
-      0.29167,
-      0.30208,
-      0.69792,
-      0.6875
-    ],
-    "size": 96
   }
 } as const;

@@ -12,9 +12,6 @@
 .material-action { text-decoration: none; display: inline-flex; align-items: center; }
 .material-field { margin: 24px 0; }
 .material-field > label { display: block; margin-bottom: 8px; }
-.materials input[type="password"] { width: 100%; min-height: 48px; padding: 12px; border: 2px solid var(--border-strong); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; }
-.material-hint { font-size: .875rem; color: var(--ink-soft); }
-.material-remember { min-height: 44px; display: flex !important; align-items: center; gap: 10px; font-size: .875rem; }
 .material-drop { width: 100%; border-style: dashed !important; padding: 24px !important; }
 .material-drop.dragging { border-color: var(--primary); background: var(--surface-2); }
 .materials input[type="file"] { display: block; width: 100%; margin-top: 12px; font: inherit; }
@@ -27,4 +24,21 @@
 .material-toolbar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; align-items: center; }
 .material-toolbar h2 { margin: 0; font-size: 1.15rem; }
 @media (max-width: 600px) { .material-row { padding: 12px; gap: 10px; } .materials button, .material-action { padding: 8px 12px; } }
+}
+.forest-site .materials.downloads { max-width:1060px; border:1px solid var(--border-strong); border-radius:26px; background:linear-gradient(145deg,var(--surface),var(--surface-2)); }
+.downloads-intro { display:flex; align-items:center; gap:24px; margin-bottom:28px; }
+.downloads-intro>.forest-object { flex:none; width:112px; height:112px; }
+.downloads-intro p { color:var(--ink-soft); margin:8px 0 0; }
+.downloads-intro .page-kicker { margin:0 0 6px; color:var(--primary-strong); }
+.downloads>.material-toolbar { padding-top:20px; border-top:1px solid var(--border-strong); }
+.material-entry { --entry-art-size:72px; }
+.material-entry .forest-entry-title { font-size:1rem; }
+@media (max-width:680px) {
+  .forest-site .materials.downloads { padding:22px 14px; }
+  .downloads-intro { align-items:flex-start; gap:12px; }
+  .downloads-intro>.forest-object { width:64px; height:64px; }
+  .downloads-intro h1 { font-size:1.6rem; }
+  .downloads-intro p { font-size:.9rem; }
+  .downloads>.material-toolbar { align-items:flex-start; }
+  .downloads>.material-toolbar h2 { font-size:1rem; }
 }

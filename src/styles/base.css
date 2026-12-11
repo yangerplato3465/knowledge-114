@@ -1,7 +1,5 @@
 /* Shared UI foundation. Palette remains in assets/css/theme.css. */
-:root { --ui-font: 'Noto Sans TC', system-ui, sans-serif; color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; } }
+:root { --ui-font: 'Noto Sans TC', system-ui, sans-serif; }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 24px; }
 body { margin: 0; display: block; padding: 24px clamp(16px, 3vw, 40px) 40px; background: var(--bg); color: var(--ink); font: 16px/1.7 var(--ui-font); }
@@ -26,7 +24,6 @@ h1 { font-size: clamp(1.8rem, 3vw, 2.4rem); line-height: 1.4; margin: 0; letter-
 .site-brand { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; text-decoration: none; }
 .site-brand strong { display: block; font-size: 1rem; letter-spacing: .025em; }.site-brand small { display: block; color: var(--ink-soft); font-size: .7rem; }
 .brand-mark { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border-strong); background: var(--surface); border-radius: 14px; }
-.site-header .theme-select { margin-left: auto; }
 .skip-link { position: fixed; top: -100px; left: 16px; padding: 12px 20px; background: var(--surface); border-radius: 12px; z-index: 2000; }.skip-link:focus { top: 12px; }
 .hub-card { width: 820px; max-width: 100%; margin: auto; padding: clamp(24px, 4vw, 48px); border: 1px solid var(--border); border-radius: 28px; background: var(--surface); box-shadow: 0 8px 32px var(--shadow); }
 .page-kicker { display: flex; align-items: center; gap: 10px; color: var(--ink-soft); font-size: .8rem; font-weight: 600; margin: 0 0 14px; }
@@ -50,4 +47,4 @@ h1 { font-size: clamp(1.8rem, 3vw, 2.4rem); line-height: 1.4; margin: 0; letter-
 .site-footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-soft); text-decoration: none; }
 .site-footer a:hover { text-decoration: underline; }
 .version-label { white-space: nowrap; font-variant-numeric: tabular-nums; }
-@media (max-width: 680px) { .public-header .site-brand { order: 0; }.public-header .theme-select { order: 1; margin-left: auto; }.public-nav { order: 2; width: 100%; justify-content: flex-end; gap: 8px; margin: 0; padding-top: 8px; border-top: 1px solid var(--border); }.public-nav a { flex: 1; }.site-footer { margin-top: 8px; }.site-footer > div { margin-left: auto; } }
+@media (max-width: 680px) { .public-nav { width: 100%; justify-content: flex-end; gap: 8px; margin: 0; padding-top: 8px; border-top: 1px solid var(--border); }.public-nav a { flex: 1; }.site-footer { margin-top: 8px; }.site-footer > div { margin-left: auto; } }

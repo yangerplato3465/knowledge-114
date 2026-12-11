@@ -1,46 +1,386 @@
-.home-page { min-height:calc(100dvh - 28px); display:flex; flex-direction:column; }
-.learning-home { width:100%; max-width:1240px; margin:auto; flex:1; }
-.home-hero { position:relative; isolation:isolate; min-height:620px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); align-items:center; gap:clamp(24px,4vw,64px); }
-.home-landscape { position:absolute; z-index:-1; inset:-40px calc(-1 * var(--site-gutter)) -40px; pointer-events:none; mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(transparent,#000 28%,#000 70%,transparent); mask-composite:intersect; opacity:.6; }
-.home-landscape img { width:100%; height:100%; object-fit:cover; }
-.hero-copy { padding:24px 0 0; }
-.home-eyebrow { color:var(--primary-strong); font-size:.85rem; letter-spacing:.12em; }
-.forest-site .home-hero h1 { font-weight:750; font-size:clamp(2.1rem,3.6vw,3.4rem); line-height:1.4; font-family:inherit; }
-.home-hero h1 span { color:var(--primary-strong); }
-.hero-description { margin:20px 0 8px; color:var(--ink-soft); line-height:1.9; }
-.hero-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:clamp(10px,2vw,24px); }
-.world-portal { display:flex; flex-direction:column; align-items:center; min-width:0; padding:10px 4px 16px; border-radius:28px; text-align:center; text-decoration:none; }
-.portal-art { position:relative; display:block; width:min(100%,270px); height:180px; overflow:hidden; }
-.portal-art img { position:absolute; left:50%; top:-45px; width:300px; height:300px; transform:translateX(-50%); transition:transform .3s; }
-.world-portal-activities .portal-art img { top:-68px; }
-.world-portal:hover .portal-art img,.world-portal:focus-visible .portal-art img { transform:translate(-50%,-8px) rotate(-3deg); }
-.world-portal small { display:block; color:var(--ink-soft); font-size:.95rem; }
-.world-portal strong { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:52px; max-width:100%; padding:10px 18px; border-radius:999px; background:var(--primary-strong); color:var(--on-primary); font-size:1.05rem; white-space:nowrap; box-shadow:0 5px 14px var(--primary-shadow); }
-.milo-stage-placeholder { height:202px; }
-
-.home-note { text-align:center; color:var(--ink-soft); margin:18px 0; }
-:root[data-theme=dark] .home-landscape { opacity:.14; }
-@media(prefers-color-scheme:dark) { :root:not([data-theme=light]) .home-landscape { opacity:.14; } }
-@media(max-width:760px) {
- .home-hero { grid-template-columns:1fr; gap:0; min-height:0; }
- .hero-copy { padding:22px 0 0; }
- .forest-site .home-hero h1 { font-size:clamp(2rem,7vw,2.8rem); }
- .hero-description { margin:16px 0 4px; font-size:.94rem; }
- .milo-stage-placeholder { height:185px; }
- .hero-actions { gap:12px; padding-bottom:20px; }
- .portal-art { height:145px; }
- .portal-art img { width:230px; height:230px; top:-34px; }
- .world-portal-activities .portal-art img { top:-49px; }
- .world-portal small { font-size:.85rem; }
- .world-portal strong { min-height:46px; font-size:.88rem; gap:6px; padding:9px 12px; }
- .home-note { font-size:.78rem; margin:10px 0; }
+/* The lobby keeps its navigation in view while the map fills the viewport. */
+@font-face {
+  font-family: "Guild Lettering";
+  src: url("../../assets/fonts/site/guild-lettering.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
 }
-@media(max-width:380px) {
- .forest-site .home-hero h1 { font-size:1.7rem; line-height:1.35; }
- .hero-actions { grid-template-columns:1fr; }
- .world-portal { flex-direction:row; gap:4px; padding:0 8px; }
- .portal-art { flex:none; width:84px; height:96px; }
- .portal-art img { width:160px; height:160px; top:-28px; }
- .world-portal-activities .portal-art img { top:-38px; }
- .world-portal strong { font-size:.9rem; padding:8px; }
+
+body.index-site {
+  margin: 0;
+  background: #152d31;
+  font: 400 1rem/1.55 system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+
+@font-face {
+  font-family: "Guild Handwriting";
+  src: url("../../assets/fonts/site/guild-handwriting.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.home-page,
+.home-page * { box-sizing: border-box; }
+
+.home-page {
+  --lobby-ink: #fff1cb;
+  --gutter: 20px;
+  --board-font: "Guild Lettering", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --board-heading-font: "Guild Handwriting", var(--board-font);
+  --wood-edge: #42251e;
+  --wood-dark: #4e3024;
+  --map-shade: .2;
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 100svh;
+  min-height: 100dvh;
+  color: var(--lobby-ink);
+}
+
+@media (prefers-color-scheme: dark) {
+  .home-page {
+    --wood-edge: #35221f;
+    --wood-dark: #38261f;
+    --map-shade: .41;
+  }
+}
+
+.home-page :focus-visible {
+  outline: 3px solid #ffe6a0;
+  outline-offset: 3px;
+}
+
+.home-page .skip-link {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  left: 8px;
+  padding: 8px 12px;
+  background: #142525;
+  color: var(--lobby-ink);
+  transform: translateY(-150%);
+}
+
+.home-page .skip-link:focus { transform: none; }
+
+.index-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 max(var(--gutter), env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) 0;
+}
+
+.version-label {
+  color: var(--lobby-ink);
+  font: 500 .75rem/1.5 ui-monospace, monospace;
+  text-shadow: 1px 1px 2px #162320;
+}
+
+.learning-home {
+  --lobby-left: max(18px, env(safe-area-inset-left));
+  --lobby-right: max(18px, env(safe-area-inset-right));
+  --lobby-vertical-space: 80px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: max(28px, env(safe-area-inset-top)) var(--lobby-right) 20px var(--lobby-left);
+}
+
+.learning-home:focus { outline: none; }
+
+.lobby-map,
+.lobby-map::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lobby-map {
+  z-index: -1;
+}
+
+.lobby-map img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.lobby-map::after {
+  content: "";
+  background:
+    linear-gradient(180deg, #0c1b2f39, transparent 22% 80%, #0c1b2f49),
+    radial-gradient(ellipse at center, rgb(10 18 22 / var(--map-shade)), rgb(10 18 22 / calc(var(--map-shade) * .48)) 74%);
+}
+
+.lobby-board {
+  --frame-edge: clamp(14px, 2.6vw, 28px);
+  position: relative;
+  width: min(100%, 752px, calc((100dvh - 78px) * .95));
+  margin-top: 18px;
+  padding: 0 clamp(8px, 2vw, 20px) 18px;
+  border: var(--frame-edge) solid var(--wood-edge);
+  border-image: var(--board-frame) 17% 10% 16% fill;
+  background: var(--wood-dark) padding-box;
+  filter: drop-shadow(0 13px 14px #07171b92);
+}
+
+.lobby-board::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  backdrop-filter: brightness(1.32);
+  content: "";
+  pointer-events: none;
+}
+
+.lobby-title {
+  position: relative;
+  width: min(100%, 520px);
+  margin: calc(-16px - var(--frame-edge)) auto 18px;
+  padding: 12px 12px 10px;
+  border: 8px solid transparent;
+  background: var(--title-plaque) center / 100% 100% border-box no-repeat, #d49860 padding-box;
+  filter: drop-shadow(0 3px 1px #261810b3);
+}
+
+.lobby-title img {
+  display: block;
+  width: min(94%, var(--inscription-width, 468px));
+  height: auto;
+  margin-inline: auto;
+  filter: drop-shadow(0 1px #e5ad64);
+}
+
+.lobby-entries {
+  --entry-columns: 2;
+  --entry-gap: clamp(8px, 1.4vw, 16px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--entry-gap);
+}
+
+.lobby-entry {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  flex: 0 0 calc((100% - (var(--entry-columns) - 1) * var(--entry-gap)) / var(--entry-columns));
+  min-width: 0;
+  aspect-ratio: var(--paper-ratio);
+  color: #3e281c;
+  font-family: var(--board-font);
+  text-align: center;
+  text-decoration: none;
+}
+
+.notice-sheet {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  display: grid;
+  /* Keep transparent atlas padding from extending the page past the board. */
+  overflow: clip;
+  overflow-clip-margin: 16px;
+  filter: var(--notice-shadow, drop-shadow(1px 3px 0 #211208a6));
+  pointer-events: none;
+}
+
+.notice-face {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  gap: clamp(3px, 3cqw, 8px);
+  padding: 6% 8%;
+}
+
+.notice-atlas {
+  display: none;
+  position: absolute;
+  z-index: -1;
+  background-position: 0 0;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.notice-sheet::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background: var(--parchment) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.lobby-entry-world {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.lobby-entry-teacher-tools .notice-face {
+  flex-direction: row-reverse;
+  gap: clamp(7px, 5cqw, 15px);
+}
+
+.lobby-entry-teacher-tools .notice-copy strong {
+  inline-size: 2.1em;
+  word-break: break-all;
+  text-align: start;
+}
+
+@media (prefers-color-scheme: dark) {
+  .notice-sheet::before, .notice-atlas { filter: brightness(.94); }
+}
+
+.notice-copy strong {
+  display: block;
+  font: 400 clamp(.82rem, 10.5cqw, 1.65rem)/1.15 var(--board-heading-font);
+  letter-spacing: .025em;
+  -webkit-text-stroke: .023em currentColor;
+}
+
+.notice-copy > span {
+  display: block;
+  margin-top: clamp(2px, 2cqw, 4px);
+  color: #5e3f24;
+  font-size: clamp(.68rem, 6.5cqw, .91rem);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.notice-ink {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1em;
+  height: 1em;
+  font-size: clamp(23px, 24cqw, 54px);
+}
+
+.notice-ink i {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
+@media (hover: hover) {
+  .lobby-entry:is(:hover, :focus-visible) {
+    --notice-shadow: drop-shadow(2px 4px 0 #29180bb3) drop-shadow(4px 7px 2px #2112088c);
+    z-index: 2;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lobby-entry[data-paper-turn][data-taking] .notice-sheet { overflow: visible; }
+  .lobby-entry[data-paper-turn]:is(:hover, :focus-visible) {
+    --notice-shadow: drop-shadow(1px 3px 1px #211208a6);
+  }
+  .lobby-entry[data-paper-turn] .notice-sheet::before { display: none; }
+  .lobby-entry[data-paper-turn] .notice-atlas { display: block; }
+}
+
+.lobby-entry:is(:focus-visible, [data-taking]) { z-index: 3; }
+
+.lobby-contents { position: relative; }
+.lobby-board[data-shelf] .lobby-entries { visibility: hidden; }
+
+.lobby-board[data-shelf]::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background: #f2dead url("../../assets/images/site/lobby-parchment-v2.webp") center / cover no-repeat;
+  box-shadow: inset 0 0 16px #77482d63;
+  pointer-events: none;
+}
+
+.lobby-games-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 10px 16px;
+  color: #40271b;
+  font-family: var(--board-font);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lobby-board[data-shelf]::after { animation: lobby-open-paper 260ms ease-out both; }
+  @keyframes lobby-open-paper {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+@media (min-width: 460px) and (orientation: landscape) {
+  .lobby-board {
+    --board-width: min(calc(100vw - var(--lobby-left) - var(--lobby-right)), 752px, calc((100dvh - 76px) * 1.95));
+    --board-height-extra: 85px;
+    /* Fit the scaled card rows and plaque inside the viewport and safe areas. */
+    --board-height: calc(var(--board-width) * .47 + var(--board-height-extra));
+    --board-room-width: calc(100vw - max(5px, env(safe-area-inset-left)) - max(5px, env(safe-area-inset-right)));
+    --board-room-height: calc(100dvh - var(--lobby-vertical-space) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    width: var(--board-width);
+    zoom: clamp(1, min(calc(var(--board-room-width) / var(--board-width)), calc(var(--board-room-height) / var(--board-height))), 1.2);
+  }
+  .lobby-entries { --entry-columns: 3; }
+}
+
+@media (max-width: 480px) {
+  .home-page { --gutter: 12px; }
+  .learning-home {
+    --lobby-left: max(12px, env(safe-area-inset-left));
+    --lobby-right: max(12px, env(safe-area-inset-right));
+  }
+  .lobby-title { margin-bottom: 12px; padding-inline: 4px; border-width: 6px; }
+  .lobby-board { padding-bottom: 12px; }
+}
+
+@media (max-height: 700px) and (orientation: landscape) {
+  .index-foot { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+  .learning-home {
+    --lobby-vertical-space: 36px;
+    padding-block: max(8px, env(safe-area-inset-top)) 6px;
+  }
+  .lobby-board {
+    --frame-edge: clamp(9px, 1.7vw, 16px);
+    --board-height-extra: 66px;
+    margin-top: 14px;
+    padding-bottom: 6px;
+  }
+  .lobby-title {
+    --inscription-width: 420px;
+    margin-block: calc(-20px - var(--frame-edge)) 10px;
+    padding-block: 7px 5px;
+    border-width: 6px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .lobby-board { --board-height-extra: 50px; }
+  .lobby-title { --inscription-width: 320px; margin-bottom: 6px; padding-block: 5px; }
+}
+
+@media (max-height: 360px) and (orientation: landscape) {
+  .learning-home { --lobby-vertical-space: 28px; padding-bottom: 2px; }
+  .lobby-board { --board-height-extra: 36px; }
+  .version-label { line-height: 1.15; }
+  .lobby-title { --inscription-width: 230px; margin-bottom: 4px; padding-block: 3px; border-width: 5px; }
+}
+
+@supports not (zoom: calc(120px / 100px)) {
+  @media (min-width: 940px) and (min-height: 560px) and (orientation: landscape) {
+    .lobby-board { zoom: 1.2; }
+  }
 }

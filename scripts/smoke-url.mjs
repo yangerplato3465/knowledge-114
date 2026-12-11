@@ -31,7 +31,7 @@ const missing = await request(`__smoke_missing_${Date.now()}.html`);
 if (allowSpaFallback) assert.ok([200, 404].includes(missing.status), `本機未知路徑回傳 ${missing.status}`);
 else assert.equal(missing.status, 404, `不存在路徑應回傳 404，目前為 ${missing.status}`);
 
-const audio = await request('assets/audio/music.mp3', { headers: { Range: 'bytes=0-31' } });
+const audio = await request('assets/audio/magic-workshop/bgm.mp3', { headers: { Range: 'bytes=0-31' } });
 assert.ok([200, 206].includes(audio.status), `音訊 Range 回傳 ${audio.status}`);
 assert.match(audio.headers.get('content-type') || '', /audio|mpeg|octet-stream/i, '音訊 MIME 錯誤');
 await audio.body?.cancel();

@@ -1,27 +1,75 @@
 [
   {
-    "file": "forest-arrival.webp",
+    "file": "rpg-island-lobby.webp",
     "size": [
-      1536,
-      1024
+      2217,
+      1235
     ],
-    "bytes": 54606
+    "bytes": 302204
   },
   {
-    "file": "forest-arrival-small.webp",
+    "file": "rpg-island-lobby-portrait.webp",
     "size": [
-      900,
-      600
+      710,
+      1235
     ],
-    "bytes": 22072
+    "bytes": 98838
   },
   {
-    "file": "star-atlas.webp",
+    "file": "lobby-parchment-v2.webp",
     "size": [
-      1536,
-      1024
+      384,
+      384
     ],
-    "bytes": 200288
+    "bytes": 8986
+  },
+  {
+    "file": "lobby-parchment-science-v3.webp",
+    "size": [
+      480,
+      336
+    ],
+    "bytes": 1692
+  },
+  {
+    "file": "lobby-science-paper-turn-v1.webp",
+    "size": [
+      2304,
+      832
+    ],
+    "bytes": 284932
+  },
+  {
+    "file": "lobby-board-frame-v1.webp",
+    "size": [
+      800,
+      507
+    ],
+    "bytes": 68684
+  },
+  {
+    "file": "lobby-title-plaque-v1.webp",
+    "size": [
+      640,
+      143
+    ],
+    "bytes": 15622
+  },
+  {
+    "file": "lobby-guild-inscription-v2.webp",
+    "size": [
+      982,
+      110
+    ],
+    "bytes": 16328
+  },
+  {
+    "file": "workshop-activity-v1.webp",
+    "size": [
+      768,
+      768
+    ],
+    "bytes": 80974
   },
   {
     "file": "science.webp",
@@ -52,20 +100,6 @@
     ]
   },
   {
-    "file": "lantern.webp",
-    "size": [
-      256,
-      256
-    ],
-    "bytes": 11122,
-    "sourceBoundsAlpha8": [
-      74,
-      96,
-      458,
-      482
-    ]
-  },
-  {
     "file": "library.webp",
     "size": [
       256,
@@ -80,39 +114,91 @@
     ]
   },
   {
-    "file": "ledger.webp",
+    "file": "lobby-magic-workshop-preview-v5.webp",
     "size": [
-      256,
-      256
+      432,
+      270
     ],
-    "bytes": 11504,
-    "sourceBoundsAlpha8": [
-      45,
-      44,
-      497,
-      415
-    ]
+    "bytes": 30620
   },
   {
-    "file": "key.webp",
+    "file": "lobby-magic-workshop-paper-v1.webp",
     "size": [
-      256,
-      256
+      360,
+      300
     ],
-    "bytes": 10308,
-    "sourceBoundsAlpha8": [
-      69,
-      83,
-      472,
-      399
-    ]
+    "bytes": 9796
   },
   {
-    "file": "milo.webp",
+    "file": "lobby-side-scroller-preview-v1.webp",
     "size": [
-      320,
-      320
+      432,
+      270
     ],
-    "bytes": 18416
+    "bytes": 8876
+  },
+  {
+    "file": "lobby-side-scroller-paper-v1.webp",
+    "size": [
+      360,
+      300
+    ],
+    "bytes": 9762
+  },
+  {
+    "file": "lobby-detective-golden-owl-preview-v4.webp",
+    "size": [
+      864,
+      540
+    ],
+    "bytes": 44460
+  },
+  {
+    "file": "lobby-detective-golden-owl-paper-v1.webp",
+    "size": [
+      360,
+      300
+    ],
+    "bytes": 8106
+  },
+  {
+    "file": "lobby-water-acid-base-preview-v1.webp",
+    "size": [
+      432,
+      270
+    ],
+    "bytes": 4104
+  },
+  {
+    "file": "lobby-water-acid-base-paper-v1.webp",
+    "size": [
+      360,
+      300
+    ],
+    "bytes": 8614
+  },
+  {
+    "file": "lobby-magic-ink-preview-v1.webp",
+    "size": [
+      432,
+      270
+    ],
+    "bytes": 4528
+  },
+  {
+    "file": "lobby-magic-ink-paper-v1.webp",
+    "size": [
+      360,
+      300
+    ],
+    "bytes": 7294
+  },
+  {
+    "file": "lobby-game-button-v1.webp",
+    "size": [
+      88,
+      88
+    ],
+    "bytes": 11150
   }
 ]

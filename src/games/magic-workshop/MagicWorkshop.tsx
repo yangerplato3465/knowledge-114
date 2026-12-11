@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { SiteHeader } from '../../components/SiteHeader';
-import { ActivityTrail } from '../../components/ActivityTrail';
+import { GameReturnLink } from '../../components/GameReturnLink';
+import { Icon } from '../../components/Icon';
 import { gameReducer, initialGame, type GameEvent } from './session';
 import { freshSeed } from './fresh-seed';
 import { useWorkshopAudio } from './useWorkshopAudio';
@@ -17,12 +17,10 @@ export function MagicWorkshop({ sounds = {} }: { sounds?: WorkshopSoundBank }) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
-  const fullscreenRef=useRef(fullscreen);fullscreenRef.current=fullscreen;
   const host = useRef<HTMLDivElement>(null), shell = useRef<HTMLElement>(null);
   const accessibility = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef<string | null>(null);
   const scene = useRef<PlayScene | null>(null);
-  const fullAction = useRef<() => void>(() => {});
   const mounted = useRef(true);
   const fullGeneration = useRef(0);
   const respond = useWorkshopAudio();
@@ -41,7 +39,6 @@ export function MagicWorkshop({ sounds = {} }: { sounds?: WorkshopSoundBank }) {
   };
   const activate = useRef<(id: string) => void>(() => {});
   activate.current = id => {
-    if (id === 'fullscreen') { fullAction.current(); return; }
     const current = latest.current, game = current.game;
     if (id.startsWith('difficulty:')) { change({ ...current, difficulty: Number(id.split(':')[1]) as Difficulty }); return; }
     if (id === 'code') { change({ ...current, codeOpen: !current.codeOpen }); return; }
@@ -86,7 +83,7 @@ export function MagicWorkshop({ sounds = {} }: { sounds?: WorkshopSoundBank }) {
     }).then(created => {
       if (!active || controller.signal.aborted) { created.destroy(); return; }
       window.clearTimeout(timeout); scene.current = created;
-      created.update({...latest.current,fullscreen:fullscreenRef.current}); created.motion(media.matches); setStatus('ready');
+      created.update(latest.current); created.motion(media.matches); setStatus('ready');
     }).catch(() => { window.clearTimeout(timeout); if (active && !controller.signal.aborted) setStatus('error'); });
     media.addEventListener('change', motion); document.addEventListener('visibilitychange', hidden);
     return () => {
@@ -95,7 +92,7 @@ export function MagicWorkshop({ sounds = {} }: { sounds?: WorkshopSoundBank }) {
       scene.current?.destroy(); scene.current = null;
     };
   }, [attempt]);
-  useEffect(() => { scene.current?.update({ ...model, fullscreen }); }, [model, fullscreen]);
+  useEffect(() => { scene.current?.update(model); }, [model]);
   useEffect(() => {
     if (!pendingFocus.current || !controls.some(c => c.id === pendingFocus.current && !c.disabled)) return;
     accessibility.current?.querySelector<HTMLButtonElement>(`[data-control="${pendingFocus.current}"]`)?.focus({ preventScroll: true });
@@ -115,6 +112,7 @@ export function MagicWorkshop({ sounds = {} }: { sounds?: WorkshopSoundBank }) {
     return () => { document.body.style.overflow=previous; };
   }, [fullscreen]);
   const full = async () => {
+    scene.current?.cancel();
     const generation=++fullGeneration.current;
     if (fullscreen || document.fullscreenElement === shell.current) {
       setFullscreen(false);
@@ -128,11 +126,17 @@ export function MagicWorkshop({ sounds = {} }: { sounds?: WorkshopSoundBank }) {
     try { await shell.current?.requestFullscreen?.(); }
     catch { if(mounted.current && generation===fullGeneration.current)setFullscreen(true); }
   };
-  fullAction.current = () => { void full(); };
-  return <><SiteHeader navigation current="activities" /><ActivityTrail title="魔法工坊" category="games" /><section className={`mw-game${fullscreen ? ' mw-immersive' : ''}`} ref={shell} aria-label="魔法工坊">
+  const fullscreenLabel = fullscreen ? '退出全螢幕' : '全螢幕';
+  return <section className={`mw-game${fullscreen ? ' mw-immersive' : ''}`} ref={shell} aria-label="魔法工坊">
     <main className="mw-stage" aria-label="魔法師的工作台">
       <div ref={host} className="mw-pixi-host" />
-      {status !== 'ready' && <div className="mw-loading" role="status"><img className="mw-loading-art" alt="" src={`${import.meta.env.BASE_URL}assets/images/magic-workshop/display/ui-crystal-lit.webp`} /><p>{status === 'loading' ? '正在點亮工坊…' : '工坊暫時無法點亮，請重新開啟。'}</p>{status === 'error' && <button onClick={() => setAttempt(n => n + 1)}>重新開啟工坊</button>}</div>}
+      <div className="game-canvas-actions mw-corner-controls">
+        <GameReturnLink />
+        {status === 'ready' && <button type="button" className="game-frame-control" aria-label={fullscreenLabel} title={fullscreenLabel} onClick={() => void full()}>
+          <Icon name={fullscreen ? 'exitFullscreen' : 'fullscreen'} />
+        </button>}
+      </div>
+      {status !== 'ready' && <div className="mw-loading" role="status"><img className="mw-loading-art" alt="" src={`${import.meta.env.BASE_URL}assets/images/magic-workshop/display/ui-crystal-lit.webp`} /><p>{status === 'loading' ? '正在點亮工坊…' : '工坊載入失敗，請重新開啟。'}</p>{status === 'error' && <button onClick={() => setAttempt(n => n + 1)}>重新開啟工坊</button>}</div>}
       {status === 'ready' && <div ref={accessibility} className="mw-accessibility" aria-label="場景操作" onKeyDown={event => {
         if (event.key === 'Escape') { scene.current?.cancel(); if (latest.current.codeOpen) activate.current('code'); else if (isSession(latest.current.game)) send({ type: 'select', index: null }); }
         if (model.codeOpen && /^\d$/.test(event.key)) { event.preventDefault(); activate.current(`key:${event.key}`); }
@@ -149,5 +153,5 @@ export function MagicWorkshop({ sounds = {} }: { sounds?: WorkshopSoundBank }) {
       </div>}
       <p className="mw-sr-only" role="status" aria-live="polite" aria-atomic="true">{sceneAnnouncement(model.game)}</p>
     </main>
-  </section></>;
+  </section>;
 }
