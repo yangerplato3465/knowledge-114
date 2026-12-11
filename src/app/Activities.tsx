@@ -156,7 +156,7 @@ export function Activities({ catalog = categories }: { catalog?: ActivityCategor
         {words.length > 0 && <button type="button" className="catalog-more station-action" onClick={() => { changeQuery(''); input.current?.focus(); }}>清除搜尋</button>}</div>}
     </main>
     <footer className="index-foot"><nav aria-label="其他入口">
-      <a href={base + 'index.html'}>回首頁</a><a href={base + 'pages/downloads.html'}>素材下載</a><a href={base + 'pages/teacher-tools.html'}>老師工具</a>
+      <a href={base + 'index.html'}>回首頁</a><a href={base + 'pages/downloads.html'}>素材下載</a><a href={base + '#teacher-tools'}>老師工具</a>
     </nav><VersionLabel /></footer>
   </div>;
 }

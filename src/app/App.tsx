@@ -6,11 +6,11 @@ import { useNoticeNavigation } from './useNoticeNavigation';
 import { noticeAtlasStyle, noticePaperStyle, useNoticeTurn, type NoticeId } from './useNoticeTurn';
 
 const portraitEntries = [
-  { id: 'games', path: '#games', name: '學習小遊戲', description: '玩遊戲、解謎題' },
-  { id: 'science', path: '#science', name: '科學小實驗', description: '動手做、找答案' },
-  { id: 'downloads', path: '#downloads', name: '素材下載', description: '查找教材與檔案' },
-  { id: 'teacher-tools', path: 'teacher-tools.html', name: '老師工具', description: null },
-  { id: 'world', path: null, name: '虛擬世界入口', description: '敬請期待' },
+  { id: 'games', name: '學習小遊戲', description: '玩遊戲、解謎題' },
+  { id: 'science', name: '科學小實驗', description: '動手做、找答案' },
+  { id: 'downloads', name: '素材下載', description: '查找教材與檔案' },
+  { id: 'teacher-tools', name: '老師工具', description: null },
+  { id: 'world', name: '虛擬世界入口', description: '敬請期待' },
 ] as const;
 const [games, science, downloads, teacherTools, world] = portraitEntries;
 const landscapeEntries = [games, science, world, downloads, teacherTools];
@@ -31,8 +31,8 @@ function subscribeToShelf(notify: () => void) {
 }
 
 function activeShelf(): ShelfCategory | undefined {
-  // Only the in-board destinations in portraitEntries use a fragment.
-  return portraitEntries.find(({ path }) => path === window.location.hash)?.id as ShelfCategory | undefined;
+  const id = portraitEntries.find(({ id }) => '#' + id === window.location.hash)?.id;
+  return id === 'world' ? undefined : id;
 }
 
 const base = import.meta.env.BASE_URL;
@@ -94,7 +94,7 @@ export function App() {
         </h1>
         <div className="lobby-contents">
           <nav className="lobby-entries" aria-label="網站入口" inert={!!shelf} aria-hidden={!!shelf || undefined} style={noticePaperStyle}>
-            {entries.map(({ id, path, name, description }) => {
+            {entries.map(({ id, name, description }) => {
               const props = {
                 className: 'lobby-entry lobby-entry-' + id,
                 ...noticeActions(id),
@@ -102,9 +102,9 @@ export function App() {
                 'aria-describedby': description ? 'lobby-description-' + id : undefined,
               };
               const sheet = <NoticeSheet id={id} name={name} description={description} />;
-              return path
-                ? <a key={id} href={path.startsWith('#') ? path : base + 'pages/' + path} {...props}>{sheet}</a>
-                : <button key={id} type="button" {...props}>{sheet}</button>;
+              return id === 'world'
+                ? <button key={id} type="button" {...props}>{sheet}</button>
+                : <a key={id} href={'#' + id} {...props}>{sheet}</a>;
             })}
           </nav>
           {shelf && <Suspense fallback={<p className="lobby-games-loading" role="status">正在展開選單…</p>}><LobbyShelf key={shelf} category={shelf} /></Suspense>}

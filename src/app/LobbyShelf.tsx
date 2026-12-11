@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
+import { lazy, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
 import { gameEntrances } from '../content/gameEntrances';
 import { scienceEntrances } from '../content/scienceEntrances';
 import { downloadMaterial, downloadURL, fileFormat, formatSize, type Material } from '../features/materials/api';
 import { useMaterials } from '../features/materials/useMaterials';
 import { NoticeInk } from './NoticeInk';
+import { ShelfHeader } from './ShelfHeader';
 import '../styles/lobby-games.css';
 
 const base = import.meta.env.BASE_URL;
@@ -15,7 +16,9 @@ const shelves = {
   downloads: { title: '素材下載', cardLabel: '份素材', entries: [] },
 };
 
-export type ShelfCategory = keyof typeof shelves;
+type CardShelf = keyof typeof shelves;
+export type ShelfCategory = CardShelf | 'teacher-tools';
+const TeacherTools = lazy(() => import('./TeacherTools'));
 
 function stops(rail: HTMLUListElement) {
   const maximum = rail.scrollWidth - rail.clientWidth;
@@ -60,9 +63,14 @@ function DownloadCard({ file }: { file: Material }) {
 }
 
 export default function LobbyShelf({ category }: { category: ShelfCategory }) {
+  if (category === 'teacher-tools') return <TeacherTools />;
+  return <CardShelfContent category={category} />;
+}
+
+function CardShelfContent({ category }: { category: CardShelf }) {
   const shelf = shelves[category];
   const showingDownloads = category === 'downloads';
-  const materials = useMaterials('', showingDownloads);
+  const materials = useMaterials(showingDownloads);
   const title = useRef<HTMLHeadingElement>(null);
   const rail = useRef<HTMLUListElement>(null);
   const drag = useRef<{ pointer: number; startX: number; left: number; zoom: number; moved: boolean } | null>(null);
@@ -137,20 +145,14 @@ export default function LobbyShelf({ category }: { category: ShelfCategory }) {
 
   return <section className="lobby-games" data-category={category} aria-labelledby={category}
     style={{ '--game-button-art': `url("${art}game-button-v1.webp")` } as CSSProperties}>
-    <header className="lobby-games-header">
-      <a className="lobby-game-button lobby-games-back" href="#main">
-        <span className="lobby-game-button-arrow" aria-hidden="true" />返回
-      </a>
-      <h2 id={category} ref={title} tabIndex={-1}>{shelf.title}</h2>
-      <div className="lobby-games-controls">
+    <ShelfHeader id={category} title={shelf.title} heading={title}>
         <button className="lobby-game-button" type="button" disabled={!position.previous} onClick={() => move(-1)} aria-label={'上一' + shelf.cardLabel}>
           <span className="lobby-game-button-arrow" aria-hidden="true" />
         </button>
         <button className="lobby-game-button" type="button" disabled={!position.next} onClick={() => move(1)} aria-label={'下一' + shelf.cardLabel}>
           <span className="lobby-game-button-arrow" data-right aria-hidden="true" />
         </button>
-      </div>
-    </header>
+    </ShelfHeader>
     {showingDownloads && materials.loading && <p className="lobby-material-message" role="status">正在載入素材…</p>}
     {showingDownloads && materials.error && <div className="lobby-material-message">
       <p role="alert">{materials.error}</p>

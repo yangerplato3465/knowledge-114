@@ -4,3 +4,7 @@ dist/
 __pycache__/
 *.pyc
 .art-output/
+.env
+.env.*
+!.env.example
+.netlify/

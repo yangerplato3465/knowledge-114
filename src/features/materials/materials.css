@@ -12,9 +12,6 @@
 .material-action { text-decoration: none; display: inline-flex; align-items: center; }
 .material-field { margin: 24px 0; }
 .material-field > label { display: block; margin-bottom: 8px; }
-.materials input[type="password"] { width: 100%; min-height: 48px; padding: 12px; border: 2px solid var(--border-strong); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; }
-.material-hint { font-size: .875rem; color: var(--ink-soft); }
-.material-remember { min-height: 44px; display: flex !important; align-items: center; gap: 10px; font-size: .875rem; }
 .material-drop { width: 100%; border-style: dashed !important; padding: 24px !important; }
 .material-drop.dragging { border-color: var(--primary); background: var(--surface-2); }
 .materials input[type="file"] { display: block; width: 100%; margin-top: 12px; font: inherit; }

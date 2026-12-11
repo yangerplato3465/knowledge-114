@@ -1,12 +1,2 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import { ErrorBoundary } from './components/ErrorBoundary';
-import { TeacherTools } from './app/TeacherTools';
-import '../assets/css/theme.css';
-import './styles/base.css';
-import './styles/directory.css';
-
-import './styles/forest.css';
-import './styles/forest-pages.css';
-
-createRoot(document.getElementById('root')!).render(<StrictMode><ErrorBoundary><TeacherTools /></ErrorBoundary></StrictMode>);
+try { localStorage.removeItem('gh_upload_token'); } catch { /* Storage can be disabled. */ }
+window.location.replace(`${import.meta.env.BASE_URL}#teacher-tools`);

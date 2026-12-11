@@ -1,4 +1,6 @@
 .lobby-games {
+  --rail-top: 12px;
+  --rail-bottom: 14px;
   position: absolute;
   inset: 0;
   container-type: size;
@@ -92,7 +94,7 @@
   grid-auto-columns: min(79%, 280px, max(112px, (100cqh - var(--rail-height-reserve)) * 1.35));
   gap: var(--rail-gap);
   margin: 0;
-  padding: 12px var(--rail-padding) 14px;
+  padding: var(--rail-top) var(--rail-padding) var(--rail-bottom);
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   scroll-snap-type: x mandatory;
@@ -103,12 +105,14 @@
 }
 
 .lobby-games[data-category="science"] .lobby-games-list { justify-content: safe center; }
-.lobby-games[data-category="downloads"] { overflow: clip; }
+.lobby-games:is([data-category="downloads"], [data-category="teacher-tools"]) {
+  --paper-shelf-reserve: 90px;
+  --paper-content-height: clamp(0px, calc(100cqh - var(--paper-shelf-reserve)), 242px);
+  overflow: clip;
+}
 .lobby-games[data-category="downloads"] .lobby-games-list {
-  --material-shelf-reserve: 90px;
-  --material-card-height: clamp(0px, calc(100cqh - var(--material-shelf-reserve)), 242px);
-  grid-auto-rows: var(--material-card-height);
-  grid-auto-columns: min(79%, 242px, max(144px, var(--material-card-height) * 1.22));
+  grid-auto-rows: var(--paper-content-height);
+  grid-auto-columns: min(79%, 242px, max(144px, var(--paper-content-height) * 1.22));
   overflow-y: hidden;
 }
 
@@ -154,7 +158,7 @@
 }
 
 .lobby-material-card {
-  grid-template-rows: minmax(0, calc(var(--material-card-height) * .43)) auto;
+  grid-template-rows: minmax(0, calc(var(--paper-content-height) * .43)) auto;
   align-content: start;
   gap: 4px;
   padding: clamp(8px, 5cqh, 16px) 9% 12px;
@@ -167,7 +171,7 @@
   background: radial-gradient(ellipse, #c991453d 0%, transparent 68%);
 }
 
-.lobby-material-art .notice-ink { font-size: min(66px, var(--material-card-height) * .32); }
+.lobby-material-art .notice-ink { font-size: min(66px, var(--paper-content-height) * .32); }
 
 .lobby-material-copy {
   min-width: 0;
@@ -215,22 +219,19 @@
   .lobby-games-header { grid-template-columns: minmax(0, 1fr) auto; }
   .lobby-games-controls { grid-column: 2; justify-self: end; }
   .lobby-games-list { --rail-height-reserve: 164px; }
-  .lobby-games[data-category="downloads"] .lobby-games-list { --material-shelf-reserve: 124px; }
+  .lobby-games:is([data-category="downloads"], [data-category="teacher-tools"]) { --paper-shelf-reserve: 124px; }
 }
 
 @media (max-width: 360px) and (orientation: portrait) {
-  .lobby-games-list { padding-block: 8px 10px; }
+  .lobby-games { --rail-top: 8px; --rail-bottom: 10px; }
 }
 
 @media (max-height: 380px) and (orientation: landscape) {
-  .lobby-games { gap: 2px; }
-  .lobby-games-list {
-    --rail-height-reserve: 102px;
-    padding-block: 7px;
-  }
+  .lobby-games { gap: 2px; --rail-top: 7px; --rail-bottom: 7px; }
+  .lobby-games-list { --rail-height-reserve: 102px; }
   .lobby-game-card { gap: 5px; padding-bottom: 9%; }
   .lobby-game-card strong { font-size: .86rem; }
-  .lobby-games[data-category="downloads"] .lobby-games-list { --material-shelf-reserve: 66px; }
+  .lobby-games:is([data-category="downloads"], [data-category="teacher-tools"]) { --paper-shelf-reserve: 66px; }
   .lobby-material-card { padding-block-end: 10px; }
 }
 

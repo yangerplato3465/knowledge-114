@@ -4,10 +4,10 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { Activities } from './Activities';
-import { TeacherTools } from './TeacherTools';
 import { categories } from '../content/navigation';
-import { teacherTools } from '../content/teacherTools';
 import { version } from '../../config.json';
+
+const firebase = { projectId: 'teacher-test', authDomain: 'teacher-test.firebaseapp.com', apiKey: 'test-web-key', appId: 'test-app-id' };
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); window.history.replaceState(null, '', '/'); });
 it('首頁提供四個連結與虛擬世界的準備中告示', () => {
@@ -24,7 +24,7 @@ it('首頁提供四個連結與虛擬世界的準備中告示', () => {
     ['學習小遊戲', '#games', '玩遊戲、解謎題'],
     ['科學小實驗', '#science', '動手做、找答案'],
     ['素材下載', '#downloads', '查找教材與檔案'],
-    ['老師工具', '/pages/teacher-tools.html', null],
+    ['老師工具', '#teacher-tools', null],
   ] as const) {
     const entrance = within(main).getByRole('link', { name: title });
     expect(entrance.getAttribute('href')).toBe(path);
@@ -299,17 +299,35 @@ it('舊版偵探分類連結仍能搜尋案件', () => {
   expect(screen.getByRole('link', { name: '黃金貓頭鷹雕像失竊事件' })).toBeTruthy();
   expect(screen.getByText('找到 1 個活動')).toBeTruthy();
 });
-it('老師工具只提供上傳素材', () => {
-  render(<TeacherTools />);
-  const links = within(screen.getByRole('main')).getAllByRole('link');
-  expect(links.map(link => link.getAttribute('href'))).toEqual(['/pages/upload.html']);
-  for (const item of teacherTools) {
-    const entrance = within(screen.getByRole('main')).getByRole('link', { name: item.title });
-    expect(within(entrance).getByText(item.description).id).toBe(entrance.getAttribute('aria-describedby'));
-    expect(entrance.querySelector('img')?.getAttribute('alt')).toBe('');
-    expect(entrance.querySelector('button,a')).toBeNull();
-    expect(readFileSync('pages/' + item.path + '.html', 'utf8')).toContain('id="root"');
-  }
+it('老師工具在布告欄中先顯示 Google 登入，後端確認身分後才顯示功能', async () => {
+  const fetcher = vi.fn(async (url: string, _options?: RequestInit) => url.endsWith('/session')
+    ? Response.json({ signedIn: false, firebase }) : Response.json({ signedIn: true }));
+  vi.stubGlobal('fetch', fetcher);
+  render(<App />);
+  expect(fetcher).not.toHaveBeenCalled();
+  window.location.hash = '#teacher-tools';
+  const shelf = within(await screen.findByRole('region', { name: '老師工具' }));
+  const googleLogin = await shelf.findByRole<HTMLButtonElement>('button', { name: '使用 Google 登入' });
+  expect(shelf.queryByRole('button', { name: '上傳素材' })).toBeNull();
+  expect(fetcher.mock.calls).toHaveLength(1);
+  expect(googleLogin.form?.method).toBe('post');
+  expect(googleLogin.form?.getAttribute('action')).toBe('/api/teacher/start');
+});
+
+it('登入後才顯示上傳卡，登出立即收起管理功能', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => url.endsWith('/session')
+    ? Response.json({ signedIn: true, firebase }) : Response.json(url.endsWith('/materials') ? [] : {})));
+  localStorage.setItem('gh_upload_token', 'legacy-test-value');
+  window.history.replaceState(null, '', '/#teacher-tools');
+  render(<App />);
+  const card = await screen.findByRole('button', { name: '上傳素材' });
+  expect(screen.queryByLabelText('選擇檔案')).toBeNull();
+  expect(localStorage.getItem('gh_upload_token')).toBeNull();
+  fireEvent.click(card);
+  expect(await screen.findByLabelText('選擇檔案')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: '登出' }));
+  expect(await screen.findByRole('button', { name: '使用 Google 登入' })).toBeTruthy();
+  expect(screen.queryByLabelText('選擇檔案')).toBeNull();
 });
 
 const largeCatalog = [

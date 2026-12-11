@@ -2,7 +2,6 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import { PageLayout } from './PageLayout';
-import { TeacherHeader } from './TeacherHeader';
 
 afterEach(cleanup);
 
@@ -16,11 +15,7 @@ test('直接開啟教材仍有固定的活動上層，網站名稱另連首頁',
   expect(within(screen.getByRole('navigation', { name: '主要導覽' })).getByRole('link', { name: '學習活動' }).getAttribute('aria-current')).toBe('page');
 });
 
-test('素材上傳可回老師工具總覽及學生首頁', () => {
-  render(<TeacherHeader current="upload" />);
-  expect(screen.getByRole('link', { name: /回老師工具總覽/ }).getAttribute('href')).toBe('/pages/teacher-tools.html');
-  expect(screen.getByRole('link', { name: /學生首頁/ }).getAttribute('href')).toBe('/index.html');
-  expect(screen.queryByRole('navigation', { name: '老師工具切換' })).toBeNull();
-  expect(screen.queryByRole('navigation', { name: '主要導覽' })).toBeNull();
-  expect(screen.queryByRole('switch', { name: '深色模式' })).toBeNull();
+test('頁尾的老師工具連到公會布告欄', () => {
+  render(<PageLayout><h1>教材</h1></PageLayout>);
+  expect(screen.getByRole('link', { name: '老師工具' }).getAttribute('href')).toBe('/#teacher-tools');
 });
