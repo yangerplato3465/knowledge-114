@@ -1,7 +1,7 @@
 /* The lobby keeps its navigation in view while the map fills the viewport. */
 @font-face {
   font-family: "Guild Lettering";
-  src: url("../../assets/fonts/site/guild-lettering.woff") format("woff");
+  src: url("../../assets/fonts/site/guild-lettering.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -15,7 +15,7 @@ body.index-site {
 
 @font-face {
   font-family: "Guild Handwriting";
-  src: url("../../assets/fonts/site/guild-handwriting.woff") format("woff");
+  src: url("../../assets/fonts/site/guild-handwriting.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;

@@ -1,6 +1,6 @@
-# 暮光森林學習驛站
+# Anita老師 冒險者公會
 
-Anita 老師的國小互動教學網站；React＋Vite＋TypeScript 多頁架構。
+國小互動教學網站。公會布告欄提供學習遊戲、科學實驗、素材下載與老師工具。網站版號由 [config.json](config.json) 管理。
 
 ## 開發
 

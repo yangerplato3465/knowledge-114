@@ -1,8 +1,6 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import { ErrorBoundary } from './components/ErrorBoundary';
+import { mountPage } from './mountPage';
 import '../assets/css/theme.css';
 import { MagicInk } from './lessons/magic-ink/MagicInk';
 import './styles/ui.css';
 
-createRoot(document.getElementById('root')!).render(<StrictMode><ErrorBoundary><MagicInk /></ErrorBoundary></StrictMode>);
+mountPage(<MagicInk />);

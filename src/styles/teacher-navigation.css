@@ -1,6 +1,0 @@
-.teacher-header { width: 100%; max-width: 1120px; margin: 0 auto 28px; }
-.teacher-header .site-header { margin-bottom: 0; }
-.teacher-home-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: auto; font-size: .8rem; color: var(--ink-soft); text-decoration: none; }
-.teacher-home-link svg { width: 16px; height: 16px; }
-.teacher-home-link:hover { text-decoration: underline; }
-@media (max-width: 480px) { .teacher-home-link { width: 100%; } }

@@ -1,4 +1,4 @@
-"""Build the notice fonts: python scripts/prepare-guild-font.py Iansui-Regular.ttf [AbbrFesFont.ttf]."""
+"""Build WOFF2 notice fonts with fonttools and brotli: python scripts/prepare-guild-font.py Iansui-Regular.ttf [AbbrFesFont.ttf]."""
 
 import sys
 from pathlib import Path
@@ -23,8 +23,8 @@ def save_font(font, directory, family):
     for record in font['name'].names:
         if record.nameID in (1, 3, 4, 6, 16):
             record.string = family.replace(' ', '') + '-Regular' if record.nameID == 6 else family
-    font.flavor = 'woff'
-    font.save(directory / (family.lower().replace(' ', '-') + '.woff'))
+    font.flavor = 'woff2'
+    font.save(directory / (family.lower().replace(' ', '-') + '.woff2'))
 
 
 def main():

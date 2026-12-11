@@ -1,37 +1,5 @@
 [
   {
-    "file": "forest-arrival.webp",
-    "size": [
-      1536,
-      1024
-    ],
-    "bytes": 54606
-  },
-  {
-    "file": "forest-arrival-small.webp",
-    "size": [
-      900,
-      600
-    ],
-    "bytes": 22072
-  },
-  {
-    "file": "forest-waystation.webp",
-    "size": [
-      1200,
-      800
-    ],
-    "bytes": 169890
-  },
-  {
-    "file": "forest-waystation-small.webp",
-    "size": [
-      672,
-      448
-    ],
-    "bytes": 59968
-  },
-  {
     "file": "rpg-island-lobby.webp",
     "size": [
       2217,
@@ -48,36 +16,12 @@
     "bytes": 98838
   },
   {
-    "file": "lobby-parchment-v1.webp",
-    "size": [
-      384,
-      384
-    ],
-    "bytes": 8852
-  },
-  {
     "file": "lobby-parchment-v2.webp",
     "size": [
       384,
       384
     ],
     "bytes": 8986
-  },
-  {
-    "file": "lobby-parchment-downloads-v3.webp",
-    "size": [
-      520,
-      154
-    ],
-    "bytes": 1026
-  },
-  {
-    "file": "lobby-parchment-games-v3.webp",
-    "size": [
-      480,
-      336
-    ],
-    "bytes": 1640
   },
   {
     "file": "lobby-parchment-science-v3.webp",
@@ -88,60 +32,12 @@
     "bytes": 1692
   },
   {
-    "file": "lobby-parchment-teacher-tools-v3.webp",
-    "size": [
-      300,
-      154
-    ],
-    "bytes": 834
-  },
-  {
-    "file": "lobby-parchment-world-v3.webp",
-    "size": [
-      656,
-      180
-    ],
-    "bytes": 1274
-  },
-  {
-    "file": "lobby-games-paper-turn-v1.webp",
-    "size": [
-      2144,
-      776
-    ],
-    "bytes": 141160
-  },
-  {
     "file": "lobby-science-paper-turn-v1.webp",
     "size": [
       2304,
       832
     ],
-    "bytes": 501408
-  },
-  {
-    "file": "lobby-downloads-paper-turn-v1.webp",
-    "size": [
-      2464,
-      668
-    ],
-    "bytes": 307698
-  },
-  {
-    "file": "lobby-teacher-tools-paper-turn-v1.webp",
-    "size": [
-      1584,
-      468
-    ],
-    "bytes": 183344
-  },
-  {
-    "file": "lobby-world-paper-turn-v1.webp",
-    "size": [
-      3008,
-      808
-    ],
-    "bytes": 422748
+    "bytes": 284932
   },
   {
     "file": "lobby-board-frame-v1.webp",
@@ -160,28 +56,12 @@
     "bytes": 15622
   },
   {
-    "file": "lobby-guild-inscription-v1.webp",
-    "size": [
-      982,
-      110
-    ],
-    "bytes": 15072
-  },
-  {
     "file": "lobby-guild-inscription-v2.webp",
     "size": [
       982,
       110
     ],
     "bytes": 16328
-  },
-  {
-    "file": "star-atlas.webp",
-    "size": [
-      1536,
-      1024
-    ],
-    "bytes": 200288
   },
   {
     "file": "workshop-activity-v1.webp",
@@ -220,20 +100,6 @@
     ]
   },
   {
-    "file": "lantern.webp",
-    "size": [
-      256,
-      256
-    ],
-    "bytes": 11122,
-    "sourceBoundsAlpha8": [
-      74,
-      96,
-      458,
-      482
-    ]
-  },
-  {
     "file": "library.webp",
     "size": [
       256,
@@ -246,42 +112,6 @@
       474,
       413
     ]
-  },
-  {
-    "file": "ledger.webp",
-    "size": [
-      256,
-      256
-    ],
-    "bytes": 11504,
-    "sourceBoundsAlpha8": [
-      45,
-      44,
-      497,
-      415
-    ]
-  },
-  {
-    "file": "key.webp",
-    "size": [
-      256,
-      256
-    ],
-    "bytes": 10308,
-    "sourceBoundsAlpha8": [
-      69,
-      83,
-      472,
-      399
-    ]
-  },
-  {
-    "file": "milo.webp",
-    "size": [
-      320,
-      320
-    ],
-    "bytes": 18416
   },
   {
     "file": "lobby-magic-workshop-preview-v5.webp",

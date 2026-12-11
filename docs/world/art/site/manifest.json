@@ -116,7 +116,7 @@
       "anchor": [240, 168],
       "safePadding": 2,
       "background": "transparent RGBA",
-      "usage": "學習小遊戲告示。使用 scripts/draw-lobby-parchment.py 繪製，左下角折損，右緣有短缺口。"
+      "usage": "魔法工坊選單卡的紙面來源。"
     },
     {
       "source": "lobby-parchment-science-v3.png",
@@ -134,7 +134,7 @@
       "anchor": [260, 77],
       "safePadding": 2,
       "background": "transparent RGBA",
-      "usage": "素材下載告示。上緣中央有細裂，不規則的折角留在文字區之外。"
+      "usage": "黃金貓頭鷹選單卡的紙面來源。"
     },
     {
       "source": "lobby-parchment-teacher-tools-v3.png",
@@ -143,7 +143,7 @@
       "anchor": [150, 77],
       "safePadding": 2,
       "background": "transparent RGBA",
-      "usage": "老師小工具告示。雙側略有缺角與磨耗，為窄版文字保留寬度。"
+      "usage": "神奇的墨水實驗卡的紙面來源。"
     },
     {
       "source": "lobby-parchment-world-v3.png",
@@ -152,7 +152,7 @@
       "anchor": [328, 90],
       "safePadding": 2,
       "background": "transparent RGBA",
-      "usage": "虛擬世界公告。細小毛邊圍繞長紙，局部有乾燥的裂口與折痕。"
+      "usage": "水與酸鹼實驗卡的紙面來源。"
     },
     {
       "source": "lobby-guild-inscription-v1.png",
@@ -161,7 +161,7 @@
       "anchor": [491, 55],
       "safePadding": 7,
       "background": "transparent RGBA",
-      "usage": "疊在首頁木牌上的原創公會刻字。每個字的輪廓由 scripts/draw-guild-title.py 繪製，執行圖以相同尺寸輸出透明 WebP。"
+      "usage": "前版木牌刻字原稿，由 scripts/draw-guild-title.py 製作。"
     },
     {
       "source": "lobby-board-frame-v1.png",
@@ -189,7 +189,7 @@
       "grid": [1, 1],
       "anchor": [971, 404],
       "background": "transparent RGBA",
-      "usage": "首頁佈告欄上方空白木牌。執行圖縮圖前保留可見輪廓外至少 6 像素，繁體中文刻字由網頁顯示。",
+      "usage": "佈告欄上方的木牌，搭配透明刻字圖。",
       "prompt": "Use case: stylized-concept. Game-ready original 16-bit pixel-art wooden title plaque for an RPG village quest bulletin board. One landscape 1536 × 640 RGBA frame, center anchor with 5% truly transparent safe margin surrounding the whole object. Show one blank, long, horizontally rectangular thick honey-gold oak nameplate, centered, seen exactly front-on in orthographic view. The wood is lighter warm honey / tawny amber overall with a broad smooth matte mid-light face, medium-sparse horizontal grain and visible tiny pixel clusters. Stepped dark chestnut chamfered edges, worn corners, one small iron nail at each far end, left and right. Warm upper-left key light. The central 72% of the face is open and consistently light for BLACK ENGRAVED lettering to be rendered later. No text, lettering, carved writing, emblem, painted illustration, border ornament, parchment, ribbon, hardware across the center, floor, scene, shadows outside the silhouette, extra objects or watermark. Rectangular straight front-facing sign on genuine transparent alpha; no stand and no perspective. Cozy hand-drawn pixel game furniture, not a photograph, not smooth vector art."
     },
     {
@@ -198,7 +198,7 @@
       "grid": [1, 1],
       "anchor": [627, 627],
       "background": "opaque",
-      "usage": "首頁四張羊皮紙委託單共用底紋。整張以最近鄰縮至 384 × 384 後輸出 WebP，外形與文字由網頁呈現。",
+      "usage": "公會選單展開時的羊皮紙底紋。",
       "prompt": "Use case: stylized-concept. One opaque 1024 × 1024 material swatch, single frame with center anchor, edge-to-edge pale aged CALFSKIN VELLUM / sheepskin parchment for four original cozy RPG quest notices. Entire canvas is the parchment surface seen perfectly flat from above; HTML will shape irregular edges and overlay text and icon art. Make it read as real historical animal-skin vellum in handcrafted 16-bit pixel art: warm creamy bone and oat ivory, light toasted-beige undertones, subtly translucent cloudy patches, a few quiet tiny follicle grain clusters, whisper-thin irregular warm tan veins, slight matte satin sheen, one washed-out broken crease on the upper left and one at the lower right. The large middle is pleasantly light and mostly even for dark readable text, the outer bands mildly mottled and slightly darker; preserve fine natural differences in the material at 220–330px display size. Work in muted pale cream, tan and washed caramel, minimal pixel clusters without high frequency noise. Avoid saturated orange or mustard yellow, heavy stains, scribbles, letters, gold foil, symbols, ink drops, big wrinkles, scorch holes, strong shadows, any separate objects or sheet outline. No gaps or border, no text, no design, no background beyond the texture. An approachable antique vellum from a friendly village, with discreet visible hand-painted pixel detail."
     },
     {
@@ -235,7 +235,7 @@
       "anchor": [891, 532],
       "safeArea": "以驛亭為視覺中心；重要物件留在中央 75%。",
       "background": "opaque",
-      "usage": "首頁驛亭風景，分別輸出 1200 與 672 像素寬的 WebP；字標與入口由 HTML 提供。",
+      "usage": "前版首頁驛亭原稿。",
       "prompt": "Wordless picture-book gouache and relief print on uncoated paper. Taiwan forest at dusk, a small wayside pavilion with a terracotta roof and one warm paper lantern where two paths meet, worn bench and stone footbridge, indigo hills, ferns, camphor, muted sage, russet sun. Keep the left distance quiet, pavilion right of centre, subjects within central 75%. No figures, signs, lettering or school-subject motifs."
     },
     {

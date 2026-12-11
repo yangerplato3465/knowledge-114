@@ -1,8 +1,6 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import { ErrorBoundary } from './components/ErrorBoundary';
+import { mountPage } from './mountPage';
 import '../assets/css/theme.css';
 import { WaterAcidBase } from './lessons/water-acid-base/WaterAcidBase';
 import './styles/ui.css';
 
-createRoot(document.getElementById('root')!).render(<StrictMode><ErrorBoundary><WaterAcidBase /></ErrorBoundary></StrictMode>);
+mountPage(<WaterAcidBase />);
